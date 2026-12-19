@@ -1,0 +1,48 @@
+import type { AsyncComponentLoader } from 'vue'
+
+/** ゲームのレベル（例：やさしい／ふつう／むずかしい） */
+export interface GameLevel {
+  /** URL に使う ID（英小文字・数字・ハイフン） */
+  readonly id: string
+  /** ボタンに表示する名前 */
+  readonly label: string
+  /** ボタンの下に表示する補足（例：「答えが 10 までの計算」） */
+  readonly description?: string
+}
+
+/**
+ * ゲームの定義。src/games/index.ts の GAMES に追加すると、
+ * トップ画面・レベル選択・出題数選択に自動で表示される。
+ */
+export interface GameDefinition {
+  /** URL とフォルダ名に使う ID（kebab-case。例：add-sub） */
+  readonly id: string
+  /** トップ画面などに表示する名前 */
+  readonly title: string
+  /** トップ画面のボタンに表示する説明（1 行程度） */
+  readonly description: string
+  /** レベルの一覧。空配列ならレベル選択画面をとばす */
+  readonly levels: readonly GameLevel[]
+  /** 出題数の選択肢。省略時は DEFAULT_QUESTION_COUNTS */
+  readonly questionCounts?: readonly number[]
+  /** 問題画面のコンポーネント（遅延読み込み）。props と emits は GamePlayProps / GamePlayEmits に従う */
+  readonly component: AsyncComponentLoader
+}
+
+/** 問題画面コンポーネントが受け取る props */
+export interface GamePlayProps {
+  /** 選ばれたレベルの ID。レベルのないゲームは null */
+  level: string | null
+  /** 出題数 */
+  questionCount: number
+}
+
+/**
+ * 問題画面コンポーネントが出すイベント
+ * - answer：1 問ごとに 1 回だけ、正解かどうかを知らせる（正答数の数え方はゲームの要件書で決める）
+ * - finish：全問終わり「結果を見る」が押されたとき
+ */
+export interface GamePlayEmits {
+  answer: [correct: boolean]
+  finish: []
+}

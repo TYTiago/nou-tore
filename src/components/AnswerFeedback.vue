@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+/**
+ * 正解／不正解の表示。色だけでなく記号（○・△）と文字でも伝える。
+ * 不正解でも否定的な言葉は使わない。
+ */
+const props = defineProps<{
+  correct: boolean
+  /** 不正解のときに見せる正解（省略時は「もう一度見てみましょう」） */
+  correctAnswer?: string
+}>()
+
+const mark = computed(() => (props.correct ? '○' : '△'))
+const title = computed(() => (props.correct ? '正解です！' : 'おしい！'))
+const detail = computed(() => {
+  if (props.correct) return ''
+  return props.correctAnswer ? `正解は「${props.correctAnswer}」です` : 'もう一度見てみましょう'
+})
+</script>
+
+<template>
+  <div
+    class="answer-feedback"
+    :class="correct ? 'answer-feedback--correct' : 'answer-feedback--retry'"
+    role="status"
+  >
+    <span class="mark" aria-hidden="true">{{ mark }}</span>
+    <span class="text">
+      <span class="title">{{ title }}</span>
+      <span v-if="detail" class="detail">{{ detail }}</span>
+    </span>
+  </div>
+</template>
+
+<style scoped>
+.answer-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-m);
+  min-height: var(--button-min-height);
+  padding: var(--space-xs) var(--space-l);
+  border: var(--button-border-width) solid currentcolor;
+  border-radius: var(--button-radius);
+  font-weight: var(--font-weight-bold);
+}
+
+.answer-feedback--correct {
+  background: var(--color-correct-bg);
+  color: var(--color-correct);
+}
+
+.answer-feedback--retry {
+  background: var(--color-retry-bg);
+  color: var(--color-retry);
+}
+
+.mark {
+  font-size: var(--font-size-result);
+  line-height: 1;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: var(--font-size-heading);
+  line-height: 1.2;
+}
+
+.detail {
+  font-size: var(--font-size-body);
+}
+</style>

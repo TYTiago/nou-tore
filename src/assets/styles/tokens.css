@@ -1,0 +1,75 @@
+/*
+ * デザイントークン
+ * 色・文字サイズ・余白・ボタンサイズはここで定義した CSS 変数だけを使う。
+ * 基準は .claude/rules/elderly-ui.md（本文 28px 以上・問題文 48px 以上・ボタン 80px 以上・間隔 24px 以上）。
+ * 想定画面：横向き 1024×768〜1280×800。
+ */
+:root {
+  /* ---- 色（コントラストは WCAG AA 以上を確認済み） ---- */
+  --color-bg: #fffdf7;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-sub: #444444;
+  --color-border: #6b6b6b;
+
+  --color-primary: #1f5fa8;
+  --color-primary-pressed: #17487f;
+  --color-on-primary: #ffffff;
+
+  --color-secondary-bg: #ffffff;
+  --color-secondary-pressed: #e3ecf7;
+  --color-on-secondary: #1f5fa8;
+
+  --color-guide-bg: #fff3c4;
+  --color-guide-border: #c99a00;
+  --color-on-guide: #1a1a1a;
+
+  --color-correct: #1d6b34;
+  --color-correct-bg: #e5f4e9;
+  --color-retry: #8a4b00;
+  --color-retry-bg: #fff1dd;
+
+  --color-focus: #f5b700;
+  --color-overlay: rgb(0 0 0 / 55%);
+
+  /* ---- 文字 ---- */
+  --font-family:
+    'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --line-height: 1.5;
+  --font-weight-bold: 700;
+
+  --font-size-small: 28px; /* 最小の文字。これより小さくしない */
+  --font-size-body: clamp(28px, 2.8vw, 34px);
+  --font-size-button: clamp(30px, 3vw, 38px);
+  --font-size-heading: clamp(36px, 3.6vw, 46px);
+  --font-size-question: clamp(48px, 8vh, 80px);
+  --font-size-result: clamp(56px, 10vh, 96px);
+
+  /* ---- 余白 ---- */
+  --space-xs: 8px;
+  --space-s: 16px;
+  --space-m: 24px;
+  --space-l: 32px;
+  --space-xl: 48px;
+  --space-button-gap: clamp(24px, 3vw, 40px);
+  --space-page-x: clamp(24px, 3.5vw, 48px);
+  --space-page-y: clamp(12px, 2vh, 24px);
+
+  /* ---- ボタン ---- */
+  --button-min-height: clamp(80px, 11vh, 100px);
+  --button-min-width: 200px;
+  --button-radius: 16px;
+  --button-border-width: 3px;
+  --hit-area-extra: 8px; /* 当たり判定を見た目より広げる量（ボタン間隔の半分未満） */
+
+  /* ---- その他 ---- */
+  --radius-panel: 20px;
+  --focus-ring: 4px solid var(--color-focus);
+  --duration-fast: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+  }
+}

@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest'
+import type { GameDefinition } from '@/types/game'
+import { DEFAULT_QUESTION_COUNTS, GAMES } from './index'
+import {
+  getQuestionCounts,
+  resolveGame,
+  resolveLevel,
+  resolvePlaySettings,
+  resolveQuestionCount,
+} from './playSettings'
+
+const loader = () => Promise.resolve({})
+
+const WITH_LEVELS: GameDefinition = {
+  id: 'with-levels',
+  title: 'レベルあり',
+  description: '',
+  levels: [
+    { id: 'easy', label: 'やさしい' },
+    { id: 'hard', label: 'むずかしい' },
+  ],
+  component: loader,
+}
+
+const NO_LEVELS: GameDefinition = {
+  id: 'no-levels',
+  title: 'レベルなし',
+  description: '',
+  levels: [],
+  questionCounts: [3, 6],
+  component: loader,
+}
+
+const TEST_GAMES = [WITH_LEVELS, NO_LEVELS]
+
+describe('GAMES（ゲームの登録一覧）', () => {
+  it('ゲームID が重複せず、kebab-case になっている', () => {
+    const ids = GAMES.map((game) => game.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  })
+
+  it('各ゲームのレベルID が重複しない', () => {
+    for (const game of GAMES) {
+      const ids = game.levels.map((level) => level.id)
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
+
+  it('出題数の選択肢が正の整数', () => {
+    for (const game of GAMES) {
+      for (const count of getQuestionCounts(game)) {
+        expect(Number.isInteger(count) && count > 0).toBe(true)
+      }
+    }
+  })
+})
+
+describe('getQuestionCounts', () => {
+  it('ゲームで指定がなければ共通の選択肢を使う', () => {
+    expect(getQuestionCounts(WITH_LEVELS)).toEqual(DEFAULT_QUESTION_COUNTS)
+    expect(getQuestionCounts(NO_LEVELS)).toEqual([3, 6])
+  })
+})
+
+describe('resolveGame', () => {
+  it('ID でゲームを探す（クエリが配列でも先頭を使う）', () => {
+    expect(resolveGame('no-levels', TEST_GAMES)).toBe(NO_LEVELS)
+    expect(resolveGame(['with-levels'], TEST_GAMES)).toBe(WITH_LEVELS)
+  })
+
+  it('存在しない ID・文字列でない値は undefined', () => {
+    expect(resolveGame('unknown', TEST_GAMES)).toBeUndefined()
+    expect(resolveGame(undefined, TEST_GAMES)).toBeUndefined()
+    expect(resolveGame(1, TEST_GAMES)).toBeUndefined()
+  })
+})
+
+describe('resolveLevel', () => {
+  it('レベルのないゲームは null', () => {
+    expect(resolveLevel(NO_LEVELS, undefined)).toBeNull()
+    expect(resolveLevel(NO_LEVELS, 'easy')).toBeNull()
+  })
+
+  it('レベルのあるゲームは、正しいレベルを返し、不正な値は undefined', () => {
+    expect(resolveLevel(WITH_LEVELS, 'hard')?.label).toBe('むずかしい')
+    expect(resolveLevel(WITH_LEVELS, 'normal')).toBeUndefined()
+    expect(resolveLevel(WITH_LEVELS, undefined)).toBeUndefined()
+  })
+})
+
+describe('resolveQuestionCount', () => {
+  it('選択肢にある数だけを受け入れる', () => {
+    expect(resolveQuestionCount(WITH_LEVELS, '10')).toBe(10)
+    expect(resolveQuestionCount(WITH_LEVELS, '7')).toBeUndefined()
+    expect(resolveQuestionCount(WITH_LEVELS, 'abc')).toBeUndefined()
+    expect(resolveQuestionCount(WITH_LEVELS, undefined)).toBeUndefined()
+    expect(resolveQuestionCount(NO_LEVELS, '3')).toBe(3)
+  })
+})
+
+describe('resolvePlaySettings', () => {
+  it('すべて正しければ設定を返す', () => {
+    expect(resolvePlaySettings('with-levels', 'easy', '5', TEST_GAMES)).toEqual({
+      game: WITH_LEVELS,
+      level: WITH_LEVELS.levels[0],
+      questionCount: 5,
+    })
+    expect(resolvePlaySettings('no-levels', undefined, '6', TEST_GAMES)).toEqual({
+      game: NO_LEVELS,
+      level: null,
+      questionCount: 6,
+    })
+  })
+
+  it('どれか 1 つでも不正なら undefined', () => {
+    expect(resolvePlaySettings('unknown', 'easy', '5', TEST_GAMES)).toBeUndefined()
+    expect(resolvePlaySettings('with-levels', 'normal', '5', TEST_GAMES)).toBeUndefined()
+    expect(resolvePlaySettings('with-levels', 'easy', '4', TEST_GAMES)).toBeUndefined()
+  })
+})

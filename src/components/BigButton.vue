@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useTapGuard } from '@/composables/useTapGuard'
+
+/**
+ * 大きいボタン。すべてのボタンはこの部品を使う。
+ * 押すと押下表示を出し、少し待ってから press を出す。連打・続けての誤タップは無視する。
+ */
+const props = withDefaults(
+  defineProps<{
+    variant?: 'primary' | 'secondary'
+    disabled?: boolean
+    /** 横幅いっぱいに広げる */
+    block?: boolean
+  }>(),
+  { variant: 'primary', disabled: false, block: false },
+)
+const emit = defineEmits<{ press: [] }>()
+
+const { press } = useTapGuard()
+const pressed = ref(false)
+
+function onClick(): void {
+  if (props.disabled) return
+  void press(
+    (value) => {
+      pressed.value = value
+    },
+    () => emit('press'),
+  )
+}
+</script>
+
+<template>
+  <button
+    type="button"
+    class="big-button"
+    :class="[`big-button--${variant}`, { 'is-pressed': pressed, 'is-block': block }]"
+    :disabled="disabled"
+    @click="onClick"
+  >
+    <slot />
+  </button>
+</template>
+
+<style scoped>
+.big-button {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--button-min-height);
+  min-width: var(--button-min-width);
+  padding: var(--space-xs) var(--space-l);
+  border: var(--button-border-width) solid var(--color-primary);
+  border-radius: var(--button-radius);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 0 var(--color-primary-pressed);
+  transition:
+    transform var(--duration-fast),
+    box-shadow var(--duration-fast),
+    background-color var(--duration-fast);
+}
+
+/* 当たり判定を見た目より広げる */
+.big-button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--hit-area-extra));
+}
+
+.big-button--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.big-button--secondary {
+  background: var(--color-secondary-bg);
+  color: var(--color-on-secondary);
+}
+
+/* 押したことがわかる表示（沈み込み＋色の変化） */
+.big-button:active,
+.big-button.is-pressed {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--color-primary-pressed);
+}
+
+.big-button--primary:active,
+.big-button--primary.is-pressed {
+  background: var(--color-primary-pressed);
+}
+
+.big-button--secondary:active,
+.big-button--secondary.is-pressed {
+  background: var(--color-secondary-pressed);
+}
+
+.big-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.is-block {
+  width: 100%;
+}
+</style>
