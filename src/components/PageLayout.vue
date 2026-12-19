@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import BigButton from './BigButton.vue'
-import GuideMessage from './GuideMessage.vue'
 
 /**
  * 問題画面以外の共通レイアウト。
- * 上：もどるボタン・タイトル・右端の操作（actions スロット）→ 中央：内容 → 下：案内表示
+ * 上：もどるボタン・タイトル・右端の操作（actions スロット）→ 中央：内容
  */
 const props = defineProps<{
   title: string
-  guide: string
   /** 指定すると左上に「もどる」ボタンを出す */
   backTo?: RouteLocationRaw
   backLabel?: string
@@ -35,15 +33,13 @@ function goBack(): void {
     <main class="content">
       <slot />
     </main>
-
-    <GuideMessage :message="guide" />
   </div>
 </template>
 
 <style scoped>
 .page-layout {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-m);
   height: 100%;
   padding: var(--space-page-y) var(--space-page-x);
@@ -63,6 +59,8 @@ function goBack(): void {
 
 .title {
   flex: 1;
+  /* ことばの途中で改行しない */
+  word-break: auto-phrase;
   font-size: var(--font-size-heading);
   line-height: 1.3;
 }

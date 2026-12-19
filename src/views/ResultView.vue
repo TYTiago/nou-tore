@@ -37,7 +37,7 @@ function retry(): void {
 </script>
 
 <template>
-  <PageLayout v-if="record" title="結果" guide="次にやりたいことのボタンを押してください">
+  <PageLayout v-if="record" title="結果">
     <div class="result">
       <p class="subtitle">{{ subtitle }}</p>
       <p class="score">

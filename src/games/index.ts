@@ -1,5 +1,6 @@
 import type { GameDefinition } from '@/types/game'
 import { sampleGame } from './sample'
+import { wordSortGame } from './word-sort'
 
 /** 出題数の選択肢（ゲームの定義で questionCounts を省略したとき） */
 export const DEFAULT_QUESTION_COUNTS: readonly number[] = [5, 10, 15]
@@ -9,5 +10,6 @@ export const DEFAULT_QUESTION_COUNTS: readonly number[] = [5, 10, 15]
  * 追加の手順は .claude/skills/add-game/SKILL.md を参照。
  */
 export const GAMES: readonly GameDefinition[] = [
+  wordSortGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]

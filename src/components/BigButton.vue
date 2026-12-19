@@ -8,7 +8,8 @@ import { useTapGuard } from '@/composables/useTapGuard'
  */
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary'
+    /** primary：青（基本）／secondary：白地に青／accent：オレンジ（判定など、ほかと区別して目立たせたいボタン） */
+    variant?: 'primary' | 'secondary' | 'accent'
     disabled?: boolean
     /** 横幅いっぱいに広げる */
     block?: boolean
@@ -85,6 +86,13 @@ function onClick(): void {
   color: var(--color-on-secondary);
 }
 
+.big-button--accent {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 0 var(--color-accent-pressed);
+}
+
 /* 押したことがわかる表示（沈み込み＋色の変化） */
 .big-button:active,
 .big-button.is-pressed {
@@ -102,10 +110,19 @@ function onClick(): void {
   background: var(--color-secondary-pressed);
 }
 
+.big-button--accent:active,
+.big-button--accent.is-pressed {
+  background: var(--color-accent-pressed);
+}
+
+/* 押せないときは、どの色のボタンもはっきりした灰色にする */
 .big-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+  border-color: var(--color-disabled-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-on-disabled);
   box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
 }
 
 .is-block {

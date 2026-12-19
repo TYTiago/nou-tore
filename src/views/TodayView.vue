@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -9,13 +9,6 @@ const store = useTodayResultsStore()
 const resetDialogOpen = ref(false)
 const justReset = ref(false)
 
-const guide = computed(() => {
-  if (store.records.length > 0) return '交代するときは「次の方に交代」を押してください'
-  return justReset.value
-    ? '記録を消しました。「トップへ」を押して始めてください'
-    : '「トップへ」を押して脳トレを選んでください'
-})
-
 function confirmReset(): void {
   store.reset()
   resetDialogOpen.value = false
@@ -24,7 +17,7 @@ function confirmReset(): void {
 </script>
 
 <template>
-  <PageLayout title="今日の成果" :guide="guide" :back-to="{ name: 'top' }" back-label="トップへ">
+  <PageLayout title="今日の成果" :back-to="{ name: 'top' }" back-label="トップへ">
     <template #actions>
       <BigButton
         v-if="store.records.length > 0"

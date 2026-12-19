@@ -43,7 +43,8 @@ function onAnswer(isCorrect: boolean): void {
 }
 
 function recordAndShowResult(quit: boolean): void {
-  if (!settings) return
+  // 結果画面への移動中に「結果を見る」がもう一度押されても、二重に記録しない
+  if (!settings || leaving) return
   store.addRecord({
     gameId: settings.game.id,
     gameTitle: settings.game.title,

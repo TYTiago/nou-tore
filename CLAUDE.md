@@ -29,7 +29,7 @@ npm run type-check  # 型チェック（vue-tsc）
 ```
 src/
 ├── assets/styles/   # デザイントークン（CSS 変数）・共通スタイル
-├── components/      # 共通部品（大きいボタン・案内表示・問題の枠・確認ダイアログ・正誤表示）
+├── components/      # 共通部品（大きいボタン・問題の枠・確認ダイアログ・正誤表示）
 ├── composables/     # 再利用ロジック（useXxx）
 ├── games/           # ゲームごとのフォルダ（src/games/<ゲームID>/）と登録一覧（index.ts）
 ├── router/          # ルーティング

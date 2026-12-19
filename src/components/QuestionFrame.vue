@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import BigButton from './BigButton.vue'
-import GuideMessage from './GuideMessage.vue'
 import { useGameSession } from '@/composables/useGameSession'
 
 /**
  * 問題の枠。プリントのように上から下へ並べ、1 問を 1 画面に収める。
- * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）→ 案内表示
+ * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
  */
 defineProps<{
   /** 何問目か（1 から） */
@@ -13,8 +12,6 @@ defineProps<{
   total: number
   /** 指示文（例：「答えをえらんでください」） */
   instruction: string
-  /** 案内表示（例：「答えのボタンを押してください」） */
-  guide: string
 }>()
 
 const session = useGameSession()
@@ -40,15 +37,13 @@ const session = useGameSession()
     <section class="answer">
       <slot name="answer" />
     </section>
-
-    <GuideMessage :message="guide" />
   </div>
 </template>
 
 <style scoped>
 .question-frame {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-s);
   height: 100%;
   padding: var(--space-page-y) var(--space-page-x);
@@ -77,6 +72,8 @@ const session = useGameSession()
 
 .instruction {
   flex: 1;
+  /* ことばの途中で改行しない（例：「こ／とば」） */
+  word-break: auto-phrase;
   font-size: var(--font-size-heading);
   line-height: 1.3;
 }

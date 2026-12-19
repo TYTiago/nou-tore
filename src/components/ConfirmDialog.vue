@@ -44,7 +44,6 @@ function onCancel(event: Event): void {
       <BigButton variant="secondary" @press="emit('cancel')">{{ cancelLabel }}</BigButton>
       <BigButton @press="emit('confirm')">{{ confirmLabel }}</BigButton>
     </div>
-    <p class="guide">▶ どちらかのボタンを押してください</p>
   </dialog>
 </template>
 
@@ -79,11 +78,5 @@ function onCancel(event: Event): void {
   justify-content: center;
   gap: calc(var(--space-button-gap) * 2);
   margin-top: var(--space-l);
-}
-
-.guide {
-  margin-top: var(--space-l);
-  font-size: var(--font-size-body);
-  color: var(--color-text-sub);
 }
 </style>

@@ -20,9 +20,13 @@
   --color-secondary-pressed: #e3ecf7;
   --color-on-secondary: #1f5fa8;
 
-  --color-guide-bg: #fff3c4;
-  --color-guide-border: #c99a00;
-  --color-on-guide: #1a1a1a;
+  --color-accent: #c2410c;
+  --color-accent-pressed: #9a3412;
+  --color-on-accent: #ffffff;
+
+  --color-disabled-bg: #dcdad5;
+  --color-disabled-border: #9e9b94;
+  --color-on-disabled: #4a4a4a;
 
   --color-correct: #1d6b34;
   --color-correct-bg: #e5f4e9;
@@ -61,6 +65,17 @@
   --button-radius: 16px;
   --button-border-width: 3px;
   --hit-area-extra: 8px; /* 当たり判定を見た目より広げる量（ボタン間隔の半分未満） */
+
+  /* ---- 文字カード（並べ替えなどで使うカードとマス） ---- */
+  --card-size: clamp(88px, 18vh, 180px);
+  --font-size-card: clamp(48px, 8.5vh, 88px);
+  --color-card-bg: #ffffff;
+  --color-card-border: var(--color-border);
+  --color-card-selected-bg: #e3ecf7;
+  --color-slot-bg: #f1eee4;
+  --shadow-card: 0 4px 0 var(--color-border);
+  --shadow-card-lifted: 0 10px 18px rgb(0 0 0 / 30%);
+  --card-lift: -8px; /* 選んだカードを持ち上げる量 */
 
   /* ---- その他 ---- */
   --radius-panel: 20px;

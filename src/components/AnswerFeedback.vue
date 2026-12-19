@@ -9,12 +9,15 @@ const props = defineProps<{
   correct: boolean
   /** 不正解のときに見せる正解（省略時は「もう一度見てみましょう」） */
   correctAnswer?: string
+  /** 不正解のときの補足文（指定すると correctAnswer より優先。例：「もう一度やってみましょう」） */
+  detail?: string
 }>()
 
 const mark = computed(() => (props.correct ? '○' : '△'))
 const title = computed(() => (props.correct ? '正解です！' : 'おしい！'))
-const detail = computed(() => {
+const detailText = computed(() => {
   if (props.correct) return ''
+  if (props.detail) return props.detail
   return props.correctAnswer ? `正解は「${props.correctAnswer}」です` : 'もう一度見てみましょう'
 })
 </script>
@@ -28,7 +31,7 @@ const detail = computed(() => {
     <span class="mark" aria-hidden="true">{{ mark }}</span>
     <span class="text">
       <span class="title">{{ title }}</span>
-      <span v-if="detail" class="detail">{{ detail }}</span>
+      <span v-if="detailText" class="detail">{{ detailText }}</span>
     </span>
   </div>
 </template>

@@ -22,11 +22,6 @@ const answeredCorrectly = computed(
     isCorrect(current.value, selected.value),
 )
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
-const guide = computed(() =>
-  selected.value === null
-    ? '上と同じ数字のボタンを押してください'
-    : `「${nextLabel.value}」を押してください`,
-)
 
 function choose(choice: number): void {
   if (!current.value || selected.value !== null) return
@@ -50,7 +45,6 @@ function next(): void {
     :current="index + 1"
     :total="questions.length"
     instruction="上と同じ数字を下からえらんでください"
-    :guide="guide"
   >
     <p class="target">{{ current.target }}</p>
 

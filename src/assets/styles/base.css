@@ -10,6 +10,8 @@ html,
 body {
   margin: 0;
   height: 100%;
+  /* 画面を下に引っぱったときの再読み込み（pull-to-refresh）を止める。ゲームの途中経過が消えるため */
+  overscroll-behavior: none;
 }
 
 body {
