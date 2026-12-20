@@ -2,6 +2,7 @@ import type { GameDefinition } from '@/types/game'
 import { addSubGame } from './add-sub'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
+import { numberTouchGame } from './number-touch'
 import { sampleGame } from './sample'
 import { wordSortGame } from './word-sort'
 
@@ -20,5 +21,6 @@ export const GAMES: readonly GameDefinition[] = [
   wordSortGame,
   mazeGame,
   jankenGame,
+  numberTouchGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]
