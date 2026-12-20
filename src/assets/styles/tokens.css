@@ -85,6 +85,12 @@
   /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
   --choice-button-width: clamp(160px, 16vw, 220px);
 
+  /* ---- 計算のきごう（記号のボタン） ---- */
+  /* 記号は 1 文字なので数字の選択肢より狭くし、4 つ＋「結果を見る」が 1024×768 でも横 1 列に収まる幅 */
+  --sign-button-width: clamp(128px, 12vw, 180px);
+  /* ＋と×、−と÷を見まちがえないよう、数字の選択肢より大きくする */
+  --font-size-sign: clamp(56px, 9vh, 80px);
+
   /* ---- めいろ ---- */
   --color-maze-wall: var(--color-text); /* 白地とのコントラスト 17:1 */
   --color-maze-trail: var(
