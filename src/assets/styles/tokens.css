@@ -77,6 +77,14 @@
   --shadow-card-lifted: 0 10px 18px rgb(0 0 0 / 30%);
   --card-lift: -8px; /* 選んだカードを持ち上げる量 */
 
+  /* ---- 計算（式と選択肢ボタン） ---- */
+  /* 式は画面の主役。問題文の基準（48px）より大きくする */
+  --font-size-equation: clamp(64px, 14vh, 128px);
+  /* 選択肢の数字も問題文と同じ 48px 以上 */
+  --font-size-choice: clamp(48px, 7vh, 64px);
+  /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
+  --choice-button-width: clamp(160px, 16vw, 220px);
+
   /* ---- その他 ---- */
   --radius-panel: 20px;
   --focus-ring: 4px solid var(--color-focus);

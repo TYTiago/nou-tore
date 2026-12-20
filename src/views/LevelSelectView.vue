@@ -57,5 +57,7 @@ function selectLevel(level: GameLevel): void {
 .level-description {
   font-size: var(--font-size-small);
   font-weight: normal;
+  /* 説明の改行（\n）で行を分ける（ことばの途中で折り返さないように） */
+  white-space: pre-line;
 }
 </style>

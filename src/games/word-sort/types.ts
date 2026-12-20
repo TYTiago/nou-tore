@@ -42,11 +42,5 @@ export interface BoardState {
 export type DropTarget =
   { readonly kind: 'slot'; readonly index: number } | { readonly kind: 'pool' }
 
-/** こたえあわせの結果 */
-export type AttemptOutcome =
-  /** 正解（1 回目かどうか） */
-  | { readonly kind: 'correct'; readonly firstTry: boolean }
-  /** 1 回目の不正解 → やり直し */
-  | { readonly kind: 'retry' }
-  /** 最後のこたえあわせも不正解 → 正解を見せる */
-  | { readonly kind: 'reveal' }
+/** こたえあわせの結果（共通の型） */
+export type { AttemptOutcome } from '@/types/game'
