@@ -103,6 +103,23 @@
   --color-maze-shop-roof: #9a3412;
   --font-family-emoji: 'Noto Color Emoji', sans-serif;
 
+  /* ---- じゃんけん ---- */
+  /* 中央の手の絵（の上限）。画面の主役として大きく。置き場所に収まらないときは、収まる大きさまで縮む */
+  --janken-hand-size: clamp(120px, 24vh, 220px);
+  /* 中央の手の名前（問題文と同じ 48px 以上。「チョキ」が手の枠の幅をこえないよう、回答ボタンより小さめ） */
+  --font-size-hand-name: clamp(48px, 6.3vh, 56px);
+  /* 回答ボタン。画面の下の主役として大きくし、3 つを中央にまとめる */
+  --janken-choice-width: clamp(220px, 24vw, 300px);
+  --janken-choice-height: clamp(140px, 20vh, 180px);
+  /* 回答ボタンの中の手の絵 */
+  --janken-choice-icon-size: clamp(56px, 9vh, 88px);
+  /* 問題ごとの指示の「かって」「まけて」「あいこ」（問題文と同じ 48px 以上） */
+  --font-size-instruction-emphasis: clamp(48px, 6.5vh, 56px);
+  --color-janken-hand-fill: #f7dcc0;
+  /* 押せないボタンの中の手の塗り（ボタンの灰色に合わせる） */
+  --color-janken-hand-fill-disabled: #eeece8;
+  --color-janken-hand-line: var(--color-text); /* 白地とのコントラスト 17:1 */
+
   /* ---- その他 ---- */
   --radius-panel: 20px;
   --focus-ring: 4px solid var(--color-focus);
