@@ -4,6 +4,7 @@ import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useTodayResultsStore } from '@/stores/todayResults'
+import { getScoreLabel } from '@/games/playSettings'
 
 const store = useTodayResultsStore()
 const resetDialogOpen = ref(false)
@@ -43,7 +44,10 @@ function confirmReset(): void {
             {{ record.gameTitle }}
             <span v-if="record.levelLabel" class="record-level">（{{ record.levelLabel }}）</span>
           </span>
-          <span class="record-score">{{ record.answered }}問中 {{ record.correct }}問 正解</span>
+          <span class="record-score"
+            >{{ record.answered }}問中 {{ record.correct }}問
+            {{ getScoreLabel(record.gameId) }}</span
+          >
           <span v-if="record.quit" class="record-quit">途中まで</span>
         </li>
       </ol>

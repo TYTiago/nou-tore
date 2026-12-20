@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
 import { useTodayResultsStore } from '@/stores/todayResults'
+import { getScoreLabel } from '@/games/playSettings'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +17,8 @@ const record = computed(() => {
 })
 
 if (!record.value) void router.replace({ name: 'top' })
+
+const scoreLabel = computed(() => (record.value ? getScoreLabel(record.value.gameId) : ''))
 
 const subtitle = computed(() => {
   if (!record.value) return ''
@@ -41,7 +44,7 @@ function retry(): void {
     <div class="result">
       <p class="subtitle">{{ subtitle }}</p>
       <p class="score">
-        {{ record.answered }}問中 <strong>{{ record.correct }}問</strong> 正解
+        {{ record.answered }}問中 <strong>{{ record.correct }}問</strong> {{ scoreLabel }}
       </p>
       <p class="message">
         <template v-if="record.quit">ここまでの結果です。</template>おつかれさまでした！

@@ -85,14 +85,34 @@
   /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
   --choice-button-width: clamp(160px, 16vw, 220px);
 
+  /* ---- めいろ ---- */
+  --color-maze-wall: var(--color-text); /* 白地とのコントラスト 17:1 */
+  --color-maze-trail: var(
+    --color-primary
+  ); /* 壁と色・太さ・点線で区別。白地とのコントラスト 6.4:1 */
+  --color-maze-fruit-bg: var(--color-surface);
+  /* くだものはサイトの「押せるもの」（青い枠＋下の影）にそろえ、掴めることを伝える */
+  --color-maze-fruit-border: var(--color-primary);
+  --color-maze-fruit-shadow: var(--color-primary-pressed);
+  --color-maze-fruit-grabbed-bg: var(--color-card-selected-bg);
+  /* おみせの絵 */
+  --color-maze-shop-wall: var(--color-surface);
+  --color-maze-shop-window: #e3ecf7;
+  --color-maze-shop-door: #1f5fa8;
+  --color-maze-shop-awning: #c2410c;
+  --color-maze-shop-roof: #9a3412;
+  --font-family-emoji: 'Noto Color Emoji', sans-serif;
+
   /* ---- その他 ---- */
   --radius-panel: 20px;
   --focus-ring: 4px solid var(--color-focus);
   --duration-fast: 120ms;
+  --duration-move: 200ms; /* めいろで、タップで進むとき・おみせに入るときの移動 */
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
+    --duration-move: 0ms;
   }
 }

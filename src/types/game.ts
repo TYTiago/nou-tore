@@ -25,6 +25,8 @@ export interface GameDefinition {
   readonly levels: readonly GameLevel[]
   /** 出題数の選択肢。省略時は DEFAULT_QUESTION_COUNTS */
   readonly questionCounts?: readonly number[]
+  /** 結果画面・今日の成果で「〇問中 〇問 正解」の「正解」の代わりに使う言葉。省略時は DEFAULT_SCORE_LABEL */
+  readonly scoreLabel?: string
   /** 問題画面のコンポーネント（遅延読み込み）。props と emits は GamePlayProps / GamePlayEmits に従う */
   readonly component: AsyncComponentLoader
 }

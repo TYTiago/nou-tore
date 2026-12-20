@@ -10,8 +10,10 @@ export const DRAG_LIFT_PX = 48
 
 export interface DragState<T> {
   readonly item: T
-  /** ドラッグ中のものの中心の位置（指の位置から DRAG_LIFT_PX 上） */
+  /** ドラッグ中のものの中心の位置（指の位置から lift だけ上） */
   readonly point: Point
+  /** 指を置いた位置（掴んだ位置とものの中心のずれを使う場合のため） */
+  readonly origin: Point
 }
 
 interface ActiveGesture<T> {
@@ -37,6 +39,8 @@ export function usePointerDrag<T>(options: {
   onTap: (item: T) => void
   onDrop: (item: T, point: Point) => void
   threshold?: number
+  /** ドラッグ中のものを指より上にずらす量（px）。省略時は DRAG_LIFT_PX。指の真下に合わせるときは 0 */
+  lift?: number
   /**
    * 「同じ要素へのタップか」を判定するためのキー。省略時は item そのもので比べる。
    * 描画のたびに item のオブジェクトを作り直す場合は必ず指定すること（続けてのタップを無視できないため）
@@ -44,13 +48,16 @@ export function usePointerDrag<T>(options: {
   itemKey?: (item: T) => unknown
 }) {
   const threshold = options.threshold ?? DRAG_THRESHOLD_PX
+  const lift = options.lift ?? DRAG_LIFT_PX
   const itemKey = options.itemKey ?? ((item: T) => item)
   const dragging = shallowRef<DragState<T> | null>(null)
+  /** 指を置いている要素（ドラッグになる前も含む。掴んだことを見た目で返すため） */
+  const pressing = shallowRef<T | null>(null)
   let active: ActiveGesture<T> | null = null
   let lastTap: { key: unknown; point: Point; time: number } | null = null
 
   function liftedPoint(event: PointerEvent): Point {
-    return { x: event.clientX, y: event.clientY - DRAG_LIFT_PX }
+    return { x: event.clientX, y: event.clientY - lift }
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -68,7 +75,7 @@ export function usePointerDrag<T>(options: {
         return
       }
     }
-    dragging.value = { item: active.item, point: liftedPoint(event) }
+    dragging.value = { item: active.item, point: liftedPoint(event), origin: active.start }
   }
 
   function onPointerUp(event: PointerEvent): void {
@@ -108,6 +115,7 @@ export function usePointerDrag<T>(options: {
   function finish(): void {
     active = null
     dragging.value = null
+    pressing.value = null
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerup', onPointerUp)
     window.removeEventListener('pointercancel', onPointerCancel)
@@ -125,6 +133,7 @@ export function usePointerDrag<T>(options: {
       draggable,
       cancelled: false,
     }
+    pressing.value = item
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerCancel)
@@ -141,5 +150,9 @@ export function usePointerDrag<T>(options: {
 
   onScopeDispose(finish)
 
-  return { dragging: computed(() => dragging.value), handlers }
+  return {
+    dragging: computed(() => dragging.value),
+    pressing: computed(() => pressing.value),
+    handlers,
+  }
 }

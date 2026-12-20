@@ -33,11 +33,11 @@ const cancel = (pointerId = 1) =>
 
 let scope: EffectScope
 
-function setup<T>(itemKey?: (item: T) => unknown, threshold?: number) {
+function setup<T>(itemKey?: (item: T) => unknown, threshold?: number, lift?: number) {
   const onTap = vi.fn<(item: T) => void>()
   const onDrop = vi.fn<(item: T, point: Point) => void>()
   scope = effectScope()
-  const drag = scope.run(() => usePointerDrag<T>({ onTap, onDrop, itemKey, threshold }))
+  const drag = scope.run(() => usePointerDrag<T>({ onTap, onDrop, itemKey, threshold, lift }))
   if (!drag) throw new Error('usePointerDrag を作れませんでした')
   const down = (
     item: T,
@@ -85,12 +85,42 @@ describe('usePointerDrag', () => {
     expect(drag.dragging.value).toEqual({
       item: 'a',
       point: { x: 100 + DRAG_THRESHOLD_PX + 1, y: 100 - DRAG_LIFT_PX },
+      origin: { x: 100, y: 100 },
     })
     move(160, 120)
     up(160, 120)
     expect(onDrop).toHaveBeenCalledWith('a', { x: 160, y: 120 - DRAG_LIFT_PX })
     expect(onTap).not.toHaveBeenCalled()
     expect(drag.dragging.value).toBeNull()
+  })
+
+  it('指を置いている間は pressing にその要素が入り、離すと null に戻る', () => {
+    const { drag, down } = setup<string>()
+    expect(drag.pressing.value).toBeNull()
+    down('a', 100, 100)
+    expect(drag.pressing.value).toBe('a')
+    move(105, 100) // しきい値以下でも、掴んでいる
+    expect(drag.pressing.value).toBe('a')
+    move(200, 100)
+    expect(drag.pressing.value).toBe('a')
+    up(200, 100)
+    expect(drag.pressing.value).toBeNull()
+    down('b', 100, 100)
+    cancel()
+    expect(drag.pressing.value).toBeNull()
+  })
+
+  it('lift: 0 なら、ドラッグ中・離したときの位置は指の位置そのまま', () => {
+    const { drag, onDrop, down } = setup<string>(undefined, undefined, 0)
+    down('a', 100, 100)
+    move(140, 130)
+    expect(drag.dragging.value).toEqual({
+      item: 'a',
+      point: { x: 140, y: 130 },
+      origin: { x: 100, y: 100 },
+    })
+    up(150, 135)
+    expect(onDrop).toHaveBeenCalledWith('a', { x: 150, y: 135 })
   })
 
   it('ドラッグできない要素は、大きく動かすとタップにもドラッグにもならない', () => {

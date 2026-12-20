@@ -1,10 +1,14 @@
 import type { GameDefinition } from '@/types/game'
 import { addSubGame } from './add-sub'
+import { mazeGame } from './maze'
 import { sampleGame } from './sample'
 import { wordSortGame } from './word-sort'
 
 /** 出題数の選択肢（ゲームの定義で questionCounts を省略したとき） */
 export const DEFAULT_QUESTION_COUNTS: readonly number[] = [5, 10, 15]
+
+/** 結果の言葉（ゲームの定義で scoreLabel を省略したとき） */
+export const DEFAULT_SCORE_LABEL = '正解'
 
 /**
  * ゲームの一覧。ここに追加するとトップ画面などに自動で表示される（並び順 = 表示順）。
@@ -13,5 +17,6 @@ export const DEFAULT_QUESTION_COUNTS: readonly number[] = [5, 10, 15]
 export const GAMES: readonly GameDefinition[] = [
   addSubGame,
   wordSortGame,
+  mazeGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]
