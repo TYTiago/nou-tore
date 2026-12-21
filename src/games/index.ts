@@ -4,6 +4,7 @@ import { calcSignGame } from './calc-sign'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
 import { numberTouchGame } from './number-touch'
+import { orderMemoryGame } from './order-memory'
 import { sampleGame } from './sample'
 import { wordSortGame } from './word-sort'
 
@@ -24,5 +25,6 @@ export const GAMES: readonly GameDefinition[] = [
   jankenGame,
   numberTouchGame,
   calcSignGame,
+  orderMemoryGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]
