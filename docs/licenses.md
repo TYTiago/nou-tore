@@ -9,6 +9,7 @@
 | ファビコン（同上の図形） | 画像（SVG） | `public/favicon.svg` | 自作 | 自作のため制限なし | 2026-12-19 |
 | おみせの絵（めいろ） | 画像（SVG。コードで描画） | `src/games/maze/components/MazeShopIcon.vue` | 自作 | 自作のため制限なし | 2026-12-20 |
 | じゃんけんの手の絵（グー・チョキ・パー） | 画像（SVG。コードで描画） | `src/games/janken/components/JankenHandIcon.vue` | 自作 | 自作のため制限なし | 2026-12-20 |
+| 時計の絵（とけいよみ） | 画像（SVG。コードで描画） | `src/games/clock-reading/components/ClockFace.vue` | 自作 | 自作のため制限なし | 2026-12-22 |
 
 ## メモ
 

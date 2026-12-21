@@ -114,6 +114,23 @@
   /* ＋と×、−と÷を見まちがえないよう、数字の選択肢より大きくする */
   --font-size-sign: clamp(56px, 9vh, 80px);
 
+  /* ---- とけいよみ ---- */
+  /* 選択肢の時刻（問題文の基準 48px 以上）。「12時55分」が 3 つ 1024×768 で横 1 列に収まる大きさ */
+  --font-size-clock-choice: clamp(48px, 6.3vh, 56px);
+  /* 「12時55分」が入る幅。3 つとも同じ幅 */
+  --clock-choice-width: clamp(272px, 28vw, 340px);
+  /* 広い画面で時計が大きくなりすぎないようにする上限 */
+  --clock-max-size: 480px;
+  /* 時計の置き場所の最小の高さ（置き場所は内容の高さを持たないため） */
+  --clock-board-min-height: min(320px, var(--board-max-height));
+  --color-clock-face: var(--color-surface);
+  --color-clock-rim: var(--color-text);
+  --color-clock-tick: var(--color-text-sub); /* 白地とのコントラスト 9.7:1 */
+  --color-clock-number: var(--color-text); /* 17:1 */
+  --color-clock-hour-hand: var(--color-text); /* 17:1 */
+  /* 長い針。短い針と太さ・長さに加えて色でも区別する（6.4:1） */
+  --color-clock-minute-hand: var(--color-primary);
+
   /* ---- めいろ ---- */
   /* 1 マスの基準の大きさ（maze.md：80px 以上）。置き場所の最小の高さに使う */
   --maze-cell-standard: 80px;
