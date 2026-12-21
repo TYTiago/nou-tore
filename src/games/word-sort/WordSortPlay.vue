@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useRevealInView } from '@/composables/useRevealInView'
 import WordSortBoard from './components/WordSortBoard.vue'
 import {
   CATEGORY_LABELS,
@@ -46,6 +47,8 @@ const phase = ref<Phase>('placing')
 const retryUntouched = ref(false)
 
 const { locked } = useTapGuard()
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -103,6 +106,8 @@ function check(): void {
     phase.value = 'revealed'
     board.value = createRevealedBoard(question)
   }
+  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [answerRowElement.value])
 }
 
 function next(): void {
@@ -140,7 +145,7 @@ function next(): void {
     />
 
     <template #answer>
-      <div class="answer-row">
+      <div ref="answerRowElement" class="answer-row">
         <AnswerFeedback
           v-if="phase === 'retry'"
           :correct="false"
@@ -176,6 +181,7 @@ function next(): void {
 
 .answer-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-button-gap);

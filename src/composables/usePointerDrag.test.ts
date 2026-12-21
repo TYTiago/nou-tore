@@ -265,4 +265,51 @@ describe('usePointerDrag', () => {
     up(100, 100)
     expect(onTap).not.toHaveBeenCalled()
   })
+
+  describe('画面の幅が変わったとき（端末の向きを変えたとき）', () => {
+    const originalWidth = window.innerWidth
+    const resizeTo = (width: number, height = window.innerHeight) => {
+      Object.defineProperty(window, 'innerWidth', { value: width, configurable: true })
+      Object.defineProperty(window, 'innerHeight', { value: height, configurable: true })
+      window.dispatchEvent(new Event('resize'))
+    }
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', { value: originalWidth, configurable: true })
+    })
+
+    it('ドラッグ中に幅が変わると取り消され、離しても onDrop・onTap は呼ばれない', () => {
+      const { drag, onTap, onDrop, down } = setup<string>()
+      down('a', 100, 100)
+      move(200, 200)
+      expect(drag.dragging.value).not.toBeNull()
+      resizeTo(originalWidth + 300)
+      expect(drag.dragging.value).toBeNull()
+      expect(drag.pressing.value).toBeNull()
+      up(200, 200)
+      expect(onDrop).not.toHaveBeenCalled()
+      expect(onTap).not.toHaveBeenCalled()
+    })
+
+    it('高さだけが変わっても（アドレスバーの出入り）取り消さない', () => {
+      const { drag, onDrop, down } = setup<string>()
+      down('a', 100, 100)
+      move(200, 200)
+      resizeTo(originalWidth, window.innerHeight - 56)
+      expect(drag.dragging.value).not.toBeNull()
+      up(200, 200)
+      expect(onDrop).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('cancel() で取り消すと、onDrop・onTap は呼ばれず、状態が空になる', () => {
+    const { drag, onTap, onDrop, down } = setup<string>()
+    down('a', 100, 100)
+    move(200, 200)
+    drag.cancel()
+    expect(drag.dragging.value).toBeNull()
+    expect(drag.pressing.value).toBeNull()
+    up(200, 200)
+    expect(onDrop).not.toHaveBeenCalled()
+    expect(onTap).not.toHaveBeenCalled()
+  })
 })

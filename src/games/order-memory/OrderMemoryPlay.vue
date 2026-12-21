@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useRevealInView } from '@/composables/useRevealInView'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
 import {
   INSTRUCTION_ANSWER,
@@ -38,6 +39,15 @@ const tappedCount = ref(0)
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
 const light = useLightSequence()
+const boardComponent = useTemplateRef<ComponentPublicInstance>('boardComponent')
+const answerAreaElement = useTemplateRef<HTMLElement>('answerAreaElement')
+const { reveal } = useRevealInView()
+
+/** 盤の要素（コンポーネントの外側の要素） */
+function boardElement(): Element | null {
+  const el: unknown = boardComponent.value?.$el
+  return el instanceof Element ? el : null
+}
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -68,6 +78,8 @@ function startShowing(): void {
     tappedCount.value = 0
   }
   phase.value = 'showing'
+  // 盤の上が画面の外にあると光るマスを見落とすので、光り始める前に盤全体を画面に入れる（スマホなど）
+  void reveal(() => [boardElement()], { instant: true })
   light.start(question.sequence, () => {
     phase.value = 'answering'
   })
@@ -89,6 +101,8 @@ function onTap(cellId: number): void {
   if (outcome.kind === 'correct') phase.value = 'correct'
   else if (outcome.kind === 'retry') phase.value = 'retry'
   else phase.value = 'revealed'
+  // 正誤の表示とボタンが画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [answerAreaElement.value])
 }
 
 function next(): void {
@@ -115,6 +129,7 @@ function next(): void {
   >
     <!-- 問題ごとに作り直す -->
     <OrderMemoryBoard
+      ref="boardComponent"
       :key="index"
       :shape="current.shape"
       :views="views"
@@ -124,7 +139,7 @@ function next(): void {
 
     <template #answer>
       <!-- いちばん高い表示（2 行の「おしい！」）で高さを取っておき、段階が変わっても盤が上下に動かないようにする -->
-      <div class="answer-area">
+      <div ref="answerAreaElement" class="answer-area">
         <AnswerFeedback
           class="placeholder"
           :correct="false"
@@ -168,6 +183,7 @@ function next(): void {
 
 .answer-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-xl);

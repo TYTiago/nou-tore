@@ -26,7 +26,8 @@ export default defineConfig({
         description: '脳トレ・リハビリの補助として使う脳トレサイト',
         lang: 'ja',
         display: 'standalone',
-        orientation: 'landscape',
+        // タブレット・スマホの縦向きでも使う（docs/requirements/responsive-layout.md）
+        orientation: 'any',
         theme_color: THEME_COLOR,
         background_color: BACKGROUND_COLOR,
         icons: [

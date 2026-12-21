@@ -9,10 +9,22 @@ import {
   MAX_GENERATION_ATTEMPTS,
   MAZE_SIZES,
   SHOP_FRUIT_OFFSET_X,
+  SHOP_LABEL_OFFSET_X,
+  SHOP_LABEL_OFFSET_Y,
+  SHOP_OFFSET_X,
   SHOP_OFFSET_Y,
+  VERTICAL_MARGIN_BOTTOM,
+  VERTICAL_MARGIN_TOP,
+  VERTICAL_MARGIN_X,
+  VERTICAL_SHOP_FRUIT_OFFSET_Y,
+  VERTICAL_SHOP_LABEL_OFFSET_Y,
+  VERTICAL_SHOP_OFFSET_Y,
 } from './constants'
 import { FRUITS } from './data'
 import type {
+  BoardBox,
+  BoardLayout,
+  BoardOrientation,
   Cell,
   Direction,
   Fruit,
@@ -386,15 +398,7 @@ export function wallSegments(maze: Maze): WallSegment[] {
   return walls
 }
 
-/** 盤面全体の枠（めいろの座標。SVG の viewBox に使う） */
-export interface BoardBox {
-  readonly x: number
-  readonly y: number
-  readonly width: number
-  readonly height: number
-}
-
-/** 盤面全体の枠。めいろと左右上下の余白を含む */
+/** 盤面全体の枠（横長の盤）。めいろと左右上下の余白を含む */
 export function boardBox(maze: Pick<Maze, 'cols' | 'rows'>): BoardBox {
   return {
     x: -0.5 - BOARD_MARGIN_LEFT,
@@ -404,13 +408,75 @@ export function boardBox(maze: Pick<Maze, 'cols' | 'rows'>): BoardBox {
   }
 }
 
+/**
+ * めいろの座標を表示の座標にする。vertical は縦と横の入れかえ（左上と右下を結ぶ線で折り返す。左端→上端、右端→下端）。
+ * めいろの生成・移動・判定はいつもめいろの座標で行い、縦長の盤は描くときと指の位置を読むときだけ入れかえる
+ */
+export function toDisplayPosition(
+  position: MazePosition,
+  orientation: BoardOrientation,
+): MazePosition {
+  return orientation === 'vertical' ? { x: position.y, y: position.x } : position
+}
+
+/** 表示の座標をめいろの座標に戻す（入れかえは 2 回で元に戻るので、中身は toDisplayPosition と同じ） */
+export function fromDisplayPosition(
+  position: MazePosition,
+  orientation: BoardOrientation,
+): MazePosition {
+  return toDisplayPosition(position, orientation)
+}
+
+/** 壁の線を表示の座標にする */
+export function toDisplaySegment(segment: WallSegment, orientation: BoardOrientation): WallSegment {
+  if (orientation === 'horizontal') return segment
+  return { x1: segment.y1, y1: segment.x1, x2: segment.y2, y2: segment.x2 }
+}
+
+/** 盤に描くものの位置（表示の座標）。vertical はスタートを上・おみせを下に置く */
+export function boardLayout(maze: Maze, orientation: BoardOrientation): BoardLayout {
+  const { start, goal } = maze
+  if (orientation === 'horizontal') {
+    return {
+      box: boardBox(maze),
+      // 「スタート」は左の余白の真ん中（めいろの左端は -0.5）
+      startLabel: { x: -0.5 - BOARD_MARGIN_LEFT / 2, y: start.row },
+      shop: { x: goal.col + SHOP_OFFSET_X, y: goal.row + SHOP_OFFSET_Y },
+      shopLabel: { x: goal.col + SHOP_LABEL_OFFSET_X, y: goal.row + SHOP_LABEL_OFFSET_Y },
+      shopFruit: shopFruitPosition(maze),
+    }
+  }
+  // 表示の横はめいろの row、縦はめいろの col
+  return {
+    box: {
+      x: -0.5 - VERTICAL_MARGIN_X,
+      y: -0.5 - VERTICAL_MARGIN_TOP,
+      width: maze.rows + VERTICAL_MARGIN_X * 2,
+      height: VERTICAL_MARGIN_TOP + maze.cols + VERTICAL_MARGIN_BOTTOM,
+    },
+    // 「スタート」は上の余白の真ん中、スタートの真上
+    startLabel: { x: start.row, y: -0.5 - VERTICAL_MARGIN_TOP / 2 },
+    shop: { x: goal.row, y: goal.col + VERTICAL_SHOP_OFFSET_Y },
+    shopLabel: { x: goal.row, y: goal.col + VERTICAL_SHOP_LABEL_OFFSET_Y },
+    shopFruit: { x: goal.row, y: goal.col + VERTICAL_SHOP_FRUIT_OFFSET_Y },
+  }
+}
+
 /** 画面の位置（px）を、めいろの座標に直す。boardRect は盤面全体の枠（px） */
-export function toMazePoint(point: Point, boardRect: Rect, maze: Maze): MazePosition {
-  const box = boardBox(maze)
+export function toMazePoint(
+  point: Point,
+  boardRect: Rect,
+  maze: Maze,
+  orientation: BoardOrientation = 'horizontal',
+): MazePosition {
+  const box = boardLayout(maze, orientation).box
   if (boardRect.width <= 0) return cellCenter(maze.start)
   const scale = box.width / boardRect.width
-  return {
-    x: box.x + (point.x - boardRect.left) * scale,
-    y: box.y + (point.y - boardRect.top) * scale,
-  }
+  return fromDisplayPosition(
+    {
+      x: box.x + (point.x - boardRect.left) * scale,
+      y: box.y + (point.y - boardRect.top) * scale,
+    },
+    orientation,
+  )
 }

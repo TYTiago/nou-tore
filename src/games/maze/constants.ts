@@ -61,3 +61,22 @@ export const SHOP_LABEL_OFFSET_X = SHOP_OFFSET_X + 0.1
  * 出口の上、おみせの入口の高さに置き、おみせの絵・「おみせ」の文字と重ならないようにする
  */
 export const SHOP_FRUIT_OFFSET_X = 0.5
+
+/** 盤の上に重ねる文字 */
+export const START_LABEL = 'スタート'
+export const SHOP_LABEL = 'おみせ'
+
+// ---- 縦長の盤（せまい画面）の見た目。縦と横を入れかえて表示し、スタートを上・おみせを下に置く ----
+
+/** 縦長の盤の左右の余白。スタート・ゴールが端の列でも「スタート」「おみせ」の文字が大きくはみ出さないように */
+export const VERTICAL_MARGIN_X = 0.4
+/** 縦長の盤の上の余白。「スタート」の文字を置く */
+export const VERTICAL_MARGIN_TOP = 1.0
+/** 縦長の盤の下の余白。おみせの絵と、その下の「おみせ」の文字を置く */
+export const VERTICAL_MARGIN_BOTTOM = 1.9
+/** おみせの絵の中心（ゴールのマスの中心から下へ。横長の盤の右へのずれと同じ） */
+export const VERTICAL_SHOP_OFFSET_Y = SHOP_OFFSET_X
+/** 「おみせ」の文字の中心（ゴールのマスの中心から下へ。絵の下） */
+export const VERTICAL_SHOP_LABEL_OFFSET_Y = VERTICAL_SHOP_OFFSET_Y + 0.65
+/** ゴールしたあとのくだものの位置（ゴールのマスの中心から下へ。ゴールの下の出口の上） */
+export const VERTICAL_SHOP_FRUIT_OFFSET_Y = SHOP_FRUIT_OFFSET_X

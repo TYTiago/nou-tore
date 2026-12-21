@@ -57,11 +57,18 @@ function selectGame(game: GameDefinition): void {
 }
 
 .game-description {
+  word-break: auto-phrase;
   font-size: var(--font-size-small);
   font-weight: normal;
 }
 
 .empty {
   font-size: var(--font-size-body);
+}
+
+@media (max-width: 599px) {
+  .game-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

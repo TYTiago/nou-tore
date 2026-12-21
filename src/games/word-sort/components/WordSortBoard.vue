@@ -9,6 +9,7 @@ import LetterCard from './LetterCard.vue'
 /**
  * マスとカードの盤面。盤面を表示して操作を親に伝えるだけで、盤面は書き換えない。
  * 操作：カードのタップ（選ぶ／マスから戻す）、マスのタップ（選んだカードを入れる）、カードのドラッグ。
+ * カードの大きさは画面の高さと盤の幅の小さいほうで決める（スマホの縦向きなど、横幅に入らないときだけ小さくなる）。
  */
 const props = defineProps<{
   question: WordSortQuestion
@@ -85,6 +86,7 @@ const ghostStyle = computed(() => {
     ref="boardElement"
     class="word-sort-board"
     :class="{ 'is-disabled': disabled }"
+    :style="{ '--slot-count': board.slots.length }"
     @contextmenu.prevent
   >
     <ol class="slots" aria-label="答えのマス">
@@ -124,33 +126,52 @@ const ghostStyle = computed(() => {
 </template>
 
 <style scoped>
+/*
+ * カードの大きさ：今の式（画面の高さから決める --card-size）と、盤の幅に入る大きさの小さいほう。下限は --board-item-min。
+ * 幅の式の 0.3 は「間隔 ÷ カード」の割合（基準で 24px ÷ 80px）。基準の端末では今の式のほうが小さく、今までと同じ大きさになる。
+ * 幅だけを見るコンテナにするので、幅を内容から決められない。align-self: stretch で問題の枠の幅いっぱいにする
+ */
 .word-sort-board {
+  --card: clamp(
+    var(--board-item-min),
+    min(var(--card-size), 100cqi / (var(--slot-count) + (var(--slot-count) - 1) * 0.3)),
+    180px
+  );
+  --card-gap: min(var(--space-button-gap), var(--card) * 0.3);
+  --card-font: max(var(--board-font-min), min(var(--font-size-card), var(--card) * 0.5));
+  /* 当たり判定の広げ方は、となりのカードと重ならない量まで */
+  --card-hit-extra: min(var(--hit-area-extra), var(--card-gap) * 0.4);
+
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: stretch;
   /* 40px：選んだカードの ▼ の印（持ち上がり分を含めて約 39px）が上のマスに重ならない間隔 */
   gap: calc(var(--space-xl) - var(--space-xs));
-  /* ドラッグ中にスクロール・拡大させない */
-  touch-action: none;
+  container-type: inline-size;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .slots,
 .pool {
+  --hit-area-extra: var(--card-hit-extra);
+
   display: flex;
-  gap: var(--space-button-gap);
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+  /* ドラッグ中にスクロール・拡大させない（盤のまわりのすき間からはスクロールできる） */
+  touch-action: none;
 }
 
 /* マス・カード置き場の 1 枠（カードがないときは点線の枠だけが見える） */
 .place {
   position: relative;
   display: flex;
-  width: var(--card-size);
-  height: var(--card-size);
+  width: var(--card);
+  height: var(--card);
 }
 
 .place::before {
@@ -187,6 +208,7 @@ const ghostStyle = computed(() => {
 }
 
 .ghost {
+  touch-action: none;
   position: fixed;
   top: 0;
   left: 0;

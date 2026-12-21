@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useRevealInView } from '@/composables/useRevealInView'
 import NumberTouchBoard from './components/NumberTouchBoard.vue'
 import { CLEAR_TITLE, FIRST_NUMBER, FRAME_INSTRUCTION, NEXT_LABEL } from './constants'
 import { evaluateTap, generateQuestions, toNumberTouchLevel } from './logic'
@@ -26,6 +27,8 @@ const nextNumber = ref(FIRST_NUMBER)
 const phase = ref<Phase>('playing')
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -40,6 +43,8 @@ function onTap(value: number): void {
     phase.value = 'cleared'
     // クリアは 1 問につき 1 回だけ通知する（すうじタッチには不正解がない）
     emit('answer', true)
+    // 「できました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+    void reveal(() => [answerRowElement.value])
   }
 }
 
@@ -81,7 +86,7 @@ function next(): void {
 
     <template #answer>
       <!-- クリアするまでは何も出さない（answer スロットの高さは QuestionFrame が取っておく） -->
-      <div v-if="phase === 'cleared'" class="answer-row">
+      <div v-if="phase === 'cleared'" ref="answerRowElement" class="answer-row">
         <AnswerFeedback :correct="true" :title="CLEAR_TITLE" />
         <BigButton class="next" @press="next">{{ nextLabel }}</BigButton>
       </div>
@@ -120,6 +125,7 @@ function next(): void {
 
 .answer-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-button-gap);

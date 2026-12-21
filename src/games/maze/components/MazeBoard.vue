@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
+import { NARROW_SCREEN_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { usePointerDrag } from '@/composables/usePointerDrag'
 import type { Rect } from '@/utils/pointer'
 import {
@@ -11,29 +12,29 @@ import {
   FRUIT_SHADOW_OFFSET,
   FRUIT_SIZE,
   TRAIL_DOT_GAP,
-  SHOP_LABEL_OFFSET_X,
-  SHOP_LABEL_OFFSET_Y,
-  SHOP_OFFSET_X,
-  SHOP_OFFSET_Y,
+  SHOP_LABEL,
   SHOP_SIZE,
+  START_LABEL,
   TRAIL_WIDTH,
   WALL_WIDTH,
-  BOARD_MARGIN_LEFT,
 } from '../constants'
 import {
-  boardBox,
+  boardLayout,
   cellCenter,
-  shopFruitPosition,
+  toDisplayPosition,
+  toDisplaySegment,
   toMazePoint,
   trailPoints,
   wallSegments,
 } from '../logic'
-import type { Cell, Fruit, Maze, MazePosition } from '../types'
+import type { BoardOrientation, Cell, Fruit, Maze, MazePosition } from '../types'
 import MazeShopIcon from './MazeShopIcon.vue'
 
 /**
  * めいろの盤面。表示して操作を親に伝えるだけで、くだものの位置は決めない。
  * 操作：くだものを掴んでなぞる（dragTo・release）、隣のマスのタップ（tapCell）。
+ * せまい画面（スマホの縦向き）では縦と横を入れかえた縦長の盤で描く（スタートが上・おみせが下）。
+ * 親とやり取りする位置・マスは、どちらの向きでも本来のめいろの座標。
  */
 const props = defineProps<{
   maze: Maze
@@ -56,6 +57,9 @@ type BoardItem = { readonly kind: 'fruit' } | { readonly kind: 'cell'; readonly 
 
 const FRUIT_ITEM: BoardItem = { kind: 'fruit' }
 
+const narrow = useMediaQuery(NARROW_SCREEN_QUERY)
+const orientation = computed<BoardOrientation>(() => (narrow.value ? 'vertical' : 'horizontal'))
+
 const boardElement = useTemplateRef<HTMLElement>('boardElement')
 /** なぞり始めに取った盤面の枠（なぞる間は変わらない） */
 let boardRect: Rect | null = null
@@ -64,6 +68,8 @@ let boardRect: Rect | null = null
  * くだものの端を掴んでも、くだものが指の真下に飛ばず、掴んだ位置のまま動くようにする
  */
 let grabOffset: MazePosition = { x: 0, y: 0 }
+/** なぞり始めの盤の向き（なぞる間は変えない。boardRect と組で使うため） */
+let dragOrientation: BoardOrientation = 'horizontal'
 
 const drag = usePointerDrag<BoardItem>({
   // くだものの上のタップは何もしない（誤って進まないように）
@@ -84,13 +90,16 @@ watch(
     if (state) {
       if (!previous) {
         boardRect = boardElement.value?.getBoundingClientRect() ?? null
-        const origin = boardRect ? toMazePoint(state.origin, boardRect, props.maze) : null
+        dragOrientation = orientation.value
+        const origin = boardRect
+          ? toMazePoint(state.origin, boardRect, props.maze, dragOrientation)
+          : null
         grabOffset = origin
           ? { x: props.position.x - origin.x, y: props.position.y - origin.y }
           : { x: 0, y: 0 }
       }
       if (boardRect && !props.disabled) {
-        const finger = toMazePoint(state.point, boardRect, props.maze)
+        const finger = toMazePoint(state.point, boardRect, props.maze, dragOrientation)
         emit('dragTo', { x: finger.x + grabOffset.x, y: finger.y + grabOffset.y })
       }
     } else if (previous) {
@@ -105,28 +114,36 @@ function bind(item: BoardItem, draggable: boolean) {
   return props.disabled ? {} : drag.handlers(item, { draggable })
 }
 
-const box = computed(() => boardBox(props.maze))
+const layout = computed(() => boardLayout(props.maze, orientation.value))
+const box = computed(() => layout.value.box)
 const viewBox = computed(
   () => `${box.value.x} ${box.value.y} ${box.value.width} ${box.value.height}`,
 )
 
+/** マスと、その中心の表示の座標 */
 const cells = computed(() =>
-  Array.from({ length: props.maze.cols * props.maze.rows }, (_, i) => ({
-    col: i % props.maze.cols,
-    row: Math.floor(i / props.maze.cols),
-  })),
+  Array.from({ length: props.maze.cols * props.maze.rows }, (_, i) => {
+    const cell: Cell = { col: i % props.maze.cols, row: Math.floor(i / props.maze.cols) }
+    return { cell, center: toDisplayPosition(cellCenter(cell), orientation.value) }
+  }),
 )
 
-const walls = computed(() => wallSegments(props.maze))
+const walls = computed(() =>
+  wallSegments(props.maze).map((wall) => toDisplaySegment(wall, orientation.value)),
+)
 
 const fruitPosition = computed(() =>
-  props.reached ? shopFruitPosition(props.maze) : props.position,
+  props.reached ? layout.value.shopFruit : toDisplayPosition(props.position, orientation.value),
 )
 
 const trail = computed(() => {
+  const toDisplay = (point: MazePosition) => toDisplayPosition(point, orientation.value)
   const points = props.reached
-    ? [...trailPoints(props.maze, cellCenter(props.maze.goal)), shopFruitPosition(props.maze)]
-    : trailPoints(props.maze, props.position)
+    ? [
+        ...trailPoints(props.maze, cellCenter(props.maze.goal)).map(toDisplay),
+        layout.value.shopFruit,
+      ]
+    : trailPoints(props.maze, props.position).map(toDisplay)
   return points.map(({ x, y }) => `${x},${y}`).join(' ')
 })
 
@@ -139,36 +156,46 @@ const fruitStyle = computed(() => ({
   transform: `translate(${fruitPosition.value.x}px, ${fruitPosition.value.y}px)`,
 }))
 
-/** 盤面の上に HTML で重ねる文字の位置（めいろの座標 → 盤面に対する割合） */
-function labelStyle(x: number, y: number) {
+/**
+ * 盤面の上に HTML で重ねる文字の位置（表示の座標 → 盤面に対する割合）。
+ * 縦長の盤では、端の列の文字が盤の左右からはみ出さないよう、内側に寄せる
+ */
+function labelStyle(point: MazePosition, halfWidthEm: number) {
+  const left = `${((point.x - box.value.x) / box.value.width) * 100}%`
   return {
-    left: `${((x - box.value.x) / box.value.width) * 100}%`,
-    top: `${((y - box.value.y) / box.value.height) * 100}%`,
+    left:
+      orientation.value === 'vertical'
+        ? `clamp(${halfWidthEm}em, ${left}, calc(100% - ${halfWidthEm}em))`
+        : left,
+    top: `${((point.y - box.value.y) / box.value.height) * 100}%`,
   }
 }
 
-// 「スタート」は左の余白の真ん中（めいろの左端は -0.5）
-const startLabelStyle = computed(() =>
-  labelStyle(-0.5 - BOARD_MARGIN_LEFT / 2, props.maze.start.row),
-)
-const shopLabelStyle = computed(() =>
-  labelStyle(props.maze.goal.col + SHOP_LABEL_OFFSET_X, props.maze.goal.row + SHOP_LABEL_OFFSET_Y),
-)
+// 文字の幅の半分（em）は、文字数の半分（全角の文字は 1 文字 1em）
+const startLabelStyle = computed(() => labelStyle(layout.value.startLabel, START_LABEL.length / 2))
+const shopLabelStyle = computed(() => labelStyle(layout.value.shopLabel, SHOP_LABEL.length / 2))
 
 const boardStyle = computed(() => ({ '--board-aspect': box.value.width / box.value.height }))
+/** 置き場所の最小の高さを決めるための、盤面の高さ（マス単位） */
+const areaStyle = computed(() => ({ '--maze-box-height': box.value.height }))
 </script>
 
 <template>
-  <div class="maze-board" :class="{ 'is-disabled': disabled }" @contextmenu.prevent>
+  <div
+    class="maze-board"
+    :class="{ 'is-disabled': disabled }"
+    :style="areaStyle"
+    @contextmenu.prevent
+  >
     <div ref="boardElement" class="board" :style="boardStyle">
       <svg class="board-svg" :viewBox="viewBox" role="img" aria-label="めいろ">
         <!-- マスの当たり判定（タップの代替操作）。マス全体で受ける -->
         <rect
-          v-for="cell in cells"
+          v-for="{ cell, center } in cells"
           :key="`${cell.col}-${cell.row}`"
           class="cell-hit"
-          :x="cell.col - 0.5"
-          :y="cell.row - 0.5"
+          :x="center.x - 0.5"
+          :y="center.y - 0.5"
           width="1"
           height="1"
           v-bind="bind({ kind: 'cell', cell }, false)"
@@ -192,11 +219,7 @@ const boardStyle = computed(() => ({ '--board-aspect': box.value.width / box.val
           :stroke-width="WALL_WIDTH"
         />
 
-        <MazeShopIcon
-          :x="maze.goal.col + SHOP_OFFSET_X"
-          :y="maze.goal.row + SHOP_OFFSET_Y"
-          :size="SHOP_SIZE"
-        />
+        <MazeShopIcon :x="layout.shop.x" :y="layout.shop.y" :size="SHOP_SIZE" />
 
         <g
           class="fruit"
@@ -223,8 +246,8 @@ const boardStyle = computed(() => ({ '--board-aspect': box.value.width / box.val
         </g>
       </svg>
 
-      <span class="label" :style="startLabelStyle">スタート</span>
-      <span class="label" :style="shopLabelStyle">おみせ</span>
+      <span class="label" :style="startLabelStyle">{{ START_LABEL }}</span>
+      <span class="label" :style="shopLabelStyle">{{ SHOP_LABEL }}</span>
     </div>
   </div>
 </template>
@@ -236,11 +259,13 @@ const boardStyle = computed(() => ({ '--board-aspect': box.value.width / box.val
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  min-height: 0;
+  /*
+   * 1 マス 80px（maze.md の基準）で入る高さか、1 画面に収まる高さの小さいほうを最小にする。
+   * 画面が広ければ、残りの高さいっぱいに広がる
+   */
+  min-height: min(var(--maze-box-height) * var(--maze-cell-standard), var(--board-max-height));
   /* 盤面を、中央の領域の縦・横のどちらか短いほうに合わせて拡大する */
   container-type: size;
-  /* なぞる間にスクロール・拡大させない */
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -250,6 +275,8 @@ const boardStyle = computed(() => ({ '--board-aspect': box.value.width / box.val
   position: relative;
   aspect-ratio: var(--board-aspect);
   width: min(100cqw, 100cqh * var(--board-aspect));
+  /* なぞる間にスクロール・拡大させない（盤のまわりのすき間からはスクロールできる） */
+  touch-action: none;
 }
 
 .board-svg {

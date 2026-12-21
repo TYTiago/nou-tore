@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useRevealInView } from '@/composables/useRevealInView'
 import MazeBoard from './components/MazeBoard.vue'
 import {
   cellCenter,
@@ -35,6 +36,13 @@ const position = ref<MazePosition>(
 const phase = ref<Phase>('playing')
 
 const { locked } = useTapGuard()
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
+
+// ゴールしたら、「とどきました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+watch(phase, (value) => {
+  if (value === 'reached') void reveal(() => [answerRowElement.value])
+})
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -123,7 +131,7 @@ function next(): void {
     />
 
     <template #answer>
-      <div class="answer-row">
+      <div ref="answerRowElement" class="answer-row">
         <BigButton
           v-if="phase === 'playing'"
           variant="secondary"
@@ -144,6 +152,7 @@ function next(): void {
 <style scoped>
 .answer-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-button-gap);

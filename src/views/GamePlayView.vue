@@ -82,7 +82,7 @@ onBeforeRouteLeave(() => {
 </script>
 
 <template>
-  <div v-if="settings && gameComponent" class="game-play">
+  <div v-if="settings && gameComponent">
     <component
       :is="gameComponent"
       :level="settings.level?.id ?? null"
@@ -101,9 +101,3 @@ onBeforeRouteLeave(() => {
     />
   </div>
 </template>
-
-<style scoped>
-.game-play {
-  height: 100%;
-}
-</style>

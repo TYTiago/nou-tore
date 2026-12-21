@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useRevealInView } from '@/composables/useRevealInView'
 import JankenHandIcon from './components/JankenHandIcon.vue'
 import JankenHandPanel from './components/JankenHandPanel.vue'
 import { FRAME_INSTRUCTION, HANDS, HAND_LABELS, INSTRUCTION_PARTS } from './constants'
@@ -34,6 +35,9 @@ const phase = ref<Phase>('answering')
 const triedHands = ref<readonly Hand[]>([])
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
+const retryFeedbackElement = useTemplateRef<HTMLElement>('retryFeedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -74,6 +78,12 @@ function choose(hand: Hand): void {
   } else {
     phase.value = 'revealed'
   }
+  // やり直しの表示・「正誤の表示＋次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() =>
+    outcome.kind === 'retry'
+      ? [retryFeedbackElement.value, answerRowElement.value]
+      : [answerRowElement.value],
+  )
 }
 
 function next(): void {
@@ -111,7 +121,7 @@ function next(): void {
     </div>
 
     <!-- やり直しの表示（手の枠の下）。場所を取っておき、出たときに手の絵が上下に動かないようにする -->
-    <div class="retry-feedback">
+    <div ref="retryFeedbackElement" class="retry-feedback">
       <AnswerFeedback
         class="feedback-placeholder"
         :correct="false"
@@ -123,7 +133,7 @@ function next(): void {
 
     <template #answer>
       <!-- 答えが決まるまでは回答ボタン、決まったら「正誤の表示＋次へ」に入れ替える -->
-      <div v-if="!decided" class="answer-row">
+      <div v-if="!decided" ref="answerRowElement" class="answer-row">
         <BigButton
           v-for="hand in HANDS"
           :key="hand"
@@ -138,7 +148,7 @@ function next(): void {
           </span>
         </BigButton>
       </div>
-      <div v-else class="answer-row">
+      <div v-else ref="answerRowElement" class="answer-row">
         <AnswerFeedback v-if="phase === 'correct'" :correct="true" />
         <AnswerFeedback v-else :correct="false" :correct-answer="HAND_LABELS[current.answer]" />
         <BigButton class="next" @press="next">{{ nextLabel }}</BigButton>
@@ -179,7 +189,11 @@ function next(): void {
   align-items: center;
   justify-content: center;
   gap: var(--space-l);
-  min-height: 0;
+  /* 手の絵の最小が入る高さ。画面が広ければ、残りの高さいっぱいに広がる */
+  min-height: min(
+    var(--janken-hand-min) + var(--space-xs) * 2 + var(--button-border-width) * 2,
+    var(--board-max-height)
+  );
   container-type: size;
 }
 
@@ -233,5 +247,44 @@ function next(): void {
 /* 押せないボタン（1 回目に選んだ手）の中の手の絵も灰色にする */
 .answer-row > .choice:disabled .choice-icon {
   --color-janken-hand-fill: var(--color-janken-hand-fill-disabled);
+}
+
+/* 縦向き：枠の中を縦に並べる（見出し・絵・名前）。その高さが入るようにする */
+@media (orientation: portrait) {
+  .stage {
+    min-height: calc(
+      var(--font-size-body) * 1.3 + var(--janken-hand-min-portrait) + var(--font-size-hand-name) *
+        1.2 + var(--space-xs) * 4 + var(--button-border-width) * 2
+    );
+  }
+}
+
+/* せまい画面：「あいて」「あなた」を縦に並べる。回答ボタンも縦 1 列（ボタンの中は絵と名前を横に） */
+@media (max-width: 599px) {
+  .stage {
+    flex-direction: column;
+    min-height: calc(
+      (
+          var(--font-size-body) * 1.3 + var(--janken-hand-min-portrait) + var(--space-xs) * 3 +
+            var(--button-border-width) * 2
+        ) *
+        2 + var(--space-l)
+    );
+  }
+
+  /* 入れかえで下の段の高さが変わらないよう、回答ボタン 3 つ分の高さを取っておく */
+  .answer-row {
+    flex-direction: column;
+    min-height: calc(var(--janken-choice-height) * 3 + var(--space-button-gap) * 2);
+  }
+
+  .choice-content {
+    flex-direction: row;
+    gap: var(--space-m);
+  }
+
+  .answer-row > .next {
+    width: 100%;
+  }
 }
 </style>

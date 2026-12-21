@@ -9,9 +9,15 @@
 html,
 body {
   margin: 0;
-  height: 100%;
   /* 画面を下に引っぱったときの再読み込み（pull-to-refresh）を止める。ゲームの途中経過が消えるため */
   overscroll-behavior: none;
+}
+
+/* 答えたあとなどに自動でスクロールするときは、短くなめらかに動かす（動きを減らす設定では動かさない） */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -23,11 +29,17 @@ body {
   /* ダブルタップでの拡大を防ぐ（ピンチ操作は残す） */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
 }
 
+/* 画面全体（文書）を縦にスクロールする。高さは最小が画面の高さで、内容が多ければ伸びる。
+   svh（アドレスバーが出ているときの高さ）にし、アドレスバーの出入りで並びが動かないようにする */
 #app {
-  height: 100dvh;
+  min-height: 100svh;
+}
+
+/* 確認ダイアログを出している間は、後ろの画面をスクロールさせない */
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 
 h1,

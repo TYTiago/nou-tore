@@ -32,7 +32,10 @@ function selectLevel(level: GameLevel): void {
 <style scoped>
 .level-list {
   display: flex;
+  /* 横 1 列に入らないとき（スマホの横向きなど）は 2 段に折り返す */
+  flex-wrap: wrap;
   flex: 1;
+  align-content: center;
   align-items: center;
   justify-content: center;
   gap: var(--space-button-gap);
@@ -42,8 +45,29 @@ function selectLevel(level: GameLevel): void {
 }
 
 .level-list > li {
-  flex: 1;
+  /* 「むずかしい」（見出しの文字 5 文字）が 1 行に入る幅。入らない並びでは 2 段に折り返す */
+  flex: 1 1
+    calc(
+      var(--font-size-heading) * 5 + var(--button-padding-x) * 2 + var(--button-border-width) * 2
+    );
   max-width: 360px;
+}
+
+/* せまい画面：縦 1 列に並べる */
+@media (max-width: 599px) {
+  .level-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    align-self: center;
+    width: 100%;
+    max-width: var(--stacked-button-max-width);
+  }
+
+  .level-list > li {
+    flex: none;
+    max-width: none;
+  }
 }
 
 .level-button {
@@ -51,10 +75,12 @@ function selectLevel(level: GameLevel): void {
 }
 
 .level-label {
+  word-break: auto-phrase;
   font-size: var(--font-size-heading);
 }
 
 .level-description {
+  word-break: auto-phrase;
   font-size: var(--font-size-small);
   font-weight: normal;
   /* 説明の改行（\n）で行を分ける（ことばの途中で折り返さないように） */

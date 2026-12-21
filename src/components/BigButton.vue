@@ -66,7 +66,7 @@ function onClick(): void {
   gap: var(--space-xs);
   min-height: var(--button-min-height);
   min-width: var(--button-min-width);
-  padding: var(--space-xs) var(--space-l);
+  padding: var(--space-xs) var(--button-padding-x);
   border: var(--button-border-width) solid var(--color-primary);
   border-radius: var(--button-radius);
   font-size: var(--font-size-button);

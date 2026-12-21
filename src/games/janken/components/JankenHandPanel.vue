@@ -6,6 +6,8 @@ import JankenHandIcon from './JankenHandIcon.vue'
 /**
  * 「あいて」「あなた」の枠。見出し（左）・手の絵・手の名前（右）を横 1 行に並べる（例：あいて ［✊ グー］）。
  * 横に並べるのは、縦の高さを手の絵に使い、できるだけ大きく見せるため。手がまだないときは「？」
+ * 縦向きでは、見出しを上に、枠の中を絵（上）・名前（下）に並べる。
+ * せまい画面では、2 つの枠が縦に並ぶので、見出しを上に、枠の中を絵・名前の横 1 行にする。
  */
 defineProps<{
   label: string
@@ -113,5 +115,52 @@ defineProps<{
 
 .is-hidden {
   visibility: hidden;
+}
+
+@media (orientation: portrait) {
+  .janken-hand-panel {
+    --label-height: calc(var(--font-size-body) * 1.3);
+    --name-height: calc(var(--font-size-hand-name) * 1.2);
+    /* 高さ：見出し・名前・間・枠を除いた分。幅：2 つの枠を並べたときの 1 つ分から枠を除いた分 */
+    --icon-size: min(
+      var(--janken-hand-size),
+      100cqh - var(--label-height) - var(--name-height) - var(--space-xs) * 2 - var(--frame-extra),
+      (100cqw - var(--space-l)) / 2 - var(--frame-extra)
+    );
+
+    flex-direction: column;
+  }
+
+  .label {
+    width: auto;
+    text-align: center;
+  }
+
+  .frame {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 599px) {
+  .janken-hand-panel {
+    --label-height: calc(var(--font-size-body) * 1.3);
+    /* 幅：名前・間・枠を除いた分。高さ：縦に並ぶ 2 つの枠の 1 つ分から、見出し・間・枠を除いた分 */
+    --icon-size: min(
+      var(--janken-hand-size),
+      100cqw - var(--name-width) - var(--space-xs) - var(--frame-extra),
+      (100cqh - var(--label-height) * 2 - var(--space-xs) * 2 - var(--space-l)) / 2 -
+        var(--frame-extra)
+    );
+
+    align-items: flex-start;
+  }
+
+  .label {
+    text-align: left;
+  }
+
+  .frame {
+    flex-direction: row;
+  }
 }
 </style>

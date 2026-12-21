@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useRevealInView } from '@/composables/useRevealInView'
 import CalcSignEquation from './components/CalcSignEquation.vue'
 import {
   LEVEL_OPERATORS,
@@ -45,6 +46,9 @@ const phase = ref<Phase>('answering')
 const triedChoices = ref<readonly Operator[]>([])
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -72,6 +76,11 @@ function choose(choice: Operator): void {
   } else {
     phase.value = 'revealed'
   }
+  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の表示（上）を、正誤が決まったら「次へ」（下）を優先して見せる
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
 }
 
 function next(): void {
@@ -99,7 +108,7 @@ function next(): void {
     <CalcSignEquation :question="current" :revealed="decided" />
 
     <!-- 正誤の表示。いちばん高い表示（2 行）で場所を取っておき、判定のたびに式が上下に動かないようにする -->
-    <div class="feedback">
+    <div ref="feedbackElement" class="feedback">
       <AnswerFeedback
         class="feedback-placeholder"
         :correct="false"
@@ -116,22 +125,24 @@ function next(): void {
     </div>
 
     <template #answer>
-      <div class="answer-row">
-        <BigButton
-          v-for="choice in choices"
-          :key="choice"
-          variant="secondary"
-          class="choice"
-          :data-operator="choice"
-          :disabled="!isSelectable(choice)"
-          :marked="decided && isCorrect(current, choice)"
-          @press="choose(choice)"
-        >
-          <!-- 見た目は記号だけ。読み上げには読み（「たす」など）を使う -->
-          <span class="sign" aria-hidden="true">{{ OPERATOR_SYMBOLS[choice] }}</span>
-          <span class="sr-only">{{ OPERATOR_READINGS[choice] }}</span>
-        </BigButton>
-        <!-- 判定前も場所だけ取っておき、判定のあとに記号のボタンの位置が横にずれないようにする -->
+      <div ref="answerRowElement" class="answer-row">
+        <div class="choices">
+          <BigButton
+            v-for="choice in choices"
+            :key="choice"
+            variant="secondary"
+            class="choice"
+            :data-operator="choice"
+            :disabled="!isSelectable(choice)"
+            :marked="decided && isCorrect(current, choice)"
+            @press="choose(choice)"
+          >
+            <!-- 見た目は記号だけ。読み上げには読み（「たす」など）を使う -->
+            <span class="sign" aria-hidden="true">{{ OPERATOR_SYMBOLS[choice] }}</span>
+            <span class="sr-only">{{ OPERATOR_READINGS[choice] }}</span>
+          </BigButton>
+        </div>
+        <!-- 判定前も場所だけ取っておき、判定のあとに記号のボタンの位置がずれないようにする -->
         <BigButton class="next" :class="{ 'is-hidden': !decided }" @press="next">
           {{ nextLabel }}
         </BigButton>
@@ -159,20 +170,41 @@ function next(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-button-gap);
+  /* 「次へ」は記号のボタンから離し、選んだ直後や「次へ」の直後の手の震えで隣を押さないようにする */
+  gap: calc(var(--space-button-gap) + var(--space-xl));
   width: 100%;
 }
 
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-button-gap);
+}
+
 /* BigButton の文字の大きさ・最小の幅を上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる） */
-.answer-row > .choice {
+.choices > .choice {
   width: var(--sign-button-width);
   min-width: auto;
   font-size: var(--font-size-sign);
 }
 
-/* 「次へ」は記号のボタンから離し、選んだ直後や「次へ」の直後の手の震えで隣を押さないようにする */
-.answer-row > .next {
-  margin-left: var(--space-xl);
+/* 縦向き・幅 999px 以下：記号と「次へ」は横 1 列に入らないので、「次へ」を記号の下の行に出す */
+@media (orientation: portrait), (max-width: 999px) {
+  .answer-row {
+    flex-direction: column;
+  }
+}
+
+/* せまい画面：記号を 2 × 2 に並べる（上の行：＋ −、下の行：× ÷） */
+@media (max-width: 599px) {
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, var(--sign-button-width));
+  }
+
+  .answer-row > .next {
+    width: 100%;
+  }
 }
 
 /* 押せず、読み上げにも出ない（場所だけ取る） */

@@ -95,28 +95,45 @@ function onPress(cellId: number): void {
 /*
  * マスの大きさは形によらず、BOARD_MAX_COLS × BOARD_MAX_ROWS が入る大きさで固定する
  * （形が変わってもマスの大きさが変わらないように）。
- * マスの間は、広げた当たり判定どうしの間が --space-button-gap 以上残る量にする
+ * マスの間は、広げた当たり判定どうしの間が --space-button-gap 以上残る量にする。
+ * 入らないとき（スマホなど）だけ、マスと間を「間 ＝ マスの半分」の割合のまま小さくする（下限 --board-item-min）。
+ * 置き場所は、基準の大きさで入る高さか 1 画面に収まる高さの小さいほうを最小にし、画面が広ければ残りいっぱいに広がる
  */
 .board-area {
+  --standard-gap: calc(var(--hit-area-extra) * 2 + var(--space-button-gap));
+  --standard-hit-extra: var(--hit-area-extra);
+
   display: grid;
   place-items: center;
   flex: 1;
   align-self: stretch;
-  min-height: 0;
-  container-type: size;
-
-  --gap: calc(var(--hit-area-extra) * 2 + var(--space-button-gap));
-  --cell: clamp(
-    var(--order-memory-cell-min),
-    min(
-      (100cqw - var(--gap) * (var(--max-cols) - 1)) / var(--max-cols),
-      (100cqh - var(--gap) * (var(--max-rows) - 1)) / var(--max-rows)
-    ),
-    var(--order-memory-cell-max)
+  min-height: min(
+    var(--order-memory-cell-min) * var(--max-rows) + var(--standard-gap) * (var(--max-rows) - 1),
+    var(--board-max-height)
   );
+  container-type: size;
 }
 
 .board {
+  /* 前の項が基準の大きさを守る式、後ろの項が割合のまま小さくする式 */
+  --cell: clamp(
+    var(--board-item-min),
+    max(
+      min(
+        (100cqw - var(--standard-gap) * (var(--max-cols) - 1)) / var(--max-cols),
+        (100cqh - var(--standard-gap) * (var(--max-rows) - 1)) / var(--max-rows)
+      ),
+      min(
+        100cqw / (var(--max-cols) + (var(--max-cols) - 1) * 0.5),
+        100cqh / (var(--max-rows) + (var(--max-rows) - 1) * 0.5)
+      )
+    ),
+    var(--order-memory-cell-max)
+  );
+  --gap: min(var(--standard-gap), var(--cell) * 0.5);
+  /* 当たり判定の広げ方は、となりのマスと重ならない量まで */
+  --hit-area-extra: min(var(--standard-hit-extra), var(--gap) * 0.4);
+
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--cell));
   grid-template-rows: repeat(var(--rows), var(--cell));
@@ -130,7 +147,8 @@ function onPress(cellId: number): void {
   height: var(--cell);
   min-height: auto;
   padding: 0;
-  font-size: var(--font-size-choice);
+  /* マスを小さくしたときは、番号も小さくする（下限 --board-font-min） */
+  font-size: max(var(--board-font-min), min(var(--font-size-choice), var(--cell) * 0.6));
   line-height: 1;
 }
 

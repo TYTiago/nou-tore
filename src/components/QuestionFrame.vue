@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import BigButton from './BigButton.vue'
 import { useGameSession } from '@/composables/useGameSession'
 
 /**
- * 問題の枠。プリントのように上から下へ並べ、1 問を 1 画面に収める。
+ * 問題の枠。プリントのように上から下へ並べる。基準の端末では 1 問を 1 画面に収め、
+ * 収まらない画面（スマホなど）では高さが伸びて、画面全体をスクロールする。
  * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
+ * 縦向き・幅 999px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
  */
-defineProps<{
+const props = defineProps<{
   /** 何問目か（1 から） */
   current: number
   total: number
@@ -17,6 +20,12 @@ defineProps<{
 }>()
 
 const session = useGameSession()
+
+// 次の問題に進んだら、いちばん上から表示する（なめらかなスクロールにしない）
+watch(
+  () => props.current,
+  () => window.scrollTo({ top: 0, behavior: 'instant' }),
+)
 </script>
 
 <template>
@@ -45,9 +54,11 @@ const session = useGameSession()
 <style scoped>
 .question-frame {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* 列は画面の幅より広げない（長いことばも枠の中で折り返す） */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   gap: var(--space-s);
-  height: 100%;
+  min-height: 100svh;
   padding: var(--space-page-y) var(--space-page-x);
 }
 
@@ -96,9 +107,7 @@ const session = useGameSession()
   align-items: center;
   justify-content: center;
   gap: var(--space-m);
-  min-height: 0;
-  overflow: hidden;
-  padding: var(--space-m);
+  padding: var(--question-padding);
   background: var(--color-surface);
   border: var(--button-border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
@@ -110,6 +119,41 @@ const session = useGameSession()
   justify-content: center;
   /* ボタンの押下時の沈み込みと当たり判定の分だけ余裕を持たせる */
   min-height: calc(var(--button-min-height) + var(--space-s));
+}
+
+@media (orientation: portrait), (max-width: 999px) {
+  .header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'number . quit'
+      'instruction instruction instruction';
+    row-gap: var(--space-s);
+  }
+
+  .number {
+    grid-area: number;
+  }
+
+  .instruction {
+    grid-area: instruction;
+  }
+
+  .quit {
+    grid-area: quit;
+  }
+}
+
+/* 「／ 10問」を 2 行目に下げ、問題番号とやめるが幅 360px に並ぶようにする */
+@media (max-width: 599px) {
+  .number {
+    padding: var(--space-xs) var(--space-s);
+    text-align: center;
+  }
+
+  .total {
+    display: block;
+  }
 }
 
 .sr-only {

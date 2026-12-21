@@ -77,6 +77,8 @@ function confirmReset(): void {
 }
 
 .total {
+  /* 折り返すときは空白の所だけで */
+  word-break: keep-all;
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-bold);
 }
@@ -86,11 +88,8 @@ function confirmReset(): void {
 }
 
 .record-list {
-  flex: 1;
-  min-height: 0;
   margin: var(--space-s) 0 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
   border-top: var(--button-border-width) solid var(--color-border);
 }
@@ -106,6 +105,8 @@ function confirmReset(): void {
 }
 
 .record-game {
+  /* ことばの途中で折り返さない */
+  word-break: auto-phrase;
   font-weight: var(--font-weight-bold);
 }
 
@@ -124,5 +125,44 @@ function confirmReset(): void {
   color: var(--color-text-sub);
   text-align: center;
   white-space: nowrap;
+}
+
+/* 縦向き・幅 999px 以下：1 件を 2 行にする（ゲーム名／成績と「途中まで」） */
+@media (orientation: portrait), (max-width: 999px) {
+  .record {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'game game'
+      'score quit';
+    justify-content: start;
+    row-gap: var(--space-xs);
+  }
+
+  .record-game {
+    grid-area: game;
+  }
+
+  .record-score {
+    grid-area: score;
+  }
+
+  .record-quit {
+    grid-area: quit;
+  }
+}
+
+/* せまい画面：成績と「途中まで」も分けて 3 行にする（横に並べると成績の文が「途中まで」に隠れるため） */
+@media (max-width: 599px) {
+  .record {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'game'
+      'score'
+      'quit';
+  }
+
+  .record-quit {
+    justify-self: start;
+  }
 }
 </style>
