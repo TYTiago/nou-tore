@@ -17,12 +17,7 @@ function selectLevel(level: GameLevel): void {
 </script>
 
 <template>
-  <PageLayout
-    v-if="game"
-    :title="`${game.title}：レベルをえらぶ`"
-    guide="レベルのボタンを押してください"
-    :back-to="{ name: 'top' }"
-  >
+  <PageLayout v-if="game" :title="`${game.title}：レベルをえらぶ`" :back-to="{ name: 'top' }">
     <ul class="level-list">
       <li v-for="level in game.levels" :key="level.id">
         <BigButton block class="level-button" @press="selectLevel(level)">
@@ -62,5 +57,7 @@ function selectLevel(level: GameLevel): void {
 .level-description {
   font-size: var(--font-size-small);
   font-weight: normal;
+  /* 説明の改行（\n）で行を分ける（ことばの途中で折り返さないように） */
+  white-space: pre-line;
 }
 </style>

@@ -20,9 +20,13 @@
   --color-secondary-pressed: #e3ecf7;
   --color-on-secondary: #1f5fa8;
 
-  --color-guide-bg: #fff3c4;
-  --color-guide-border: #c99a00;
-  --color-on-guide: #1a1a1a;
+  --color-accent: #c2410c;
+  --color-accent-pressed: #9a3412;
+  --color-on-accent: #ffffff;
+
+  --color-disabled-bg: #dcdad5;
+  --color-disabled-border: #9e9b94;
+  --color-on-disabled: #4a4a4a;
 
   --color-correct: #1d6b34;
   --color-correct-bg: #e5f4e9;
@@ -62,14 +66,93 @@
   --button-border-width: 3px;
   --hit-area-extra: 8px; /* 当たり判定を見た目より広げる量（ボタン間隔の半分未満） */
 
+  /* ---- 文字カード（並べ替えなどで使うカードとマス） ---- */
+  --card-size: clamp(88px, 18vh, 180px);
+  --font-size-card: clamp(48px, 8.5vh, 88px);
+  --color-card-bg: #ffffff;
+  --color-card-border: var(--color-border);
+  --color-card-selected-bg: #e3ecf7;
+  --color-slot-bg: #f1eee4;
+  --shadow-card: 0 4px 0 var(--color-border);
+  --shadow-card-lifted: 0 10px 18px rgb(0 0 0 / 30%);
+  --card-lift: -8px; /* 選んだカードを持ち上げる量 */
+
+  /* ---- 計算（式と選択肢ボタン） ---- */
+  /* 式は画面の主役。問題文の基準（48px）より大きくする */
+  --font-size-equation: clamp(64px, 14vh, 128px);
+  /* 選択肢の数字も問題文と同じ 48px 以上 */
+  --font-size-choice: clamp(48px, 7vh, 64px);
+  /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
+  --choice-button-width: clamp(160px, 16vw, 220px);
+
+  /* ---- 計算のきごう（記号のボタン） ---- */
+  /* 記号は 1 文字なので数字の選択肢より狭くし、4 つ＋「結果を見る」が 1024×768 でも横 1 列に収まる幅 */
+  --sign-button-width: clamp(128px, 12vw, 180px);
+  /* ＋と×、−と÷を見まちがえないよう、数字の選択肢より大きくする */
+  --font-size-sign: clamp(56px, 9vh, 80px);
+
+  /* ---- めいろ ---- */
+  --color-maze-wall: var(--color-text); /* 白地とのコントラスト 17:1 */
+  --color-maze-trail: var(
+    --color-primary
+  ); /* 壁と色・太さ・点線で区別。白地とのコントラスト 6.4:1 */
+  --color-maze-fruit-bg: var(--color-surface);
+  /* くだものはサイトの「押せるもの」（青い枠＋下の影）にそろえ、掴めることを伝える */
+  --color-maze-fruit-border: var(--color-primary);
+  --color-maze-fruit-shadow: var(--color-primary-pressed);
+  --color-maze-fruit-grabbed-bg: var(--color-card-selected-bg);
+  /* おみせの絵 */
+  --color-maze-shop-wall: var(--color-surface);
+  --color-maze-shop-window: #e3ecf7;
+  --color-maze-shop-door: #1f5fa8;
+  --color-maze-shop-awning: #c2410c;
+  --color-maze-shop-roof: #9a3412;
+  --font-family-emoji: 'Noto Color Emoji', sans-serif;
+
+  /* ---- じゃんけん ---- */
+  /* 中央の手の絵（の上限）。画面の主役として大きく。置き場所に収まらないときは、収まる大きさまで縮む */
+  --janken-hand-size: clamp(120px, 24vh, 220px);
+  /* 中央の手の名前（問題文と同じ 48px 以上。「チョキ」が手の枠の幅をこえないよう、回答ボタンより小さめ） */
+  --font-size-hand-name: clamp(48px, 6.3vh, 56px);
+  /* 回答ボタン。画面の下の主役として大きくし、3 つを中央にまとめる */
+  --janken-choice-width: clamp(220px, 24vw, 300px);
+  --janken-choice-height: clamp(140px, 20vh, 180px);
+  /* 回答ボタンの中の手の絵 */
+  --janken-choice-icon-size: clamp(56px, 9vh, 88px);
+  /* 問題ごとの指示の「かって」「まけて」「あいこ」（問題文と同じ 48px 以上） */
+  --font-size-instruction-emphasis: clamp(48px, 6.5vh, 56px);
+  --color-janken-hand-fill: #f7dcc0;
+  /* 押せないボタンの中の手の塗り（ボタンの灰色に合わせる） */
+  --color-janken-hand-fill-disabled: #eeece8;
+  --color-janken-hand-line: var(--color-text); /* 白地とのコントラスト 17:1 */
+
+  /* ---- すうじタッチ ---- */
+  /* 数字のボタンの直径。マスに収まる最大にするが、この範囲におさめる（下限はボタンの高さの基準） */
+  --number-touch-button-min: 80px;
+  --number-touch-button-max: 120px;
+  /* 押した数字の右上の ✓ の丸（中の ✓ は --font-size-small） */
+  --number-touch-check-size: 36px;
+  /* 「つぎは」の数字の枠の最小幅（2 けた分。1 けたから 2 けたに変わっても行の幅が動かないように） */
+  --number-touch-hint-min-width: 2.6ch;
+
+  /* ---- 順番おぼえ ---- */
+  /* マスの 1 辺。4 列 × 3 段が入る最大にするが、この範囲におさめる（下限はボタンの高さの基準） */
+  --order-memory-cell-min: 80px;
+  --order-memory-cell-max: 140px;
+  /* 光っているマスの地。白い ★ とのコントラスト 5.0:1、白地のマスとのちがいも 5.0:1。
+     押せるボタン（青・オレンジ）と見まちがえないよう、別の色にする */
+  --order-memory-lit-bg: #b45309;
+
   /* ---- その他 ---- */
   --radius-panel: 20px;
   --focus-ring: 4px solid var(--color-focus);
   --duration-fast: 120ms;
+  --duration-move: 200ms; /* めいろで、タップで進むとき・おみせに入るときの移動 */
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
+    --duration-move: 0ms;
   }
 }

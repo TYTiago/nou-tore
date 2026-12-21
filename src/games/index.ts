@@ -1,13 +1,30 @@
 import type { GameDefinition } from '@/types/game'
+import { addSubGame } from './add-sub'
+import { calcSignGame } from './calc-sign'
+import { jankenGame } from './janken'
+import { mazeGame } from './maze'
+import { numberTouchGame } from './number-touch'
+import { orderMemoryGame } from './order-memory'
 import { sampleGame } from './sample'
+import { wordSortGame } from './word-sort'
 
 /** 出題数の選択肢（ゲームの定義で questionCounts を省略したとき） */
 export const DEFAULT_QUESTION_COUNTS: readonly number[] = [5, 10, 15]
+
+/** 結果の言葉（ゲームの定義で scoreLabel を省略したとき） */
+export const DEFAULT_SCORE_LABEL = '正解'
 
 /**
  * ゲームの一覧。ここに追加するとトップ画面などに自動で表示される（並び順 = 表示順）。
  * 追加の手順は .claude/skills/add-game/SKILL.md を参照。
  */
 export const GAMES: readonly GameDefinition[] = [
+  addSubGame,
+  wordSortGame,
+  mazeGame,
+  jankenGame,
+  numberTouchGame,
+  calcSignGame,
+  orderMemoryGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]

@@ -13,7 +13,7 @@ function selectGame(game: GameDefinition): void {
 </script>
 
 <template>
-  <PageLayout title="のうトレ" guide="やりたい脳トレのボタンを押してください">
+  <PageLayout title="のうトレ">
     <template #actions>
       <BigButton variant="secondary" class="today" @press="router.push({ name: 'today' })">
         今日の成果

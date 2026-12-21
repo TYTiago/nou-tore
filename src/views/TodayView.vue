@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useTodayResultsStore } from '@/stores/todayResults'
+import { getScoreLabel } from '@/games/playSettings'
 
 const store = useTodayResultsStore()
 const resetDialogOpen = ref(false)
 const justReset = ref(false)
-
-const guide = computed(() => {
-  if (store.records.length > 0) return '交代するときは「次の方に交代」を押してください'
-  return justReset.value
-    ? '記録を消しました。「トップへ」を押して始めてください'
-    : '「トップへ」を押して脳トレを選んでください'
-})
 
 function confirmReset(): void {
   store.reset()
@@ -24,7 +18,7 @@ function confirmReset(): void {
 </script>
 
 <template>
-  <PageLayout title="今日の成果" :guide="guide" :back-to="{ name: 'top' }" back-label="トップへ">
+  <PageLayout title="今日の成果" :back-to="{ name: 'top' }" back-label="トップへ">
     <template #actions>
       <BigButton
         v-if="store.records.length > 0"
@@ -50,7 +44,10 @@ function confirmReset(): void {
             {{ record.gameTitle }}
             <span v-if="record.levelLabel" class="record-level">（{{ record.levelLabel }}）</span>
           </span>
-          <span class="record-score">{{ record.answered }}問中 {{ record.correct }}問 正解</span>
+          <span class="record-score"
+            >{{ record.answered }}問中 {{ record.correct }}問
+            {{ getScoreLabel(record.gameId) }}</span
+          >
           <span v-if="record.quit" class="record-quit">途中まで</span>
         </li>
       </ol>

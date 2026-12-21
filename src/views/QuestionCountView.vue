@@ -31,7 +31,6 @@ function selectCount(count: number): void {
   <PageLayout
     v-if="game && level !== undefined"
     :title="`${game.title}：問題の数をえらぶ`"
-    guide="問題の数のボタンを押してください"
     :back-to="backTo"
   >
     <p v-if="level" class="selected-level">レベル：{{ level.label }}</p>

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { GameDefinition } from '@/types/game'
-import { DEFAULT_QUESTION_COUNTS, GAMES } from './index'
+import { DEFAULT_QUESTION_COUNTS, DEFAULT_SCORE_LABEL, GAMES } from './index'
 import {
   getQuestionCounts,
+  getScoreLabel,
   resolveGame,
   resolveLevel,
   resolvePlaySettings,
@@ -117,5 +118,23 @@ describe('resolvePlaySettings', () => {
     expect(resolvePlaySettings('unknown', 'easy', '5', TEST_GAMES)).toBeUndefined()
     expect(resolvePlaySettings('with-levels', 'normal', '5', TEST_GAMES)).toBeUndefined()
     expect(resolvePlaySettings('with-levels', 'easy', '4', TEST_GAMES)).toBeUndefined()
+  })
+})
+
+describe('getScoreLabel', () => {
+  const WITH_LABEL: GameDefinition = { ...NO_LEVELS, id: 'with-label', scoreLabel: 'ゴール' }
+
+  it('scoreLabel があればその言葉', () => {
+    expect(getScoreLabel('with-label', [...TEST_GAMES, WITH_LABEL])).toBe('ゴール')
+  })
+
+  it('scoreLabel がない・見つからないゲームは「正解」', () => {
+    expect(DEFAULT_SCORE_LABEL).toBe('正解')
+    expect(getScoreLabel('with-levels', TEST_GAMES)).toBe('正解')
+    expect(getScoreLabel('unknown', TEST_GAMES)).toBe('正解')
+  })
+
+  it('登録しためいろは「ゴール」', () => {
+    expect(getScoreLabel('maze')).toBe('ゴール')
   })
 })

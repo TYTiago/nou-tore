@@ -6,7 +6,7 @@ export interface GameLevel {
   readonly id: string
   /** ボタンに表示する名前 */
   readonly label: string
-  /** ボタンの下に表示する補足（例：「答えが 10 までの計算」） */
+  /** ボタンの下に表示する補足（例：「答えが 10 までの計算」）。改行（\n）で行を分けられる */
   readonly description?: string
 }
 
@@ -25,6 +25,8 @@ export interface GameDefinition {
   readonly levels: readonly GameLevel[]
   /** 出題数の選択肢。省略時は DEFAULT_QUESTION_COUNTS */
   readonly questionCounts?: readonly number[]
+  /** 結果画面・今日の成果で「〇問中 〇問 正解」の「正解」の代わりに使う言葉。省略時は DEFAULT_SCORE_LABEL */
+  readonly scoreLabel?: string
   /** 問題画面のコンポーネント（遅延読み込み）。props と emits は GamePlayProps / GamePlayEmits に従う */
   readonly component: AsyncComponentLoader
 }
@@ -46,3 +48,12 @@ export interface GamePlayEmits {
   answer: [correct: boolean]
   finish: []
 }
+
+/** 1 問の中での回答の結果（何回まで答えられるかは各ゲームで決める） */
+export type AttemptOutcome =
+  /** 正解（1 回目かどうか） */
+  | { readonly kind: 'correct'; readonly firstTry: boolean }
+  /** 不正解 → もう一度答えられる */
+  | { readonly kind: 'retry' }
+  /** 最後の回答も不正解 → 正解を見せる */
+  | { readonly kind: 'reveal' }

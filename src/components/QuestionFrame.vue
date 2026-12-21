@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import BigButton from './BigButton.vue'
-import GuideMessage from './GuideMessage.vue'
 import { useGameSession } from '@/composables/useGameSession'
 
 /**
  * 問題の枠。プリントのように上から下へ並べ、1 問を 1 画面に収める。
- * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）→ 案内表示
+ * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
  */
 defineProps<{
   /** 何問目か（1 から） */
@@ -13,8 +12,8 @@ defineProps<{
   total: number
   /** 指示文（例：「答えをえらんでください」） */
   instruction: string
-  /** 案内表示（例：「答えのボタンを押してください」） */
-  guide: string
+  /** 指示文を分かち書き（ことばの間に空白）で書いたとき true。空白の所だけで改行する */
+  spaced?: boolean
 }>()
 
 const session = useGameSession()
@@ -27,7 +26,7 @@ const session = useGameSession()
         <span class="sr-only">全部で{{ total }}問のうち</span>{{ current }}問目
         <span class="total" aria-hidden="true">／ {{ total }}問</span>
       </p>
-      <h1 class="instruction">{{ instruction }}</h1>
+      <h1 class="instruction" :class="{ 'instruction--spaced': spaced }">{{ instruction }}</h1>
       <BigButton v-if="session" variant="secondary" class="quit" @press="session.requestQuit()">
         やめる
       </BigButton>
@@ -40,15 +39,13 @@ const session = useGameSession()
     <section class="answer">
       <slot name="answer" />
     </section>
-
-    <GuideMessage :message="guide" />
   </div>
 </template>
 
 <style scoped>
 .question-frame {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-s);
   height: 100%;
   padding: var(--space-page-y) var(--space-page-x);
@@ -77,8 +74,15 @@ const session = useGameSession()
 
 .instruction {
   flex: 1;
+  /* ことばの途中で改行しない（例：「こ／とば」） */
+  word-break: auto-phrase;
   font-size: var(--font-size-heading);
   line-height: 1.3;
+}
+
+/* 分かち書きの指示文は、空白の所だけで改行する（「と／どけてください」のように切れないように） */
+.instruction--spaced {
+  word-break: keep-all;
 }
 
 .quit {

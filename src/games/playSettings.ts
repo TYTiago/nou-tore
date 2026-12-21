@@ -1,5 +1,5 @@
 import type { GameDefinition, GameLevel } from '@/types/game'
-import { DEFAULT_QUESTION_COUNTS, GAMES } from './index'
+import { DEFAULT_QUESTION_COUNTS, DEFAULT_SCORE_LABEL, GAMES } from './index'
 
 /**
  * URL（ルートのパラメータ・クエリ）から、ゲーム・レベル・出題数を取り出して検証する。
@@ -8,6 +8,11 @@ import { DEFAULT_QUESTION_COUNTS, GAMES } from './index'
 
 export function getQuestionCounts(game: GameDefinition): readonly number[] {
   return game.questionCounts ?? DEFAULT_QUESTION_COUNTS
+}
+
+/** 結果の言葉（「〇問中 〇問 正解」の「正解」）。見つからないゲームは DEFAULT_SCORE_LABEL */
+export function getScoreLabel(gameId: string, games: readonly GameDefinition[] = GAMES): string {
+  return games.find((game) => game.id === gameId)?.scoreLabel ?? DEFAULT_SCORE_LABEL
 }
 
 /** 1 つの値に絞る（クエリは配列になることがあるため） */

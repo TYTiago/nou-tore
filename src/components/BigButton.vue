@@ -8,12 +8,18 @@ import { useTapGuard } from '@/composables/useTapGuard'
  */
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary'
+    /** primary：青（基本）／secondary：白地に青／accent：オレンジ（判定など、ほかと区別して目立たせたいボタン） */
+    variant?: 'primary' | 'secondary' | 'accent'
     disabled?: boolean
     /** 横幅いっぱいに広げる */
     block?: boolean
+    /**
+     * 正解のボタンであることを示す（正解の色・太い枠・中身を囲む輪）。disabled と一緒でも灰色にしない。
+     * 押せるかどうかは disabled で決める
+     */
+    marked?: boolean
   }>(),
-  { variant: 'primary', disabled: false, block: false },
+  { variant: 'primary', disabled: false, block: false, marked: false },
 )
 const emit = defineEmits<{ press: [] }>()
 
@@ -35,11 +41,18 @@ function onClick(): void {
   <button
     type="button"
     class="big-button"
-    :class="[`big-button--${variant}`, { 'is-pressed': pressed, 'is-block': block }]"
+    :class="[
+      `big-button--${variant}`,
+      { 'is-pressed': pressed, 'is-block': block, 'is-marked': marked },
+    ]"
     :disabled="disabled"
     @click="onClick"
   >
     <slot />
+    <template v-if="marked">
+      <span class="marked-sign" aria-hidden="true"></span>
+      <span class="sr-only">正解</span>
+    </template>
   </button>
 </template>
 
@@ -85,6 +98,13 @@ function onClick(): void {
   color: var(--color-on-secondary);
 }
 
+.big-button--accent {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 0 var(--color-accent-pressed);
+}
+
 /* 押したことがわかる表示（沈み込み＋色の変化） */
 .big-button:active,
 .big-button.is-pressed {
@@ -102,10 +122,46 @@ function onClick(): void {
   background: var(--color-secondary-pressed);
 }
 
+.big-button--accent:active,
+.big-button--accent.is-pressed {
+  background: var(--color-accent-pressed);
+}
+
+/* 押せないときは、どの色のボタンもはっきりした灰色にする */
 .big-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+  border-color: var(--color-disabled-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-on-disabled);
   box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* 正解のボタン。押せないときも灰色にせず、正解の色・太い枠・輪で示す（色だけに頼らない） */
+.big-button.is-marked {
+  border-color: var(--color-correct);
+  background: var(--color-correct-bg);
+  color: var(--color-correct);
+  /* 枠の外側にもう 1 本線を足して太く見せる（ボタンの大きさを変えず、まわりを動かさない） */
+  box-shadow: 0 0 0 var(--button-border-width) var(--color-correct);
+}
+
+.marked-sign {
+  /* プリントの丸つけのように、中身（数字など）を輪で囲む */
+  position: absolute;
+  inset: var(--space-xs) var(--space-s);
+  border: var(--button-border-width) solid currentcolor;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .is-block {
