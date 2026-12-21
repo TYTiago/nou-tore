@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSeededRandom, pickOne, randomInt, shuffle } from './random'
+import { createSeededRandom, pickOne, randomInt, sample, shuffle } from './random'
 
 describe('createSeededRandom', () => {
   it('同じシードなら同じ数列を返す', () => {
@@ -67,5 +67,52 @@ describe('pickOne', () => {
 
   it('空の配列のときはエラー', () => {
     expect(() => pickOne([])).toThrow(RangeError)
+  })
+})
+
+describe('sample', () => {
+  const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+
+  it('指定した数を、重ならないように元の配列から選ぶ', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const picked = sample(items, 4, createSeededRandom(seed))
+      expect(picked).toHaveLength(4)
+      expect(new Set(picked).size).toBe(4)
+      for (const value of picked) expect(items).toContain(value)
+    }
+  })
+
+  it('0 個と全部を選べる', () => {
+    expect(sample(items, 0, createSeededRandom(1))).toEqual([])
+    const all = sample(items, items.length, createSeededRandom(1))
+    expect([...all].sort((a, b) => a - b)).toEqual([...items])
+  })
+
+  it('元の配列を書き換えない', () => {
+    const source = [1, 2, 3, 4]
+    sample(source, 2, createSeededRandom(3))
+    expect(source).toEqual([1, 2, 3, 4])
+  })
+
+  it('乱数がいつも同じ値でも重ならない', () => {
+    for (const random of [() => 0, () => 0.9999999]) {
+      const picked = sample(items, 5, random)
+      expect(new Set(picked).size).toBe(5)
+    }
+  })
+
+  it('同じシードなら同じ結果、シードが変われば結果も変わる', () => {
+    expect(sample(items, 5, createSeededRandom(9))).toEqual(sample(items, 5, createSeededRandom(9)))
+    const results = new Set<string>()
+    for (let seed = 1; seed <= 20; seed++) {
+      results.add(sample(items, 5, createSeededRandom(seed)).join(','))
+    }
+    expect(results.size).toBeGreaterThan(1)
+  })
+
+  it('個数が負・小数・配列より多いときは RangeError', () => {
+    expect(() => sample(items, -1)).toThrow(RangeError)
+    expect(() => sample(items, 1.5)).toThrow(RangeError)
+    expect(() => sample(items, items.length + 1)).toThrow(RangeError)
   })
 })

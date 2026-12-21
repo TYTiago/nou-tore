@@ -207,6 +207,26 @@
   --color-dot-copy-selected: var(--color-primary); /* 選んだ点（大きさと輪でも区別する） */
   --color-dot-copy-draw-bg: var(--color-slot-bg); /* 描く盤の地（お手本の白地と区別する） */
 
+  /* ---- テンキー（NumberKeypad） ---- */
+  /* 数字（問題文の基準 48px 以上）。768 でボタンの高さが最小の高さとほぼ同じになり、4 段が中央に収まる */
+  --font-size-keypad: clamp(48px, 6.3vh, 56px);
+  /* マスの幅。「ぜんぶ」（28px で 84px）が左右の余白と線を足しても入る */
+  --keypad-key-width: clamp(112px, 12vw, 140px);
+  /* ボタン同士の間隔（ルールの下限 24px）。--space-button-gap より狭くして 4 段を収める */
+  --keypad-gap: var(--space-m);
+  --keypad-width: calc(var(--keypad-key-width) * 3 + var(--keypad-gap) * 2);
+
+  /* ---- おかいもの けいさん ---- */
+  /* 値札の値段・出したお金・こたえ欄の数字（問題文の基準 48px 以上） */
+  --font-size-money: clamp(48px, 7vh, 64px);
+  /* こたえ欄の枠の内側の幅（4 けた分。ch はこたえ欄の文字の大きさで決まる） */
+  --money-answer-box-width: 4.6ch;
+  --color-price-tag-bg: var(--color-surface);
+  /* 押せるものと区別するため、影は付けない。白地とのコントラスト 5.3:1 */
+  --color-price-tag-border: var(--color-border);
+  /* プリントの解答欄のように白地と区別する（黒い数字とのコントラスト 15:1 以上） */
+  --color-answer-box-bg: var(--color-slot-bg);
+
   /* ---- 下に続きがあることを示す影と印（ScrollMoreHint） ---- */
   --scroll-hint-height: 28px;
   --scroll-hint-mark-size: 16px;

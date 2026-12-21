@@ -1,0 +1,273 @@
+<script setup lang="ts">
+import { computed, ref, useTemplateRef } from 'vue'
+import type { GamePlayEmits, GamePlayProps } from '@/types/game'
+import QuestionFrame from '@/components/QuestionFrame.vue'
+import BigButton from '@/components/BigButton.vue'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import NumberKeypad from '@/components/NumberKeypad.vue'
+import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
+import { useRevealInView } from '@/composables/useRevealInView'
+import { parseDigits } from '@/utils/numberInput'
+import PriceTag from './components/PriceTag.vue'
+import MoneyAnswerBox from './components/MoneyAnswerBox.vue'
+import {
+  evaluateAttempt,
+  formatFormula,
+  formatYen,
+  generateQuestions,
+  instructionOf,
+  MAX_ANSWER_DIGITS,
+  toMoneyCalcLevel,
+} from './logic'
+
+/**
+ * - answering：1 回目を入れている
+ * - retry：1 回目の不正解のあと、入れ直している
+ * - correct：正解
+ * - revealed：2 回目も不正解で、正解と式を表示している
+ */
+type Phase = 'answering' | 'retry' | 'correct' | 'revealed'
+
+const props = defineProps<GamePlayProps>()
+const emit = defineEmits<GamePlayEmits>()
+
+const questions = generateQuestions(toMoneyCalcLevel(props.level), props.questionCount)
+const index = ref(0)
+const current = computed(() => questions[index.value])
+/** 回答の回数（1 から） */
+const attempt = ref(1)
+const phase = ref<Phase>('answering')
+/** こたえ欄の数字（空文字は未入力） */
+const input = ref('')
+/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+const finished = ref(false)
+/** 縦向き・幅 999px 以下では、こたえ欄をテンキーの上に出す（横に並べるときは下の段に出す） */
+const isStacked = useMediaQuery(STACKED_LAYOUT_QUERY)
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
+
+const isLast = computed(() => index.value >= questions.length - 1)
+const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+/** 正誤が決まった（テンキーを押せなくし、「次へ」を出す） */
+const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
+const canSubmit = computed(() => !decided.value && parseDigits(input.value) !== null)
+
+function submit(): void {
+  const question = current.value
+  const value = parseDigits(input.value)
+  if (!question || decided.value || value === null) return
+  const outcome = evaluateAttempt(question, value, attempt.value)
+  // 正答数は 1 回目の回答で数える（1 問につき 1 回だけ通知する）
+  if (attempt.value === 1) emit('answer', outcome.kind === 'correct')
+
+  if (outcome.kind === 'correct') {
+    phase.value = 'correct'
+  } else if (outcome.kind === 'retry') {
+    phase.value = 'retry'
+    attempt.value++
+    // 入れ直せるよう、こたえ欄を空に戻す
+    input.value = ''
+  } else {
+    phase.value = 'revealed'
+  }
+  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の表示（上）を、正誤が決まったら下を優先して見せる
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
+}
+
+function next(): void {
+  if (!decided.value || finished.value) return
+  if (isLast.value) {
+    finished.value = true
+    emit('finish')
+    return
+  }
+  index.value++
+  attempt.value = 1
+  phase.value = 'answering'
+  input.value = ''
+}
+</script>
+
+<template>
+  <QuestionFrame
+    v-if="current"
+    :current="index + 1"
+    :total="questions.length"
+    :instruction="instructionOf(current)"
+    spaced
+  >
+    <div class="stage">
+      <div class="problem">
+        <template v-if="current.kind === 'total'">
+          <PriceTag v-for="item in current.items" :key="item.name" :item="item" />
+        </template>
+        <template v-else>
+          <PriceTag :item="current.item" />
+          <p class="paid">
+            <span class="paid-amount">{{ formatYen(current.paid) }}</span>
+            <span class="paid-text">を だしました</span>
+          </p>
+        </template>
+      </div>
+
+      <div ref="feedbackElement" class="feedback">
+        <AnswerFeedback
+          v-if="phase === 'retry'"
+          :correct="false"
+          detail="もう一度 計算してみましょう"
+        />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <template v-else-if="phase === 'revealed'">
+          <AnswerFeedback :correct="false" :correct-answer="formatYen(current.answer)" />
+          <p class="formula">{{ formatFormula(current) }}</p>
+        </template>
+      </div>
+
+      <MoneyAnswerBox v-if="isStacked" class="answer-box" :value="input" />
+
+      <NumberKeypad
+        v-model="input"
+        class="keypad"
+        :max-digits="MAX_ANSWER_DIGITS"
+        :disabled="decided"
+      />
+    </div>
+
+    <template #answer>
+      <div ref="answerRowElement" class="answer-row">
+        <MoneyAnswerBox v-if="!isStacked" class="answer-box" :value="input" />
+        <BigButton v-if="decided" class="action" @press="next">{{ nextLabel }}</BigButton>
+        <BigButton v-else variant="accent" class="action" :disabled="!canSubmit" @press="submit">
+          こたえる
+        </BigButton>
+      </div>
+    </template>
+  </QuestionFrame>
+</template>
+
+<style scoped>
+/* 問題と正誤の表示（左）、テンキー（右）。左の列の高さはテンキーより低いので、表示が出ても何も動かない */
+.stage {
+  display: grid;
+  flex: 1;
+  grid-template-areas:
+    'problem keypad'
+    'feedback keypad';
+  grid-template-columns: minmax(0, 1fr) var(--keypad-width);
+  grid-template-rows: auto 1fr;
+  align-self: stretch;
+  gap: var(--space-m);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-m);
+  grid-area: problem;
+}
+
+.paid {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--color-text);
+}
+
+.paid-amount {
+  font-size: var(--font-size-money);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.paid-text {
+  font-size: var(--font-size-body);
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  grid-area: feedback;
+}
+
+.formula {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  /* 「120円 ＋」の途中など、数字と「円」の間で折り返さない */
+  word-break: keep-all;
+}
+
+.stage > .answer-box {
+  grid-area: answer-box;
+  justify-self: center;
+}
+
+.keypad {
+  grid-area: keypad;
+  align-self: center;
+}
+
+/* 下の段：中央の枠と同じ 2 列にし、こたえ欄（左の列の右寄せ）と「こたえる」（テンキーと同じ幅）を並べる */
+.answer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--keypad-width);
+  align-items: center;
+  gap: var(--space-m);
+  width: 100%;
+  /* 列を中央の枠の内側にそろえる */
+  padding-inline: calc(var(--question-padding) + var(--button-border-width));
+}
+
+.answer-row > .answer-box {
+  justify-self: end;
+}
+
+.answer-row > .action {
+  grid-column: 2;
+  width: 100%;
+  min-width: auto;
+}
+
+/*
+ * 縦向き・幅 999px 以下：上から「問題 → こたえ欄 → テンキー → 正誤の表示」の 1 列にする。
+ * 正誤の表示をテンキーの下に置き、判定のあとにテンキーが下にずれないようにする。
+ * こたえ欄の置き場所は STACKED_LAYOUT_QUERY（useMediaQuery.ts）で切りかえるので、条件を変えるときは両方を直す
+ */
+@media (orientation: portrait), (max-width: 999px) {
+  .stage {
+    grid-template-areas:
+      'problem'
+      'answer-box'
+      'keypad'
+      'feedback';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    justify-items: center;
+  }
+
+  .problem,
+  .feedback {
+    justify-self: stretch;
+  }
+
+  .answer-row {
+    display: flex;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .answer-row > .action {
+    width: min(100%, var(--stacked-button-max-width));
+  }
+}
+</style>

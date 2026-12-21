@@ -5,6 +5,7 @@ import { clockReadingGame } from './clock-reading'
 import { dotCopyGame } from './dot-copy'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
+import { moneyCalcGame } from './money-calc'
 import { numberTouchGame } from './number-touch'
 import { orderMemoryGame } from './order-memory'
 import { sampleGame } from './sample'
@@ -30,5 +31,6 @@ export const GAMES: readonly GameDefinition[] = [
   clockReadingGame,
   orderMemoryGame,
   dotCopyGame,
+  moneyCalcGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]
