@@ -48,8 +48,6 @@ export const FRAME_INSTRUCTION = 'おてほんと 同じ 形を かいてくだ�
 /** 盤の名前 */
 export const MODEL_LABEL = 'おてほん'
 export const DRAW_LABEL = 'ここに かく'
-/** できたときの見出し */
-export const CLEAR_TITLE = 'できました！'
 /** ボタン */
 export const UNDO_LABEL = '1つ もどす'
 export const CLEAR_LABEL = 'ぜんぶ けす'

@@ -6,12 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useRevealInView } from '@/composables/useRevealInView'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
-import {
-  INSTRUCTION_ANSWER,
-  INSTRUCTION_REVEAL,
-  INSTRUCTION_WATCH,
-  REVEAL_DETAIL,
-} from './constants'
+import { INSTRUCTION_ANSWER, INSTRUCTION_REVEAL, INSTRUCTION_WATCH } from './constants'
 import { cellViews, evaluateTap, generateQuestions, outcomeOf, toOrderMemoryLevel } from './logic'
 import { useLightSequence } from './useLightSequence'
 
@@ -40,7 +35,8 @@ const tappedCount = ref(0)
 const finished = ref(false)
 const light = useLightSequence()
 const boardComponent = useTemplateRef<ComponentPublicInstance>('boardComponent')
-const answerAreaElement = useTemplateRef<HTMLElement>('answerAreaElement')
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 /** 盤の要素（コンポーネントの外側の要素） */
@@ -101,8 +97,8 @@ function onTap(cellId: number): void {
   if (outcome.kind === 'correct') phase.value = 'correct'
   else if (outcome.kind === 'retry') phase.value = 'retry'
   else phase.value = 'revealed'
-  // 正誤の表示とボタンが画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() => [answerAreaElement.value])
+  // 正誤の記号とボタンが画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [feedbackElement.value, answerRowElement.value])
 }
 
 function next(): void {
@@ -137,56 +133,30 @@ function next(): void {
       @tap="onTap"
     />
 
+    <!-- 正誤の記号。2 回ともまちがえたときも、盤に正しい順番が出るので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
+
     <template #answer>
-      <!-- いちばん高い表示（2 行の「おしい！」）で高さを取っておき、段階が変わっても盤が上下に動かないようにする -->
-      <div ref="answerAreaElement" class="answer-area">
-        <AnswerFeedback
-          class="placeholder"
-          :correct="false"
-          :detail="REVEAL_DETAIL"
-          aria-hidden="true"
-        />
-        <div class="answer-row">
-          <BigButton v-if="phase === 'ready'" variant="accent" @press="startShowing">
-            見る
-          </BigButton>
-          <template v-else-if="phase === 'retry'">
-            <AnswerFeedback :correct="false" />
-            <BigButton @press="startShowing">もう一度見る</BigButton>
-          </template>
-          <template v-else-if="decided">
-            <AnswerFeedback v-if="phase === 'correct'" :correct="true" />
-            <AnswerFeedback v-else :correct="false" :detail="REVEAL_DETAIL" />
-            <BigButton @press="next">{{ nextLabel }}</BigButton>
-          </template>
-        </div>
+      <div ref="answerRowElement" class="answer-row">
+        <BigButton v-if="phase === 'ready'" variant="accent" @press="startShowing">見る</BigButton>
+        <BigButton v-else-if="phase === 'retry'" @press="startShowing">もう一度見る</BigButton>
+        <BigButton v-else-if="decided" @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
   </QuestionFrame>
 </template>
 
 <style scoped>
-.answer-area {
-  display: grid;
-  place-items: center;
-  width: 100%;
-}
-
-/* 場所取りと表示中のものを、同じ場所に重ねる */
-.answer-area > * {
-  grid-area: 1 / 1;
-}
-
-.placeholder {
-  visibility: hidden;
-}
-
 .answer-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xl);
   width: 100%;
 }
 </style>

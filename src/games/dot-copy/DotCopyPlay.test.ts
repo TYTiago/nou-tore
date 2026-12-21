@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import DotCopyPlay from './DotCopyPlay.vue'
 import DotCopyBoards from './components/DotCopyBoards.vue'
-import { CLEAR_LABEL, CLEAR_TITLE, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
+import { CLEAR_LABEL, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
 import { generateQuestions, normalizeSegment } from './logic'
 import type { Dot, DotCopyQuestion, Segment } from './types'
 
@@ -91,10 +92,10 @@ describe('DotCopyPlay', () => {
     expect(findButton(wrapper, UNDO_LABEL).attributes('disabled')).toBeUndefined()
   })
 
-  it('お手本と同じになると「できました！」と「次へ」を出し、answer(true) を 1 回だけ通知する', async () => {
+  it('お手本と同じになると○と「次へ」を出し、answer(true) を 1 回だけ通知する', async () => {
     const wrapper = mountPlay(2)
     await tapModel(wrapper)
-    expect(wrapper.text()).toContain(CLEAR_TITLE)
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(findButton(wrapper, '次へ').exists()).toBe(true)
     expect(boardsOf(wrapper).props('done')).toBe(true)
     expect(boardsOf(wrapper).props('disabled')).toBe(true)
@@ -110,12 +111,12 @@ describe('DotCopyPlay', () => {
   it('余分な線があるうちはできず、「1つ もどす」で消すとできる', async () => {
     const wrapper = mountPlay(1)
     await draw(wrapper, [...MODEL, normalizeSegment(dot(1, 1), dot(2, 2))])
-    expect(wrapper.text()).not.toContain(CLEAR_TITLE)
+    expect(wrapper.findComponent(AnswerFeedback).exists()).toBe(false)
     expect(wrapper.emitted('answer')).toBeUndefined()
 
     await press(wrapper, UNDO_LABEL)
     expect(boardsOf(wrapper).props('lines')).toEqual(MODEL)
-    expect(wrapper.text()).toContain(CLEAR_TITLE)
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(wrapper.emitted('answer')).toEqual([[true]])
   })
 

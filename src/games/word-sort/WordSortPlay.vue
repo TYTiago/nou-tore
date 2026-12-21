@@ -47,6 +47,7 @@ const phase = ref<Phase>('placing')
 const retryUntouched = ref(false)
 
 const { locked } = useTapGuard()
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
@@ -106,8 +107,10 @@ function check(): void {
     phase.value = 'revealed'
     board.value = createRevealedBoard(question)
   }
-  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() => [answerRowElement.value])
+  // 正誤の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
 }
 
 function next(): void {
@@ -144,20 +147,17 @@ function next(): void {
       @drop-card="onDropCard"
     />
 
+    <!-- 正誤の記号。2 回とも不正解のときも、マスに正解のことばが並ぶので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
+
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
-        <AnswerFeedback
-          v-if="phase === 'retry'"
-          :correct="false"
-          detail="もう一度やってみましょう"
-        />
-        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
-        <AnswerFeedback
-          v-else-if="phase === 'revealed'"
-          :correct="false"
-          :correct-answer="current.word"
-        />
-
         <BigButton v-if="canOperate" variant="accent" :disabled="!canCheck" @press="check">
           こたえあわせ
         </BigButton>

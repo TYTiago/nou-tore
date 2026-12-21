@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import MazePlay from './MazePlay.vue'
 import MazeBoard from './components/MazeBoard.vue'
 import { cellCenter, findPath } from './logic'
@@ -93,10 +94,10 @@ describe('MazePlay', () => {
     expect(positionOf(wrapper)).toEqual(cellCenter(start))
   })
 
-  it('ゴールすると「とどきました！」を出し、answer(true) を 1 回だけ通知する', async () => {
+  it('ゴールすると○を出し、answer(true) を 1 回だけ通知する', async () => {
     const wrapper = mountPlay(2)
     await dragToGoal(wrapper)
-    expect(wrapper.text()).toContain('とどきました！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(boardOf(wrapper).props('reached')).toBe(true)
     expect(boardOf(wrapper).props('disabled')).toBe(true)
     expect(wrapper.emitted('answer')).toEqual([[true]])
@@ -122,7 +123,7 @@ describe('MazePlay', () => {
     expect(wrapper.emitted('answer')).toBeUndefined()
     await release(wrapper)
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(wrapper.text()).toContain('とどきました！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
   })
 
   it('ボタンの押下表示中は、くだものを動かせない', async () => {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import WordSortPlay from './WordSortPlay.vue'
 import WordSortBoard from './components/WordSortBoard.vue'
 import type { BoardState, CardId, WordSortQuestion } from './types'
@@ -16,6 +17,14 @@ const boardOf = (wrapper: Wrapper) => wrapper.findComponent(WordSortBoard)
 const questionOf = (wrapper: Wrapper): WordSortQuestion => boardOf(wrapper).props('question')
 const stateOf = (wrapper: Wrapper): BoardState => boardOf(wrapper).props('board')
 const correctIds = (wrapper: Wrapper): CardId[] => questionOf(wrapper).cards.map((c) => c.id)
+
+/** 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''） */
+function feedbackKind(wrapper: Wrapper): '' | 'correct' | 'retry' | 'revealed' {
+  const feedback = wrapper.findComponent(AnswerFeedback)
+  if (!feedback.exists()) return ''
+  if (feedback.props('correct')) return 'correct'
+  return feedback.props('autoHide') ? 'retry' : 'revealed'
+}
 
 /** 盤面からの操作（タップ・ドラッグ）を、WordSortBoard のイベントとして送る */
 async function drop(wrapper: Wrapper, cardId: CardId, index: number | 'pool') {
@@ -70,7 +79,7 @@ describe('WordSortPlay', () => {
     const wrapper = mountPlay(2)
     await placeInOrder(wrapper, correctIds(wrapper))
     await press(wrapper, 'こたえあわせ')
-    expect(wrapper.text()).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(wrapper.emitted('answer')).toEqual([[true]])
   })
 
@@ -79,18 +88,17 @@ describe('WordSortPlay', () => {
     const ids = correctIds(wrapper)
     await placeInOrder(wrapper, [...ids].reverse())
     await press(wrapper, 'こたえあわせ')
-    expect(wrapper.text()).toContain('もう一度やってみましょう')
-    expect(wrapper.text()).not.toContain('正解は')
+    expect(feedbackKind(wrapper)).toBe('retry')
     // 並べ直すまでは押せない
     expect(findButton(wrapper, 'こたえあわせ').attributes('disabled')).toBeDefined()
 
     await placeInOrder(wrapper, ids)
     await press(wrapper, 'こたえあわせ')
-    expect(wrapper.text()).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(wrapper.emitted('answer')).toEqual([[false]])
   })
 
-  it('2 回とも不正解：正解を表示し、answer(false) の 1 回だけ', async () => {
+  it('2 回とも不正解：△を出し、マスに正解のことばを並べる。answer(false) の 1 回だけ', async () => {
     const wrapper = mountPlay(2)
     const ids = correctIds(wrapper)
     const reversed = [...ids].reverse()
@@ -102,8 +110,7 @@ describe('WordSortPlay', () => {
     await placeInOrder(wrapper, [b, a, ...reversed.slice(2)])
     await press(wrapper, 'こたえあわせ')
 
-    const question = questionOf(wrapper)
-    expect(wrapper.text()).toContain(`正解は「${question.word}」です`)
+    expect(feedbackKind(wrapper)).toBe('revealed')
     expect(stateOf(wrapper).slots).toEqual(ids)
     expect(wrapper.emitted('answer')).toEqual([[false]])
   })

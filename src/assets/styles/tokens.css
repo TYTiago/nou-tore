@@ -100,13 +100,21 @@
   --shadow-card-lifted: 0 10px 18px rgb(0 0 0 / 30%);
   --card-lift: -8px; /* 選んだカードを持ち上げる量 */
 
+  /* ---- 正誤の表示（問題の真ん中に重ねる○・△。置き場所の高さに対する割合と上限） ---- */
+  --feedback-mark-size: min(90%, 440px);
+  /* 記号の下に正解を出すとき（その分だけ記号を小さくする） */
+  --feedback-mark-size-with-answer: min(60%, 320px);
+
   /* ---- 計算（式と選択肢ボタン） ---- */
   /* 式は画面の主役。問題文の基準（48px）より大きくする */
   --font-size-equation: clamp(64px, 14vh, 128px);
   /* 選択肢の数字も問題文と同じ 48px 以上 */
   --font-size-choice: clamp(48px, 7vh, 64px);
-  /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
-  --choice-button-width: clamp(160px, 16vw, 220px);
+  /* 足し算・引き算の選択肢ボタン。問題の枠を小さくした分だけ大きくし、3 つが横 1 列に収まる幅にする
+     （「次へ」は選択肢と入れかえて出すので、同じ列には並ばない） */
+  --choice-button-width: clamp(200px, 25vw, 320px);
+  --choice-button-height: clamp(120px, 26vh, 240px);
+  --font-size-choice-large: clamp(64px, 12vh, 112px);
 
   /* ---- 計算のきごう（記号のボタン） ---- */
   /* 記号は 1 文字なので数字の選択肢より狭くし、4 つ＋「結果を見る」が 1024×768 でも横 1 列に収まる幅 */
@@ -237,6 +245,7 @@
   --focus-ring: 4px solid var(--color-focus);
   --duration-fast: 120ms;
   --duration-move: 200ms; /* めいろで、タップで進むとき・おみせに入るときの移動 */
+  --duration-feedback: 200ms; /* 正誤の記号が出るとき・消えるとき */
 }
 
 /* 縦向き：式の文字を画面の幅に合わせる（高さで決めると、縦長の画面で式が横幅に入らないほど大きくなるため） */
@@ -256,6 +265,8 @@
     --font-size-equation: clamp(48px, 13vw, 64px);
     --font-size-result: clamp(56px, 15vw, 72px);
     --choice-button-width: 100%;
+    --choice-button-height: var(--button-min-height);
+    --font-size-choice-large: var(--font-size-choice);
     --janken-choice-width: 100%;
     --janken-choice-height: 96px;
     --janken-choice-icon-size: 64px;
@@ -274,5 +285,6 @@
   :root {
     --duration-fast: 0ms;
     --duration-move: 0ms;
+    --duration-feedback: 0ms;
   }
 }

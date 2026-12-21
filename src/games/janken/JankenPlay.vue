@@ -19,8 +19,6 @@ import type { Hand } from './types'
  */
 type Phase = 'answering' | 'retry' | 'correct' | 'revealed'
 
-const RETRY_DETAIL = 'もう一度やってみましょう'
-
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
 
@@ -35,14 +33,14 @@ const phase = ref<Phase>('answering')
 const triedHands = ref<readonly Hand[]>([])
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
-const retryFeedbackElement = useTemplateRef<HTMLElement>('retryFeedbackElement')
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
 const canAnswer = computed(() => phase.value === 'answering' || phase.value === 'retry')
-/** 正誤が決まった（下の段を「正誤の表示＋次へ」に入れ替える） */
+/** 正誤が決まった（下の段の回答ボタンを「次へ」に入れ替える） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 
 const instructionParts = computed(() =>
@@ -78,12 +76,11 @@ function choose(hand: Hand): void {
   } else {
     phase.value = 'revealed'
   }
-  // やり直しの表示・「正誤の表示＋次へ」が画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() =>
-    outcome.kind === 'retry'
-      ? [retryFeedbackElement.value, answerRowElement.value]
-      : [answerRowElement.value],
-  )
+  // 正誤の記号と回答ボタン・「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の記号（上）を、正誤が決まったら「次へ」（下）を優先して見せる
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
 }
 
 function next(): void {
@@ -120,19 +117,17 @@ function next(): void {
       <JankenHandPanel :label="rightPanel.label" :hand="rightPanel.hand" />
     </div>
 
-    <!-- やり直しの表示（手の枠の下）。場所を取っておき、出たときに手の絵が上下に動かないようにする -->
-    <div ref="retryFeedbackElement" class="retry-feedback">
-      <AnswerFeedback
-        class="feedback-placeholder"
-        :correct="false"
-        :detail="RETRY_DETAIL"
-        aria-hidden="true"
-      />
-      <AnswerFeedback v-if="phase === 'retry'" :correct="false" :detail="RETRY_DETAIL" />
-    </div>
+    <!-- 正誤の記号。2 回とも不正解のときも、右の枠に「正解」の手が出るので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
 
     <template #answer>
-      <!-- 答えが決まるまでは回答ボタン、決まったら「正誤の表示＋次へ」に入れ替える -->
+      <!-- 答えが決まるまでは回答ボタン、決まったら「次へ」に入れ替える -->
       <div v-if="!decided" ref="answerRowElement" class="answer-row">
         <BigButton
           v-for="hand in HANDS"
@@ -149,8 +144,6 @@ function next(): void {
         </BigButton>
       </div>
       <div v-else ref="answerRowElement" class="answer-row">
-        <AnswerFeedback v-if="phase === 'correct'" :correct="true" />
-        <AnswerFeedback v-else :correct="false" :correct-answer="HAND_LABELS[current.answer]" />
         <BigButton class="next" @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
@@ -180,7 +173,7 @@ function next(): void {
   line-height: 1.2;
 }
 
-/* 「あいて」「あなた」を中央に横に並べる。指示とやり直しの表示の間の高さをすべて使い、
+/* 「あいて」「あなた」を中央に横に並べる。指示の下の高さをすべて使い、
    JankenHandPanel が、この大きさ（cqh・cqw）から手の絵の大きさを決める（足りなければ縮む） */
 .stage {
   display: flex;
@@ -197,21 +190,7 @@ function next(): void {
   container-type: size;
 }
 
-.retry-feedback {
-  display: grid;
-  place-items: center;
-}
-
-/* 場所取りと表示中のやり直しの表示を、同じ場所に重ねる */
-.retry-feedback > * {
-  grid-area: 1 / 1;
-}
-
-.feedback-placeholder {
-  visibility: hidden;
-}
-
-/* 回答ボタンと「正誤の表示＋次へ」は、どちらも同じ高さを取り、入れ替えで上の段が動かないようにする */
+/* 回答ボタンと「次へ」は、どちらも同じ高さを取り、入れ替えで上の段が動かないようにする */
 .answer-row {
   display: flex;
   align-items: center;

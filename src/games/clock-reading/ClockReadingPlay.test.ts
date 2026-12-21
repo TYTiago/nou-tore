@@ -43,13 +43,15 @@ function choiceButton(wrapper: Wrapper, label: string) {
 const wrongLabels = (wrapper: Wrapper) =>
   shownLabels(wrapper).filter((label) => label !== answerText(wrapper))
 
-/** 表示中の正誤（場所取り用の見えない表示は除く） */
-function feedbackText(wrapper: Wrapper): string {
-  return wrapper
-    .findAllComponents(AnswerFeedback)
-    .filter((c) => !c.classes('feedback-placeholder'))
-    .map((c) => c.text())
-    .join('')
+/**
+ * 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''）。
+ * 「正解です」などの文字は画面に出さないので、AnswerFeedback の props で確かめる
+ */
+function feedbackKind(wrapper: Wrapper): '' | 'correct' | 'retry' | 'revealed' {
+  const feedback = wrapper.findComponent(AnswerFeedback)
+  if (!feedback.exists()) return ''
+  if (feedback.props('correct')) return 'correct'
+  return feedback.props('autoHide') ? 'retry' : 'revealed'
 }
 
 type ButtonWrapper = Pick<DOMWrapper<Element>, 'attributes' | 'trigger'>
@@ -115,18 +117,17 @@ describe('ClockReadingPlay', () => {
   it('はじめはすべて押せ、正誤は出さず、「次へ」は場所だけ取って見せない', () => {
     const wrapper = mountPlay(2)
     expect(choiceButtons(wrapper).every((b) => !isDisabled(b))).toBe(true)
-    expect(feedbackText(wrapper)).toBe('')
+    expect(feedbackKind(wrapper)).toBe('')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
   })
 
-  it('1 回目で正解：answer(true) を 1 回、正解のボタンに印を付け、すべて押せなくし、「次へ」を出す', async () => {
+  it('1 回目で正解：answer(true) を 1 回、○を出し、すべて押せなくし、選択肢を「次へ」に入れかえる', async () => {
     const wrapper = mountPlay(2)
-    const answer = answerText(wrapper)
     await pressCorrect(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
-    expect(choiceButton(wrapper, answer).classes()).toContain('is-marked')
+    expect(feedbackKind(wrapper)).toBe('correct')
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
@@ -137,13 +138,12 @@ describe('ClockReadingPlay', () => {
     await pressChoice(wrapper, wrong)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('もう一度見てみましょう')
-    expect(feedbackText(wrapper)).not.toContain('正解は')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(isDisabled(choiceButton(wrapper, wrong))).toBe(true)
     const others = choiceButtons(wrapper).filter((b) => labelOf(b) !== wrong)
     expect(others.every((b) => !isDisabled(b))).toBe(true)
     // 不正解のボタンに印は付けない
-    expect(wrapper.findAll('button.is-marked')).toHaveLength(0)
+    expect(wrapper.get('.choices').classes()).not.toContain('is-hidden')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
   })
 
@@ -153,18 +153,19 @@ describe('ClockReadingPlay', () => {
     await pressCorrect(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
 
-  it('2 回とも不正解：正解の時刻を表示して正解のボタンに印を付ける。answer は false の 1 回だけ', async () => {
+  it('2 回とも不正解：△の下に正解の時刻を出し、選択肢を「次へ」に入れかえる。answer は false の 1 回だけ', async () => {
     const wrapper = mountPlay(2)
     const answer = answerText(wrapper)
     await answerWrongTwice(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain(`正解は「${answer}」です`)
-    expect(choiceButton(wrapper, answer).classes()).toContain('is-marked')
+    expect(feedbackKind(wrapper)).toBe('revealed')
+    expect(wrapper.findComponent(AnswerFeedback).props('answer')).toBe(answer)
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
@@ -185,13 +186,13 @@ describe('ClockReadingPlay', () => {
 
     expect(timeOf(wrapper)).not.toEqual(first)
     expect(choiceButtons(wrapper).every((b) => !isDisabled(b))).toBe(true)
-    expect(wrapper.findAll('button.is-marked')).toHaveLength(0)
-    expect(feedbackText(wrapper)).toBe('')
+    expect(wrapper.get('.choices').classes()).not.toContain('is-hidden')
+    expect(feedbackKind(wrapper)).toBe('')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
 
     // 回数ももとに戻っている：1 回目の不正解は「もう一度」になる（正解の表示にならない）
     await pressChoice(wrapper, firstWrong(wrapper))
-    expect(feedbackText(wrapper)).toContain('もう一度見てみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(wrapper.emitted('answer')).toEqual([[false], [false]])
   })
 
@@ -224,7 +225,7 @@ describe('ClockReadingPlay', () => {
     await vi.advanceTimersByTimeAsync(PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('もう一度見てみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
   })
 
   it('判定のあとに選択肢を押しても何も起きない', async () => {
@@ -237,8 +238,7 @@ describe('ClockReadingPlay', () => {
     await emitPress(choiceComponent(wrapper, wrong))
 
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
-    expect(choiceButton(wrapper, wrong).classes()).not.toContain('is-marked')
+    expect(feedbackKind(wrapper)).toBe('correct')
   })
 
   it('2 回とも不正解のあと、正解の選択肢に press が届いても何も起きない', async () => {
@@ -248,8 +248,8 @@ describe('ClockReadingPlay', () => {
     await emitPress(choiceComponent(wrapper, answer))
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('正解は')
-    expect(feedbackText(wrapper)).not.toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('revealed')
+    expect(wrapper.findComponent(AnswerFeedback).props('answer')).toBe(answer)
   })
 
   it('1 回目の不正解で押せなくしたボタンは、もう一度押しても受け付けない', async () => {
@@ -259,7 +259,7 @@ describe('ClockReadingPlay', () => {
     await emitPress(choiceComponent(wrapper, wrong))
 
     // 2 回目を使い切っていない（正解の表示にならない）。通知も増えない
-    expect(feedbackText(wrapper)).toContain('もう一度見てみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
     expect(wrapper.emitted('answer')).toEqual([[false]])
   })

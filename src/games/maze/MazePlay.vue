@@ -36,12 +36,15 @@ const position = ref<MazePosition>(
 const phase = ref<Phase>('playing')
 
 const { locked } = useTapGuard()
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
-// ゴールしたら、「とどきました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+// ゴールしたら、正解の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
 watch(phase, (value) => {
-  if (value === 'reached') void reveal(() => [answerRowElement.value])
+  if (value === 'reached') {
+    void reveal(() => [feedbackElement.value, answerRowElement.value], { prefer: 'bottom' })
+  }
 })
 
 const isLast = computed(() => index.value >= questions.length - 1)
@@ -130,6 +133,13 @@ function next(): void {
       @tap-cell="onTapCell"
     />
 
+    <!-- 正解の記号（○） -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'reached'" :correct="true" />
+      </div>
+    </template>
+
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
         <BigButton
@@ -140,10 +150,7 @@ function next(): void {
         >
           はじめから
         </BigButton>
-        <template v-else>
-          <AnswerFeedback :correct="true" title="とどきました！" />
-          <BigButton @press="next">{{ nextLabel }}</BigButton>
-        </template>
+        <BigButton v-else @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
   </QuestionFrame>

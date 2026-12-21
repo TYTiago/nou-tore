@@ -25,6 +25,3 @@ export const FRAME_INSTRUCTION = '1 から じゅんばんに おしてくださ
 
 /** 「つぎは ［3］」の前の文字 */
 export const NEXT_LABEL = 'つぎは'
-
-/** クリアしたときの見出し */
-export const CLEAR_TITLE = 'できました！'

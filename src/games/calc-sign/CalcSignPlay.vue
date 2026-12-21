@@ -13,7 +13,6 @@ import {
   attemptLimit,
   evaluateAttempt,
   generateQuestions,
-  isCorrect,
   toCalcSignLevel,
 } from './logic'
 import type { Operator } from './types'
@@ -25,8 +24,6 @@ import type { Operator } from './types'
  * - revealed：最後の回答も不正解で、正解を表示している
  */
 type Phase = 'answering' | 'retry' | 'correct' | 'revealed'
-
-const RETRY_DETAIL = 'もう一度やってみましょう'
 
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
@@ -53,7 +50,7 @@ const { reveal } = useRevealInView()
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
 const canAnswer = computed(() => phase.value === 'answering' || phase.value === 'retry')
-/** 正誤が決まった（式の「□」を記号に置きかえ、「次へ」を出す） */
+/** 正誤が決まった（式の「□」を記号に置きかえ、記号のボタンを「次へ」に入れかえる） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 
 function isSelectable(choice: Operator): boolean {
@@ -76,8 +73,8 @@ function choose(choice: Operator): void {
   } else {
     phase.value = 'revealed'
   }
-  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
-  // 一緒に入らないときは、やり直しなら正誤の表示（上）を、正誤が決まったら「次へ」（下）を優先して見せる
+  // 正誤の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の記号（上）を、正誤が決まったら「次へ」（下）を優先して見せる
   void reveal(() => [feedbackElement.value, answerRowElement.value], {
     prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
   })
@@ -107,26 +104,19 @@ function next(): void {
   >
     <CalcSignEquation :question="current" :revealed="decided" />
 
-    <!-- 正誤の表示。いちばん高い表示（2 行）で場所を取っておき、判定のたびに式が上下に動かないようにする -->
-    <div ref="feedbackElement" class="feedback">
-      <AnswerFeedback
-        class="feedback-placeholder"
-        :correct="false"
-        :detail="RETRY_DETAIL"
-        aria-hidden="true"
-      />
-      <AnswerFeedback v-if="phase === 'retry'" :correct="false" :detail="RETRY_DETAIL" />
-      <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
-      <AnswerFeedback
-        v-else-if="phase === 'revealed'"
-        :correct="false"
-        :correct-answer="OPERATOR_SYMBOLS[current.operator]"
-      />
-    </div>
+    <!-- 正誤の記号。2 回とも不正解のときも、式の「□」に正解が入るので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
 
     <template #answer>
+      <!-- 記号のボタンと「次へ」を同じ場所に重ね、正誤が決まったら入れかえる（高さは高いほうに合わせ、入れかえで動かない） -->
       <div ref="answerRowElement" class="answer-row">
-        <div class="choices">
+        <div class="choices" :class="{ 'is-hidden': decided }">
           <BigButton
             v-for="choice in choices"
             :key="choice"
@@ -134,7 +124,6 @@ function next(): void {
             class="choice"
             :data-operator="choice"
             :disabled="!isSelectable(choice)"
-            :marked="decided && isCorrect(current, choice)"
             @press="choose(choice)"
           >
             <!-- 見た目は記号だけ。読み上げには読み（「たす」など）を使う -->
@@ -142,7 +131,6 @@ function next(): void {
             <span class="sr-only">{{ OPERATOR_READINGS[choice] }}</span>
           </BigButton>
         </div>
-        <!-- 判定前も場所だけ取っておき、判定のあとに記号のボタンの位置がずれないようにする -->
         <BigButton class="next" :class="{ 'is-hidden': !decided }" @press="next">
           {{ nextLabel }}
         </BigButton>
@@ -152,27 +140,15 @@ function next(): void {
 </template>
 
 <style scoped>
-.feedback {
+.answer-row {
   display: grid;
   place-items: center;
-}
-
-/* 場所取りと表示中の正誤を、同じ場所に重ねる */
-.feedback > * {
-  grid-area: 1 / 1;
-}
-
-.feedback-placeholder {
-  visibility: hidden;
-}
-
-.answer-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 「次へ」は記号のボタンから離し、選んだ直後や「次へ」の直後の手の震えで隣を押さないようにする */
-  gap: calc(var(--space-button-gap) + var(--space-xl));
   width: 100%;
+}
+
+/* 記号のボタンと「次へ」を同じ場所に重ねる */
+.answer-row > * {
+  grid-area: 1 / 1;
 }
 
 .choices {
@@ -186,13 +162,6 @@ function next(): void {
   width: var(--sign-button-width);
   min-width: auto;
   font-size: var(--font-size-sign);
-}
-
-/* 縦向き・幅 999px 以下：記号と「次へ」は横 1 列に入らないので、「次へ」を記号の下の行に出す */
-@media (orientation: portrait), (max-width: 999px) {
-  .answer-row {
-    flex-direction: column;
-  }
 }
 
 /* せまい画面：記号を 2 × 2 に並べる（上の行：＋ −、下の行：× ÷） */

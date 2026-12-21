@@ -7,7 +7,7 @@ import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
 import { useRevealInView } from '@/composables/useRevealInView'
 import DotCopyBoards from './components/DotCopyBoards.vue'
-import { CLEAR_LABEL, CLEAR_TITLE, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
+import { CLEAR_LABEL, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
 import {
   addSegments,
   generateQuestions,
@@ -37,6 +37,7 @@ const selected = ref<Dot | null>(null)
 const phase = ref<Phase>('drawing')
 
 const { locked } = useTapGuard()
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
@@ -55,8 +56,8 @@ function check(): void {
   selected.value = null
   // できたことは 1 問につき 1 回だけ通知する（点図形のまねには不正解がない）
   emit('answer', true)
-  // 「できました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() => [answerRowElement.value])
+  // 正解の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [feedbackElement.value, answerRowElement.value], { prefer: 'bottom' })
 }
 
 function onDraw(segments: readonly Segment[]): void {
@@ -122,6 +123,13 @@ function next(): void {
       @tap-dot="onTapDot"
     />
 
+    <!-- 正解の記号（○） -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'done'" :correct="true" />
+      </div>
+    </template>
+
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
         <template v-if="phase === 'drawing'">
@@ -132,10 +140,7 @@ function next(): void {
             {{ CLEAR_LABEL }}
           </BigButton>
         </template>
-        <template v-else>
-          <AnswerFeedback :correct="true" :title="CLEAR_TITLE" />
-          <BigButton @press="next">{{ nextLabel }}</BigButton>
-        </template>
+        <BigButton v-else @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
   </QuestionFrame>

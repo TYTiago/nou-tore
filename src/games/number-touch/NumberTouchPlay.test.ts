@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import NumberTouchPlay from './NumberTouchPlay.vue'
 import NumberTouchBoard from './components/NumberTouchBoard.vue'
@@ -108,12 +109,12 @@ describe('NumberTouchPlay', () => {
     expect(wrapper.find('.answer-row').exists()).toBe(false)
   })
 
-  it('最後まで押すとクリア：answer(true) を 1 回だけ出し、「できました！」と「次へ」を出す', async () => {
+  it('最後まで押すとクリア：answer(true) を 1 回だけ出し、○と「次へ」を出す', async () => {
     const wrapper = mountPlay('easy', 3)
     await pressNumber(wrapper, 2) // まちがえても数えない
     await clearCurrent(wrapper)
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(wrapper.get('.answer-row').text()).toContain('できました！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(wrapper.get('button.next').text()).toBe('次へ')
     // クリアしたら数字はすべて押せない
     for (const button of wrapper.findAll('button.number')) {

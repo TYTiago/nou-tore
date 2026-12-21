@@ -358,3 +358,8 @@ function usePointerDrag<T>(options: {
 | 指示文・見出しを、ことばの途中で改行しない（`word-break: auto-phrase`） | 「こ／とば」のように改行されていた |
 | テストを追加（全単語 × 複数シード、凍結した盤面、`resolveDropTarget`、`usePointerDrag`、`WordSortPlay`） | レビューでテスト不足の指摘 |
 
+## 変更（2026-12-22・ユーザーの指示）：正誤の表示と「次へ」
+
+答えたら、問題の真ん中に大きな ○（正解）・△（不正解）を重ねて出すだけにし、「正解です！」「おしい！」などの文言は画面に出さない（読み上げだけ）。`AnswerFeedback` は `QuestionFrame` の `feedback` スロットに入れる（props は `correct`・`answer`・`auto-hide`。旧 `correctAnswer`・`detail`・`title` は廃止）。全体のルールは `docs/requirements/00-overview.md` の 4 章「正誤の表示」。
+
+- 1 回目の不正解：△ を少しだけ出して消す。2 回とも不正解：△ だけ（マスに正解のことばが並ぶ）

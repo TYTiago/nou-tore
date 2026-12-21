@@ -30,8 +30,6 @@ export const INSTRUCTION_WATCH = 'ひかる じゅんばんを おぼえてく�
 export const INSTRUCTION_ANSWER = 'おなじ じゅんばんに おしてください'
 /** 2 回目もちがったときの指示文 */
 export const INSTRUCTION_REVEAL = '正しい じゅんばんは これです'
-/** 2 回目もちがったときの補足文 */
-export const REVEAL_DETAIL = 'ばんごうの じゅんばんでした'
 
 /** 光っているマスに出す印（色だけに頼らない） */
 export const LIT_MARK = '★'

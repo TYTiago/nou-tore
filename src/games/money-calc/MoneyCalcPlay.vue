@@ -71,8 +71,8 @@ function submit(): void {
   } else {
     phase.value = 'revealed'
   }
-  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
-  // 一緒に入らないときは、やり直しなら正誤の表示（上）を、正誤が決まったら下を優先して見せる
+  // 正誤の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の記号（上）を、正誤が決まったら「次へ」（下）を優先して見せる
   void reveal(() => [feedbackElement.value, answerRowElement.value], {
     prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
   })
@@ -114,18 +114,8 @@ function next(): void {
         </template>
       </div>
 
-      <div ref="feedbackElement" class="feedback">
-        <AnswerFeedback
-          v-if="phase === 'retry'"
-          :correct="false"
-          detail="もう一度 計算してみましょう"
-        />
-        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
-        <template v-else-if="phase === 'revealed'">
-          <AnswerFeedback :correct="false" :correct-answer="formatYen(current.answer)" />
-          <p class="formula">{{ formatFormula(current) }}</p>
-        </template>
-      </div>
+      <!-- 2 回とも不正解のときは、計算の式も出す -->
+      <p v-if="phase === 'revealed'" class="formula">{{ formatFormula(current) }}</p>
 
       <MoneyAnswerBox v-if="isStacked" class="answer-box" :value="input" />
 
@@ -135,6 +125,19 @@ function next(): void {
         :max-digits="MAX_ANSWER_DIGITS"
         :disabled="decided"
       />
+
+      <!-- 正誤の記号。テンキーにかからないよう、中央の枠全体ではなく問題（左の列）の真ん中に重ねる。
+           テンキーのボタンより上に描くよう、テンキーのあとに置く。
+           2 回とも不正解のときは、記号の下に正解の金額を出す -->
+      <div ref="feedbackElement" class="feedback">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback
+          v-else-if="phase === 'revealed'"
+          :correct="false"
+          :answer="formatYen(current.answer)"
+        />
+      </div>
     </div>
 
     <template #answer>
@@ -150,13 +153,13 @@ function next(): void {
 </template>
 
 <style scoped>
-/* 問題と正誤の表示（左）、テンキー（右）。左の列の高さはテンキーより低いので、表示が出ても何も動かない */
+/* 問題と計算の式（左）、テンキー（右）。左の列の高さはテンキーより低いので、式が出ても何も動かない */
 .stage {
   display: grid;
   flex: 1;
   grid-template-areas:
     'problem keypad'
-    'feedback keypad';
+    'formula keypad';
   grid-template-columns: minmax(0, 1fr) var(--keypad-width);
   grid-template-rows: auto 1fr;
   align-self: stretch;
@@ -190,21 +193,32 @@ function next(): void {
   font-size: var(--font-size-body);
 }
 
-.feedback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-s);
-  grid-area: feedback;
-}
-
 .formula {
+  grid-area: formula;
+  /* 左の列の下に寄せ、真ん中に重ねる正誤の記号とかさならないようにする */
+  align-self: end;
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   text-align: center;
   /* 「120円 ＋」の途中など、数字と「円」の間で折り返さない */
   word-break: keep-all;
+}
+
+/*
+ * 左の列（問題と計算の式）に重ねる。記号は、この置き場所の幅と高さの小さいほうに合わせて描く。
+ * 下の問題の色とかけ合わせて描くため z-index は付けず、position でテンキー（あとに置いた）より上に描く
+ */
+.feedback {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-column: 1;
+  grid-row: 1 / -1;
+  place-self: stretch;
+  /* 記号の大きさで左の列の高さを広げない */
+  contain: size;
+  pointer-events: none;
 }
 
 .stage > .answer-box {
@@ -239,8 +253,8 @@ function next(): void {
 }
 
 /*
- * 縦向き・幅 999px 以下：上から「問題 → こたえ欄 → テンキー → 正誤の表示」の 1 列にする。
- * 正誤の表示をテンキーの下に置き、判定のあとにテンキーが下にずれないようにする。
+ * 縦向き・幅 999px 以下：上から「問題 → こたえ欄 → テンキー → 計算の式」の 1 列にする。
+ * 計算の式をテンキーの下に置き、判定のあとにテンキーが下にずれないようにする。
  * こたえ欄の置き場所は STACKED_LAYOUT_QUERY（useMediaQuery.ts）で切りかえるので、条件を変えるときは両方を直す
  */
 @media (orientation: portrait), (max-width: 999px) {
@@ -249,14 +263,14 @@ function next(): void {
       'problem'
       'answer-box'
       'keypad'
-      'feedback';
+      'formula';
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     justify-items: center;
   }
 
   .problem,
-  .feedback {
+  .formula {
     justify-self: stretch;
   }
 

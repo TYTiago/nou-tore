@@ -48,6 +48,11 @@ function next(): void {
   >
     <p class="target">{{ current.target }}</p>
 
+    <!-- 正誤の記号。正解の数字は上に出ているので記号だけにする -->
+    <template #feedback>
+      <AnswerFeedback v-if="selected !== null" :correct="answeredCorrectly" />
+    </template>
+
     <template #answer>
       <div v-if="selected === null" class="choices">
         <BigButton
@@ -61,7 +66,6 @@ function next(): void {
         </BigButton>
       </div>
       <div v-else class="after-answer">
-        <AnswerFeedback :correct="answeredCorrectly" :correct-answer="String(current.target)" />
         <BigButton @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>

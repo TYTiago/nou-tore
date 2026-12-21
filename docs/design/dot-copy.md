@@ -434,3 +434,9 @@ export const dotCopyGame: GameDefinition = {
 4. `DotCopyPlay.vue`（＋テスト）・`index.ts`・`src/games/index.ts` への登録・`tokens.css`
 5. 6.3 の画面で目視の確認、`elderly-ui-check`
 6. 1.2 の文書を直す
+
+## 変更（2026-12-22・ユーザーの指示）：正誤の表示と「次へ」
+
+答えたら、問題の真ん中に大きな ○（正解）・△（不正解）を重ねて出すだけにし、「正解です！」「おしい！」などの文言は画面に出さない（読み上げだけ）。`AnswerFeedback` は `QuestionFrame` の `feedback` スロットに入れる（props は `correct`・`answer`・`auto-hide`。旧 `correctAnswer`・`detail`・`title` は廃止）。全体のルールは `docs/requirements/00-overview.md` の 4 章「正誤の表示」。
+
+- できたら ○ を出し、下の段は「次へ」だけにする（「できました！」は出さない。`CLEAR_TITLE` は廃止）

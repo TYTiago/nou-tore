@@ -34,13 +34,15 @@ function choiceButton(wrapper: Wrapper, choice: Operator) {
   return wrapper.get(`button.choice[data-operator="${choice}"]`)
 }
 
-/** 表示中の正誤（場所取り用の見えない表示は除く） */
-function feedbackText(wrapper: Wrapper): string {
-  return wrapper
-    .findAllComponents(AnswerFeedback)
-    .filter((c) => !c.classes('feedback-placeholder'))
-    .map((c) => c.text())
-    .join('')
+/**
+ * 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''）。
+ * 「正解です」などの文字は画面に出さないので、AnswerFeedback の props で確かめる
+ */
+function feedbackKind(wrapper: Wrapper): '' | 'correct' | 'retry' | 'revealed' {
+  const feedback = wrapper.findComponent(AnswerFeedback)
+  if (!feedback.exists()) return ''
+  if (feedback.props('correct')) return 'correct'
+  return feedback.props('autoHide') ? 'retry' : 'revealed'
 }
 
 type ButtonWrapper = Pick<DOMWrapper<Element>, 'attributes' | 'trigger'>
@@ -119,19 +121,19 @@ describe('CalcSignPlay', () => {
     expect(equationOf(wrapper).props('revealed')).toBe(false)
     expect(equationOf(wrapper).get('.sign-box').text()).toBe('')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
-    expect(feedbackText(wrapper)).toBe('')
+    expect(feedbackKind(wrapper)).toBe('')
   })
 
-  it('1 回目で正解：answer(true) を 1 回、□ を記号に置きかえ、正解のボタンに印を付ける', async () => {
+  it('1 回目で正解：answer(true) を 1 回、○を出し、□ を記号に置きかえ、記号のボタンを「次へ」に入れかえる', async () => {
     const wrapper = mountPlay(2)
     const { operator } = questionOf(wrapper)
     await pressChoice(wrapper, operator)
 
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(equationOf(wrapper).props('revealed')).toBe(true)
     expect(equationOf(wrapper).get('.sign-box').text()).toBe(OPERATOR_SYMBOLS[operator])
-    expect(choiceButton(wrapper, operator).classes()).toContain('is-marked')
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
@@ -142,13 +144,12 @@ describe('CalcSignPlay', () => {
     await pressChoice(wrapper, wrong)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
-    expect(feedbackText(wrapper)).not.toContain('正解は')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(isDisabled(choiceButton(wrapper, wrong))).toBe(true)
     const others = choiceButtons(wrapper).filter((b) => b.attributes('data-operator') !== wrong)
     expect(others.every((b) => !isDisabled(b))).toBe(true)
     // 不正解のボタンに印は付けない
-    expect(wrapper.findAll('button.is-marked')).toHaveLength(0)
+    expect(wrapper.get('.choices').classes()).not.toContain('is-hidden')
     expect(equationOf(wrapper).props('revealed')).toBe(false)
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
   })
@@ -156,7 +157,7 @@ describe('CalcSignPlay', () => {
   it('ふつうも 1 回目の不正解では選び直せる', async () => {
     const wrapper = mountPlay(2, 'normal')
     await pressChoice(wrapper, firstWrong(wrapper))
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
   })
 
@@ -166,32 +167,33 @@ describe('CalcSignPlay', () => {
     await pressChoice(wrapper, questionOf(wrapper).operator)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
 
-  it('2 回とも不正解：正解を表示して正解のボタンに印を付ける。answer は false の 1 回だけ', async () => {
+  it('2 回とも不正解：△を出し、□ を正解の記号に置きかえ、記号のボタンを「次へ」に入れかえる。answer は false の 1 回だけ', async () => {
     const wrapper = mountPlay(2)
     const { operator } = questionOf(wrapper)
     await answerWrongTwice(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain(`正解は「${OPERATOR_SYMBOLS[operator]}」です`)
+    expect(feedbackKind(wrapper)).toBe('revealed')
     expect(equationOf(wrapper).props('revealed')).toBe(true)
-    expect(choiceButton(wrapper, operator).classes()).toContain('is-marked')
-    expect(choiceButton(wrapper, operator).text()).toContain('正解')
+    expect(equationOf(wrapper).text()).toContain(OPERATOR_SYMBOLS[operator])
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
 
-  it('ふつう（ボタン 3 つ）で 2 回とも不正解：正解を表示して正解のボタンに印を付ける', async () => {
+  it('ふつう（ボタン 3 つ）で 2 回とも不正解：△を出し、記号のボタンを「次へ」に入れかえる', async () => {
     const wrapper = mountPlay(2, 'normal')
     const { operator } = questionOf(wrapper)
     await answerWrongTwice(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain(`正解は「${OPERATOR_SYMBOLS[operator]}」です`)
-    expect(choiceButton(wrapper, operator).classes()).toContain('is-marked')
+    expect(feedbackKind(wrapper)).toBe('revealed')
+    expect(equationOf(wrapper).text()).toContain(OPERATOR_SYMBOLS[operator])
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
@@ -212,10 +214,10 @@ describe('CalcSignPlay', () => {
     await pressChoice(wrapper, firstWrong(wrapper))
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain(`正解は「${OPERATOR_SYMBOLS[operator]}」です`)
-    expect(feedbackText(wrapper)).not.toContain('もう一度')
+    expect(feedbackKind(wrapper)).toBe('revealed')
     expect(equationOf(wrapper).props('revealed')).toBe(true)
-    expect(choiceButton(wrapper, operator).classes()).toContain('is-marked')
+    expect(equationOf(wrapper).text()).toContain(OPERATOR_SYMBOLS[operator])
+    expect(wrapper.get('.choices').classes()).toContain('is-hidden')
     expect(choiceButtons(wrapper).every(isDisabled)).toBe(true)
     expect(nextButton(wrapper).classes()).not.toContain('is-hidden')
   })
@@ -229,14 +231,14 @@ describe('CalcSignPlay', () => {
 
     expect(questionOf(wrapper)).not.toEqual(first)
     expect(choiceButtons(wrapper).every((b) => !isDisabled(b))).toBe(true)
-    expect(wrapper.findAll('button.is-marked')).toHaveLength(0)
-    expect(feedbackText(wrapper)).toBe('')
+    expect(wrapper.get('.choices').classes()).not.toContain('is-hidden')
+    expect(feedbackKind(wrapper)).toBe('')
     expect(equationOf(wrapper).props('revealed')).toBe(false)
     expect(nextButton(wrapper).classes()).toContain('is-hidden')
 
     // 回数ももとに戻っている：1 回目の不正解は「もう一度」になる（正解の表示にならない）
     await pressChoice(wrapper, firstWrong(wrapper))
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(wrapper.emitted('answer')).toEqual([[false], [false]])
   })
 
@@ -270,7 +272,7 @@ describe('CalcSignPlay', () => {
     await vi.advanceTimersByTimeAsync(PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
   })
 
   it('判定のあとに記号を押しても何も起きない', async () => {
@@ -283,8 +285,7 @@ describe('CalcSignPlay', () => {
     await emitPress(choiceComponent(wrapper, wrong))
 
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
-    expect(choiceButton(wrapper, wrong).classes()).not.toContain('is-marked')
+    expect(feedbackKind(wrapper)).toBe('correct')
   })
 
   it('2 回とも不正解のあと、まだ押していない記号に press が届いても何も起きない', async () => {
@@ -294,8 +295,7 @@ describe('CalcSignPlay', () => {
     await emitPress(choiceComponent(wrapper, operator))
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('正解は')
-    expect(feedbackText(wrapper)).not.toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('revealed')
   })
 
   it('1 回目の不正解で押せなくしたボタンは、もう一度押しても受け付けない', async () => {
@@ -305,7 +305,7 @@ describe('CalcSignPlay', () => {
     await emitPress(choiceComponent(wrapper, wrong))
 
     // 2 回目を使い切っていない（正解の表示にならない）
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(equationOf(wrapper).props('revealed')).toBe(false)
   })
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import OrderMemoryPlay from './OrderMemoryPlay.vue'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
@@ -102,7 +103,7 @@ describe('OrderMemoryPlay', () => {
     expect(cellButtons(wrapper)).toHaveLength(0)
   })
 
-  it('光った順に押すと「正解です！」と「次へ」が出て、answer(true) が 1 回だけ出る', async () => {
+  it('光った順に押すと○と「次へ」が出て、answer(true) が 1 回だけ出る', async () => {
     const wrapper = mountPlay('easy', 5)
     const sequence = await watchSequence(wrapper)
     for (const [i, id] of sequence.entries()) {
@@ -112,7 +113,7 @@ describe('OrderMemoryPlay', () => {
       expect(tapped.attributes('disabled')).toBeDefined()
       expect(tapped.text()).toContain(String(i + 1))
     }
-    expect(wrapper.text()).toContain('正解です！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(wrapper.emitted('answer')).toEqual([[true]])
     await pressButton(wrapper, '次へ')
     expect(wrapper.findComponent(QuestionFrame).props('current')).toBe(2)
@@ -130,7 +131,7 @@ describe('OrderMemoryPlay', () => {
     const again = await watchSequence(wrapper, 'もう一度見る')
     expect(again).toEqual(sequence)
     for (const id of again) await pressCell(wrapper, id)
-    expect(wrapper.text()).toContain('正解です！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(wrapper.emitted('answer')).toEqual([[false]])
   })
 

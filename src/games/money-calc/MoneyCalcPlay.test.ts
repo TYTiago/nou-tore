@@ -42,11 +42,16 @@ const isDisabled = (button: { attributes: (name: string) => string | undefined }
 /** 表示中のこたえ欄の数字 */
 const shownInput = (wrapper: Wrapper) => wrapper.get('.money-answer-box .box').text()
 
-const feedbackText = (wrapper: Wrapper) =>
-  wrapper
-    .findAllComponents(AnswerFeedback)
-    .map((c) => c.text())
-    .join('')
+/**
+ * 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''）。
+ * 「正解です」などの文字は画面に出さないので、AnswerFeedback の props で確かめる
+ */
+function feedbackKind(wrapper: Wrapper): '' | 'correct' | 'retry' | 'revealed' {
+  const feedback = wrapper.findComponent(AnswerFeedback)
+  if (!feedback.exists()) return ''
+  if (feedback.props('correct')) return 'correct'
+  return feedback.props('autoHide') ? 'retry' : 'revealed'
+}
 
 /** BigButton を押し、押下表示とロックの時間を進める */
 async function pressButton(button: { trigger: (event: string) => Promise<void> }) {
@@ -161,26 +166,25 @@ describe('MoneyCalcPlay', () => {
     expect(isDisabled(actionButton(wrapper))).toBe(false)
   })
 
-  it('1 回目で正解：answer(true) を 1 回、正解の表示、テンキーを押せなくし、「次へ」を出す', async () => {
+  it('1 回目で正解：answer(true) を 1 回、○を出し、テンキーを押せなくし、「次へ」を出す', async () => {
     const wrapper = mountPlay(2)
     const answer = answerOf(wrapper)
     await answerCorrect(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(shownInput(wrapper)).toBe(String(answer))
     expect(wrapper.findAll('.number-keypad button').every(isDisabled)).toBe(true)
     expect(actionButton(wrapper).text()).toBe('次へ')
     expect(isDisabled(actionButton(wrapper))).toBe(false)
   })
 
-  it('1 回目で不正解：answer(false) を 1 回、もう一度の表示、こたえ欄を空に戻し、テンキーは押せる', async () => {
+  it('1 回目で不正解：answer(false) を 1 回、すぐ消える△を出し、こたえ欄を空に戻し、テンキーは押せる', async () => {
     const wrapper = mountPlay(2)
     await answerWrong(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('もう一度 計算してみましょう')
-    expect(feedbackText(wrapper)).not.toContain('正解は')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(shownInput(wrapper)).toBe('')
     expect(isDisabled(keyButton(wrapper, '5'))).toBe(false)
     expect(actionButton(wrapper).text()).toBe('こたえる')
@@ -193,18 +197,19 @@ describe('MoneyCalcPlay', () => {
     await answerCorrect(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(actionButton(wrapper).text()).toBe('次へ')
   })
 
-  it('2 回とも不正解：正解の金額と式を出す。answer は false の 1 回だけ', async () => {
+  it('2 回とも不正解：△の下に正解の金額を出し、式も出す。answer は false の 1 回だけ', async () => {
     const wrapper = mountPlay(2)
     const answer = answerOf(wrapper)
     await answerWrong(wrapper)
     await answerWrong(wrapper)
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
-    expect(feedbackText(wrapper)).toContain(`正解は「${answer}円」です`)
+    expect(feedbackKind(wrapper)).toBe('revealed')
+    expect(wrapper.findComponent(AnswerFeedback).props('answer')).toBe(`${answer}円`)
     const formula = wrapper.get('.formula').text()
     expect(formula).toMatch(/^\d+円 [＋−] \d+円 ＝ \d+円$/)
     expect(formula.endsWith(`＝ ${answer}円`)).toBe(true)
@@ -220,13 +225,13 @@ describe('MoneyCalcPlay', () => {
 
     expect(wrapper.text()).toContain('2問目')
     expect(shownInput(wrapper)).toBe('')
-    expect(feedbackText(wrapper)).toBe('')
+    expect(feedbackKind(wrapper)).toBe('')
     expect(wrapper.find('.formula').exists()).toBe(false)
     expect(actionButton(wrapper).text()).toBe('こたえる')
 
     // 回数ももとに戻っている：1 回目の不正解は「もう一度」になる
     await answerWrong(wrapper)
-    expect(feedbackText(wrapper)).toContain('もう一度 計算してみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(wrapper.emitted('answer')).toEqual([[false], [false]])
   })
 
@@ -262,7 +267,7 @@ describe('MoneyCalcPlay', () => {
     const wrapper = mountPlay(2)
     await emitPress(actionComponent(wrapper))
     expect(wrapper.emitted('answer')).toBeUndefined()
-    expect(feedbackText(wrapper)).toBe('')
+    expect(feedbackKind(wrapper)).toBe('')
   })
 
   it('level が null でも動き、やさしいの問題になる', async () => {
