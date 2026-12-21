@@ -66,4 +66,11 @@ const label = computed(() => {
   border-style: solid;
   background: var(--color-surface);
 }
+
+/* せまい画面：間を狭くし、式が幅 360px に入るようにする */
+@media (max-width: 599px) {
+  .calc-sign-equation {
+    gap: var(--space-xs);
+  }
+}
 </style>

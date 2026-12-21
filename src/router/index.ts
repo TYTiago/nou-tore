@@ -6,9 +6,11 @@ import { resolveGame, resolveLevel, resolvePlaySettings } from '@/games/playSett
  * 画面の流れ：トップ → レベル選択 → 出題数選択 → 問題 → 結果 → 今日の成果
  * GitHub Pages で再読み込みしても 404 にならないよう、ハッシュモード（/#/...）を使う。
  * URL が正しくない場合（存在しないゲーム・選択肢にない出題数など）はトップに戻す。
+ * 画面が変わったら、いちばん上から表示する（なめらかなスクロールにしない）。
  */
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
+  scrollBehavior: () => ({ top: 0, behavior: 'instant' }),
   routes: [
     { path: '/', name: 'top', component: TopView },
     {

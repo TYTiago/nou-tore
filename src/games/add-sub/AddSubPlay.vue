@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useRevealInView } from '@/composables/useRevealInView'
 import AddSubEquation from './components/AddSubEquation.vue'
 import { evaluateAttempt, generateQuestions, isCorrect, toAddSubLevel } from './logic'
 
@@ -30,6 +31,9 @@ const phase = ref<Phase>('answering')
 const triedChoices = ref<readonly number[]>([])
 /** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
 const finished = ref(false)
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
+const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
@@ -57,6 +61,11 @@ function choose(choice: number): void {
   } else {
     phase.value = 'revealed'
   }
+  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）。
+  // 一緒に入らないときは、やり直しなら正誤の表示（上）を、正誤が決まったら「次へ」（下）を優先して見せる
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
 }
 
 function next(): void {
@@ -83,7 +92,7 @@ function next(): void {
     <AddSubEquation :question="current" :revealed="decided" />
 
     <!-- 正誤の表示。いちばん高い表示（2 行）で場所を取っておき、判定のたびに式が上下に動かないようにする -->
-    <div class="feedback">
+    <div ref="feedbackElement" class="feedback">
       <AnswerFeedback
         class="feedback-placeholder"
         :correct="false"
@@ -100,19 +109,21 @@ function next(): void {
     </div>
 
     <template #answer>
-      <div class="answer-row">
-        <BigButton
-          v-for="choice in current.choices"
-          :key="choice"
-          variant="secondary"
-          class="choice"
-          :disabled="!isSelectable(choice)"
-          :marked="decided && isCorrect(current, choice)"
-          @press="choose(choice)"
-        >
-          {{ choice }}
-        </BigButton>
-        <!-- 判定前も場所だけ取っておき、判定のあとに選択肢の位置が横にずれないようにする -->
+      <div ref="answerRowElement" class="answer-row">
+        <div class="choices">
+          <BigButton
+            v-for="choice in current.choices"
+            :key="choice"
+            variant="secondary"
+            class="choice"
+            :disabled="!isSelectable(choice)"
+            :marked="decided && isCorrect(current, choice)"
+            @press="choose(choice)"
+          >
+            {{ choice }}
+          </BigButton>
+        </div>
+        <!-- 判定前も場所だけ取っておき、判定のあとに選択肢の位置がずれないようにする -->
         <BigButton class="next" :class="{ 'is-hidden': !decided }" @press="next">
           {{ nextLabel }}
         </BigButton>
@@ -140,20 +151,41 @@ function next(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-button-gap);
+  /* 「次へ」は選択肢から離し、選んだ直後や「次へ」の直後の手の震えで隣を押さないようにする */
+  gap: calc(var(--space-button-gap) + var(--space-xl));
   width: 100%;
 }
 
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-button-gap);
+}
+
 /* BigButton の文字の大きさ・最小の幅を上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる） */
-.answer-row > .choice {
+.choices > .choice {
   width: var(--choice-button-width);
   min-width: auto;
   font-size: var(--font-size-choice);
 }
 
-/* 「次へ」は選択肢から離し、選んだ直後や「次へ」の直後の手の震えで隣を押さないようにする */
-.answer-row > .next {
-  margin-left: var(--space-xl);
+/* 縦向き・幅 999px 以下：選択肢 3 つと「次へ」は横 1 列に入らないので、「次へ」を選択肢の下の行に出す */
+@media (orientation: portrait), (max-width: 999px) {
+  .answer-row {
+    flex-direction: column;
+  }
+}
+
+/* せまい画面：選択肢も縦 1 列にする（幅いっぱい） */
+@media (max-width: 599px) {
+  .choices {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .answer-row > .next {
+    width: 100%;
+  }
 }
 
 /* 押せず、読み上げにも出ない（場所だけ取る） */

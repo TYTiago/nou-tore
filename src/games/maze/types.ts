@@ -58,3 +58,32 @@ export interface MazeSize {
   readonly rows: number
   readonly minPathCells: number
 }
+
+/**
+ * めいろの盤の向き（表示だけ。めいろそのものは変えない）
+ * - horizontal：スタートが左・おみせが右（基本）
+ * - vertical：縦と横を入れかえて表示する。スタートが上・おみせが下（せまい画面＝スマホの縦向き）
+ */
+export type BoardOrientation = 'horizontal' | 'vertical'
+
+/** 盤面全体の枠（表示の座標。SVG の viewBox に使う） */
+export interface BoardBox {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/** 盤に描くものの位置（表示の座標。単位はマス） */
+export interface BoardLayout {
+  /** 盤全体の枠 */
+  readonly box: BoardBox
+  /** 「スタート」の文字の中心 */
+  readonly startLabel: MazePosition
+  /** おみせの絵の中心 */
+  readonly shop: MazePosition
+  /** 「おみせ」の文字の中心 */
+  readonly shopLabel: MazePosition
+  /** ゴールしたあとのくだものの位置（おみせの前） */
+  readonly shopFruit: MazePosition
+}

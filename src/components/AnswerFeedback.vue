@@ -43,6 +43,7 @@ const detailText = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: var(--space-m);
+  max-width: 100%;
   min-height: var(--button-min-height);
   padding: var(--space-xs) var(--space-l);
   border: var(--button-border-width) solid currentcolor;
@@ -68,6 +69,9 @@ const detailText = computed(() => {
 .text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  /* 幅が足りないときは折り返す。ことばの途中では折り返さない */
+  word-break: auto-phrase;
 }
 
 .title {
@@ -77,5 +81,11 @@ const detailText = computed(() => {
 
 .detail {
   font-size: var(--font-size-body);
+}
+
+@media (max-width: 599px) {
+  .answer-feedback {
+    padding: var(--space-xs) var(--space-m);
+  }
 }
 </style>

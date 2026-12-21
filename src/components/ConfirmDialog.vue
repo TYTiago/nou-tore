@@ -5,6 +5,7 @@ import BigButton from './BigButton.vue'
 /**
  * 確認ダイアログ。取り消せない操作の前に出す。
  * 誤って閉じないよう、背景のタップでは閉じない（「もどる」ボタンか戻るキーで閉じる）。
+ * 画面に収まらないときは、ダイアログの中をスクロールしてボタンまで届く。
  */
 const props = defineProps<{
   open: boolean
@@ -50,6 +51,9 @@ function onCancel(event: Event): void {
 <style scoped>
 .confirm-dialog {
   width: min(80vw, 800px);
+  max-height: calc(100svh - var(--space-s) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-xl);
   border: var(--button-border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
@@ -63,11 +67,13 @@ function onCancel(event: Event): void {
 }
 
 .message {
+  word-break: auto-phrase;
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-bold);
 }
 
 .detail {
+  word-break: auto-phrase;
   margin-top: var(--space-s);
   font-size: var(--font-size-body);
   color: var(--color-text-sub);
@@ -78,5 +84,29 @@ function onCancel(event: Event): void {
   justify-content: center;
   gap: calc(var(--space-button-gap) * 2);
   margin-top: var(--space-l);
+}
+
+/* 低い画面：余白を詰め、ボタンまでダイアログの中に収める */
+@media (max-height: 559px) {
+  .confirm-dialog {
+    padding: var(--space-m);
+  }
+
+  .actions {
+    margin-top: var(--space-m);
+  }
+}
+
+/* せまい画面：幅を広げ、ボタンを縦に並べる（上に取り消し、下に決定。横に並べたときの左から右の順と同じ） */
+@media (max-width: 599px) {
+  .confirm-dialog {
+    width: calc(100vw - var(--space-s) * 2);
+    max-width: none;
+    padding: var(--space-m);
+  }
+
+  .actions {
+    flex-direction: column;
+  }
 }
 </style>

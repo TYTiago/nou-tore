@@ -5,17 +5,27 @@ import {
   BOARD_MARGIN_RIGHT,
   BOARD_MARGIN_Y,
   CORNER_TOLERANCE,
+  FRUIT_SIZE,
   GOAL_REACH,
   MAZE_SIZES,
   SHOP_FRUIT_OFFSET_X,
+  SHOP_LABEL_OFFSET_X,
+  SHOP_LABEL_OFFSET_Y,
+  SHOP_OFFSET_X,
   SHOP_OFFSET_Y,
+  SHOP_SIZE,
+  VERTICAL_MARGIN_BOTTOM,
+  VERTICAL_MARGIN_TOP,
+  VERTICAL_MARGIN_X,
 } from './constants'
 import { FRUITS } from './data'
 import {
   boardBox,
+  boardLayout,
   canMove,
   cellCenter,
   findPath,
+  fromDisplayPosition,
   fruitSequence,
   generateMaze,
   generateQuestions,
@@ -25,12 +35,14 @@ import {
   shopFruitPosition,
   snapToCell,
   stepToCell,
+  toDisplayPosition,
+  toDisplaySegment,
   toMazeLevel,
   toMazePoint,
   trailPoints,
   wallSegments,
 } from './logic'
-import type { Cell, Direction, Maze, MazeLevelId, MazePosition, OpenSides } from './types'
+import type { BoardBox, Cell, Direction, Maze, MazeLevelId, MazePosition, OpenSides } from './types'
 
 const LEVELS: readonly MazeLevelId[] = ['beginner', 'intermediate']
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1)
@@ -632,5 +644,179 @@ describe('shopFruitPosition', () => {
       y: maze.goal.row + SHOP_OFFSET_Y,
     })
     expect(shopFruitPosition(maze).x).toBeGreaterThan(maze.cols - 1)
+  })
+})
+
+describe('toDisplayPosition・fromDisplayPosition', () => {
+  const position = { x: 2.25, y: 0.5 }
+
+  it('horizontal ではそのまま', () => {
+    expect(toDisplayPosition(position, 'horizontal')).toEqual(position)
+    expect(fromDisplayPosition(position, 'horizontal')).toEqual(position)
+  })
+
+  it('vertical では x と y を入れかえる', () => {
+    expect(toDisplayPosition(position, 'vertical')).toEqual({ x: 0.5, y: 2.25 })
+    expect(fromDisplayPosition(position, 'vertical')).toEqual({ x: 0.5, y: 2.25 })
+  })
+
+  it('表示の座標にしてから戻すと、元に戻る', () => {
+    for (const orientation of ['horizontal', 'vertical'] as const) {
+      expect(fromDisplayPosition(toDisplayPosition(position, orientation), orientation)).toEqual(
+        position,
+      )
+    }
+  })
+
+  it('壁の線は両端を入れかえる', () => {
+    const segment = { x1: -0.5, y1: 0.5, x2: 0.5, y2: 0.5 }
+    expect(toDisplaySegment(segment, 'horizontal')).toEqual(segment)
+    expect(toDisplaySegment(segment, 'vertical')).toEqual({ x1: 0.5, y1: -0.5, x2: 0.5, y2: 0.5 })
+  })
+})
+
+/** 点が枠の中にあるか */
+function inside(box: BoardBox, point: MazePosition): boolean {
+  return (
+    point.x >= box.x &&
+    point.x <= box.x + box.width &&
+    point.y >= box.y &&
+    point.y <= box.y + box.height
+  )
+}
+
+describe('boardLayout', () => {
+  it('horizontal は今までの盤面の枠・飾りの位置と同じ', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const maze = generateMaze(6, 4, 10, createSeededRandom(seed))
+      const layout = boardLayout(maze, 'horizontal')
+      expect(layout.box).toEqual(boardBox(maze))
+      expect(layout.startLabel).toEqual({ x: -0.5 - BOARD_MARGIN_LEFT / 2, y: maze.start.row })
+      expect(layout.shop).toEqual({
+        x: maze.goal.col + SHOP_OFFSET_X,
+        y: maze.goal.row + SHOP_OFFSET_Y,
+      })
+      expect(layout.shopLabel).toEqual({
+        x: maze.goal.col + SHOP_LABEL_OFFSET_X,
+        y: maze.goal.row + SHOP_LABEL_OFFSET_Y,
+      })
+      expect(layout.shopFruit).toEqual(shopFruitPosition(maze))
+    }
+  })
+
+  it('vertical の枠は、めいろの縦と横を入れかえた大きさに余白を足したもの', () => {
+    for (const { cols, rows } of Object.values(MAZE_SIZES)) {
+      const box = boardLayout({ ...FIXED, cols, rows }, 'vertical').box
+      expect(box.x).toBeCloseTo(-0.5 - VERTICAL_MARGIN_X)
+      expect(box.y).toBeCloseTo(-0.5 - VERTICAL_MARGIN_TOP)
+      expect(box.width).toBeCloseTo(rows + VERTICAL_MARGIN_X * 2)
+      expect(box.height).toBeCloseTo(VERTICAL_MARGIN_TOP + cols + VERTICAL_MARGIN_BOTTOM)
+    }
+  })
+
+  it('vertical では「スタート」がスタートの真上の余白に、おみせがゴールの真下の余白にあり、枠の中に入る', () => {
+    for (const level of LEVELS) {
+      const { cols, rows, minPathCells } = MAZE_SIZES[level]
+      for (const seed of SEEDS.slice(0, 50)) {
+        const maze = generateMaze(cols, rows, minPathCells, createSeededRandom(seed))
+        const layout = boardLayout(maze, 'vertical')
+        // スタートは左端の列 → 表示では上端の行。その上の余白
+        expect(layout.startLabel.x).toBe(maze.start.row)
+        expect(layout.startLabel.y).toBeLessThan(-0.5)
+        expect(inside(layout.box, layout.startLabel)).toBe(true)
+        // ゴールは右端の列 → 表示では下端の行。その下の余白
+        const bottomEdge = maze.cols - 0.5
+        for (const point of [layout.shop, layout.shopLabel, layout.shopFruit]) {
+          expect(point.x).toBe(maze.goal.row)
+          expect(point.y).toBeGreaterThanOrEqual(bottomEdge)
+          expect(inside(layout.box, point)).toBe(true)
+        }
+        // おみせの絵の下の端が枠に入り、「おみせ」の文字は絵より下
+        expect(layout.shop.y + SHOP_SIZE / 2).toBeLessThanOrEqual(layout.box.y + layout.box.height)
+        expect(layout.shopLabel.y).toBeGreaterThan(layout.shop.y + SHOP_SIZE / 2)
+      }
+    }
+  })
+})
+
+describe('boardLayout（縦長の盤に入るもの）', () => {
+  it('vertical で、すべてのマス・くだもの・おみせの絵が盤の枠に入る', () => {
+    for (const level of LEVELS) {
+      const { cols, rows, minPathCells } = MAZE_SIZES[level]
+      for (const seed of SEEDS.slice(0, 50)) {
+        const maze = generateMaze(cols, rows, minPathCells, createSeededRandom(seed))
+        const layout = boardLayout(maze, 'vertical')
+        const box = layout.box
+        const fits = (center: MazePosition, half: number) =>
+          center.x - half >= box.x - 1e-9 &&
+          center.x + half <= box.x + box.width + 1e-9 &&
+          center.y - half >= box.y - 1e-9 &&
+          center.y + half <= box.y + box.height + 1e-9
+        for (let col = 0; col < maze.cols; col++) {
+          for (let row = 0; row < maze.rows; row++) {
+            expect(fits(toDisplayPosition({ x: col, y: row }, 'vertical'), 0.5)).toBe(true)
+          }
+        }
+        expect(fits(toDisplayPosition(cellCenter(maze.start), 'vertical'), FRUIT_SIZE / 2)).toBe(
+          true,
+        )
+        expect(fits(layout.shopFruit, FRUIT_SIZE / 2)).toBe(true)
+        expect(fits(layout.shop, SHOP_SIZE / 2)).toBe(true)
+      }
+    }
+  })
+})
+
+describe('toMazePoint（向きあり）', () => {
+  it('horizontal を指定しても、指定しないときと同じ結果になる', () => {
+    const box = boardBox(FIXED)
+    const rect = { left: 10, top: 20, width: box.width * 100, height: box.height * 100 }
+    const point = { x: 123, y: 87 }
+    expect(toMazePoint(point, rect, FIXED, 'horizontal')).toEqual(toMazePoint(point, rect, FIXED))
+  })
+
+  it('vertical では、表示のマス (row, col) の中心が、本来のマス (col, row) の中心になる', () => {
+    const unit = 60
+    for (const level of LEVELS) {
+      const { cols, rows, minPathCells } = MAZE_SIZES[level]
+      for (const seed of SEEDS.slice(0, 20)) {
+        const maze = generateMaze(cols, rows, minPathCells, createSeededRandom(seed))
+        const box = boardLayout(maze, 'vertical').box
+        const rect = { left: 5, top: 7, width: box.width * unit, height: box.height * unit }
+        for (let col = 0; col < maze.cols; col++) {
+          for (let row = 0; row < maze.rows; row++) {
+            // 表示では横が row、縦が col
+            const screen = { x: 5 + (row - box.x) * unit, y: 7 + (col - box.y) * unit }
+            const result = toMazePoint(screen, rect, maze, 'vertical')
+            expect(result.x).toBeCloseTo(col)
+            expect(result.y).toBeCloseTo(row)
+          }
+        }
+      }
+    }
+  })
+
+  it('vertical でも、幅が 0 の枠ではスタートの中心を返す', () => {
+    expect(
+      toMazePoint({ x: 5, y: 5 }, { left: 0, top: 0, width: 0, height: 0 }, FIXED, 'vertical'),
+    ).toEqual(cellCenter(FIXED.start))
+  })
+})
+
+describe('縦長の盤の壁', () => {
+  it('生成しためいろを vertical で表示すると、スタートの上・ゴールの下だけ外枠が開いている', () => {
+    for (const seed of SEEDS.slice(0, 50)) {
+      const maze = generateMaze(6, 4, 10, createSeededRandom(seed))
+      const list = wallSegments(maze).map((w) => toDisplaySegment(w, 'vertical'))
+      const has = (x1: number, y1: number, x2: number, y2: number) =>
+        list.some((w) => w.x1 === x1 && w.y1 === y1 && w.x2 === x2 && w.y2 === y2)
+      // 表示の横は row（0〜rows-1）、縦は col（0〜cols-1）
+      for (let row = 0; row < maze.rows; row++) {
+        expect(has(row - 0.5, -0.5, row + 0.5, -0.5)).toBe(row !== maze.start.row)
+        expect(has(row - 0.5, maze.cols - 0.5, row + 0.5, maze.cols - 0.5)).toBe(
+          row !== maze.goal.row,
+        )
+      }
+    }
   })
 })

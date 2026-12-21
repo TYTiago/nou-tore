@@ -26,9 +26,12 @@ const label = computed(() => {
     <span>{{ question.left }}</span>
     <span>{{ OPERATOR_SYMBOLS[question.operator] }}</span>
     <span>{{ question.right }}</span>
-    <span>＝</span>
-    <span class="answer-box" :class="{ 'is-revealed': revealed }">
-      {{ revealed ? question.answer : '？' }}
+    <!-- 「＝」と答えの枠は離さない（せまい画面で折り返すときは「＝」の前で折り返す） -->
+    <span class="answer-part">
+      <span>＝</span>
+      <span class="answer-box" :class="{ 'is-revealed': revealed }">
+        {{ revealed ? question.answer : '？' }}
+      </span>
     </span>
   </p>
 </template>
@@ -57,8 +60,30 @@ const label = computed(() => {
   background: var(--color-slot-bg);
 }
 
+.answer-part {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
 .answer-box.is-revealed {
   border-style: solid;
   background: var(--color-surface);
+}
+
+/*
+ * せまい画面：間と答えの枠を狭くし、「45 ＋ 38 ＝ ？」が幅 360px に入るようにする。
+ * 端末の文字の形によって入らないときは、「＝」の前で 2 行に折り返す（問題文の大きさは下げない）
+ */
+@media (max-width: 599px) {
+  .add-sub-equation {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+
+  .answer-box {
+    width: 1.5em;
+  }
 }
 </style>

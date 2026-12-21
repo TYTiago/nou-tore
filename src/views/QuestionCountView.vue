@@ -50,7 +50,10 @@ function selectCount(count: number): void {
 
 .count-list {
   display: flex;
+  /* 横 1 列に入らないとき（スマホの横向きなど）は 2 段に折り返す */
+  flex-wrap: wrap;
   flex: 1;
+  align-content: center;
   align-items: center;
   justify-content: center;
   gap: var(--space-button-gap);
@@ -60,8 +63,25 @@ function selectCount(count: number): void {
 }
 
 .count-list > li {
-  flex: 1;
+  flex: 1 1 var(--button-min-width);
   max-width: 300px;
+}
+
+/* せまい画面：縦 1 列に並べる */
+@media (max-width: 599px) {
+  .count-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    align-self: center;
+    width: 100%;
+    max-width: var(--stacked-button-max-width);
+  }
+
+  .count-list > li {
+    flex: none;
+    max-width: none;
+  }
 }
 
 .count-button {

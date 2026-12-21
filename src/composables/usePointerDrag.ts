@@ -34,6 +34,7 @@ interface ActiveGesture<T> {
  *
  * pointerdown は各要素で受け、そのあとの move・up・cancel は window で受ける
  * （ドラッグ中に元の要素の上から指が外れても追えるように）。
+ * 操作中に画面の幅が変わったとき（端末の向きを変えたとき）は、操作を取り消す（pointercancel と同じ扱い）。
  */
 export function usePointerDrag<T>(options: {
   onTap: (item: T) => void
@@ -55,6 +56,8 @@ export function usePointerDrag<T>(options: {
   const pressing = shallowRef<T | null>(null)
   let active: ActiveGesture<T> | null = null
   let lastTap: { key: unknown; point: Point; time: number } | null = null
+  /** 操作を始めたときの画面の幅（向きを変えたことを見分ける） */
+  let startWidth = 0
 
   function liftedPoint(event: PointerEvent): Point {
     return { x: event.clientX, y: event.clientY - lift }
@@ -94,6 +97,11 @@ export function usePointerDrag<T>(options: {
     if (active && event.pointerId === active.pointerId) finish()
   }
 
+  /** 高さだけの変化（アドレスバーの出入り）では取り消さない */
+  function onResize(): void {
+    if (window.innerWidth !== startWidth) finish()
+  }
+
   /**
    * 続けてのタップは無視する。同じ要素に加えて、同じ場所（threshold 以内）のタップも無視する
    * （タップで表示が変わり、同じ場所に別の要素が出てきた場合の二度押し対策）
@@ -119,6 +127,7 @@ export function usePointerDrag<T>(options: {
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerup', onPointerUp)
     window.removeEventListener('pointercancel', onPointerCancel)
+    window.removeEventListener('resize', onResize)
   }
 
   function start(item: T, draggable: boolean, event: PointerEvent): void {
@@ -134,9 +143,11 @@ export function usePointerDrag<T>(options: {
       cancelled: false,
     }
     pressing.value = item
+    startWidth = window.innerWidth
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerCancel)
+    window.addEventListener('resize', onResize)
   }
 
   /**
@@ -154,5 +165,7 @@ export function usePointerDrag<T>(options: {
     dragging: computed(() => dragging.value),
     pressing: computed(() => pressing.value),
     handlers,
+    /** 操作を取り消す（onDrop・onTap は呼ばない） */
+    cancel: finish,
   }
 }
