@@ -191,6 +191,22 @@
      押せるボタン（青・オレンジ）と見まちがえないよう、別の色にする */
   --order-memory-lit-bg: #b45309;
 
+  /* ---- 点図形のまね ---- */
+  /* 描く盤の点の間かくの基準（elderly-ui.md：80px 以上）。置き場所の最小の高さに使う */
+  --dot-copy-spacing-standard: 80px;
+  /* 3×3 などで点の間かくが大きくなりすぎないようにする上限 */
+  --dot-copy-spacing-max: 160px;
+  /* 盤の名前（「おてほん」「ここに かく」）の高さ（低い画面では縦書きの幅） */
+  --dot-copy-label-line-height: 1.2;
+  --dot-copy-label-size: calc(
+    var(--font-size-small) * var(--dot-copy-label-line-height) + var(--space-xs)
+  );
+  --color-dot-copy-dot: var(--color-text-sub); /* 白地 9.7:1、描く盤の地 約 8.3:1 */
+  --color-dot-copy-model-line: var(--color-text); /* お手本の線・できたあとの線。白地 17:1 */
+  --color-dot-copy-drawn-line: var(--color-primary); /* 描いた線。描く盤の地 約 5.8:1 */
+  --color-dot-copy-selected: var(--color-primary); /* 選んだ点（大きさと輪でも区別する） */
+  --color-dot-copy-draw-bg: var(--color-slot-bg); /* 描く盤の地（お手本の白地と区別する） */
+
   /* ---- 下に続きがあることを示す影と印（ScrollMoreHint） ---- */
   --scroll-hint-height: 28px;
   --scroll-hint-mark-size: 16px;

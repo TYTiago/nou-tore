@@ -2,6 +2,7 @@ import type { GameDefinition } from '@/types/game'
 import { addSubGame } from './add-sub'
 import { calcSignGame } from './calc-sign'
 import { clockReadingGame } from './clock-reading'
+import { dotCopyGame } from './dot-copy'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
 import { numberTouchGame } from './number-touch'
@@ -28,5 +29,6 @@ export const GAMES: readonly GameDefinition[] = [
   calcSignGame,
   clockReadingGame,
   orderMemoryGame,
+  dotCopyGame,
   sampleGame, // 動作確認用。本番の試用前に削除する
 ]
