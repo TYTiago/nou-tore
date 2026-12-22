@@ -11,6 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
  * 置き場所いっぱいに広がり、記号はその幅と高さの小さいほうに合わせて描く。
  * 「正解です」「おしい」などの文字は画面に出さない（読み上げだけ）。色だけでなく記号の形で正誤を伝える。
  * 正解を見せるときは、記号の下に正解の値だけを出す（answer）。
+ * 見た目だけを変えたいとき（ふりがなを付けるなど）は answer と一緒に default スロットにも入れる。読み上げは answer を使う。
  */
 const props = defineProps<{
   correct: boolean
@@ -53,7 +54,9 @@ const spokenText = computed(() => {
         <circle v-if="correct" cx="50" cy="50" r="42" />
         <polygon v-else points="50,9 93,86 7,86" />
       </svg>
-      <span v-if="answer" class="answer" aria-hidden="true">{{ answer }}</span>
+      <span v-if="answer" class="answer" aria-hidden="true">
+        <slot>{{ answer }}</slot>
+      </span>
       <span class="sr-only">{{ spokenText }}</span>
     </div>
   </Transition>

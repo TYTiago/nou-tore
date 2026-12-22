@@ -9,6 +9,7 @@ import { mazeGame } from './maze'
 import { moneyCalcGame } from './money-calc'
 import { numberTouchGame } from './number-touch'
 import { oddOneOutGame } from './odd-one-out'
+import { oppositeWordGame } from './opposite-word'
 import { orderMemoryGame } from './order-memory'
 import { shiritoriGame } from './shiritori'
 import { spotTheDifferenceGame } from './spot-the-difference'
@@ -39,4 +40,5 @@ export const GAMES: readonly GameDefinition[] = [
   oddOneOutGame,
   shiritoriGame,
   balanceScaleGame,
+  oppositeWordGame,
 ]

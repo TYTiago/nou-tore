@@ -301,6 +301,18 @@
   --color-balance-frame: var(--color-text-sub); /* 棒・皿・柱。白地とのコントラスト 9.7:1 */
   --color-balance-foot: var(--color-border); /* 支え。5.3:1 */
 
+  /* ---- はんたい ことば ---- */
+  /* 問題のことば。画面の主役として、選択肢より大きくする */
+  --font-size-opposite-prompt: clamp(72px, 16vh, 144px);
+  /* 選択肢のことば（問題文の基準 48px 以上）。「柔らかい」が 3 列の 1 つに入る大きさ */
+  --font-size-opposite-choice: clamp(48px, 5.4vw, 64px);
+  /* 選択肢のボタンの高さ。ふりがなの行を含む */
+  --opposite-choice-height: clamp(128px, 20vh, 180px);
+  /* 正解を見せるとき、問題のことばと正解が重ならない高さ（それぞれ、ふりがなの行と枠の線を含む） */
+  --opposite-revealed-min-height: calc(
+    var(--font-size-opposite-prompt) * 1.8 + var(--font-size-question) * 1.2 + 50px
+  );
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -356,6 +368,22 @@
   }
 }
 
+/* 幅 999px 以下：選択肢を縦に並べる分、問題のことばを小さくする（はんたい ことば） */
+@media (max-width: 999px) {
+  :root {
+    --font-size-opposite-prompt: 72px;
+  }
+}
+
+/* 縦向き：問題のことばの大きさを画面の幅で決め（高さで決めると横にはみ出すため）、
+   選択肢を縦に 3 つ並べる分、ボタンの高さを抑える（はんたい ことば） */
+@media (orientation: portrait) {
+  :root {
+    --font-size-opposite-prompt: clamp(56px, 18vw, 144px);
+    --opposite-choice-height: 128px;
+  }
+}
+
 /* せまい画面（スマホの縦向き）。文字・ボタンの高さの下限は変えず、余白と並びだけを詰める */
 @media (max-width: 599px) {
   :root {
@@ -376,6 +404,8 @@
     --letter-key-height: clamp(56px, 9vh, 80px);
     --letter-key-row-gap: clamp(var(--space-s), 2.6vh, var(--space-m));
     --font-size-letter-key: clamp(var(--board-font-min), 9vw, 40px);
+    /* はんたい ことば：縦に 3 つ並べる分、ふりがなの行が入る最小の高さにする */
+    --opposite-choice-height: 112px;
     /* まちがいさがし：縦に並べた絵を少しでも大きくする */
     --spot-gap: var(--space-s);
     --spot-mark-width: 5px;

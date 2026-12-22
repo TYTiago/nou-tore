@@ -32,6 +32,15 @@ describe('AnswerFeedback', () => {
     expect(wrapper.get('.sr-only').text()).toBe('おしい！ 正解は「3時15分」です')
   })
 
+  it('スロットで正解の見た目を変えても、読み上げは answer を使う', () => {
+    const wrapper = mount(AnswerFeedback, {
+      props: { correct: false, answer: 'あつい' },
+      slots: { default: '暑い' },
+    })
+    expect(wrapper.get('.answer').text()).toBe('暑い')
+    expect(wrapper.get('.sr-only').text()).toBe('おしい！ 正解は「あつい」です')
+  })
+
   it('autoHide のときは、少し見せてから消す', async () => {
     const wrapper = mount(AnswerFeedback, { props: { correct: false, autoHide: true } })
     await vi.advanceTimersByTimeAsync(FEEDBACK_AUTO_HIDE_MS - 1)
