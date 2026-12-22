@@ -49,6 +49,16 @@ describe('問題リスト（data.ts）', () => {
     }
   })
 
+  it('別の正しいことばになる文字を、出さない文字に入れている', () => {
+    const others = ['うなぎ', 'うでわ', 'もくじ', 'はなみ', 'きんこ', 'きばこ', 'われめ', 'おくち']
+    for (const other of others) {
+      const puzzle = PUZZLES.find(
+        ({ word }) => word.at(0) === other.at(0) && word.at(-1) === other.at(-1),
+      )
+      expect(puzzle?.excludedLetters).toContain(other.at(1))
+    }
+  })
+
   it('□ に入れるとリストのほかのことばになる文字は、出さない文字に入っている', () => {
     for (const puzzle of PUZZLES) {
       const others = PUZZLES.filter(

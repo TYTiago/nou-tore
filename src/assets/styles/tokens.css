@@ -270,11 +270,13 @@
   --font-size-chain-word: clamp(48px, min(5.4vw, 6.8vh), 72px);
   /* まん中のことば。どこを答えるかがわかるよう大きくする */
   --font-size-chain-target: calc(var(--font-size-chain-word) * 1.25);
-  /* 文字のボタン。基準の端末では 80px 以上・間隔 24px。高さ 700px 未満の画面でだけ、盤の中の下限まで縮む */
+  /* 文字のボタン（6 列 × 3 段）。となりを押しまちがえないよう、画面に入るだけ大きく・間隔も広くする。
+     高さ 600px 以上の画面では 80px 以上。低い画面でだけ、盤の中の下限まで縮む */
   --letter-key-width-min: 80px;
-  --letter-key-height: clamp(var(--board-item-min), 32vh - 144px, 88px);
-  --letter-key-row-gap: clamp(var(--board-gap-min), 16vh - 88px, var(--space-m));
-  --font-size-letter-key: clamp(var(--board-font-min), var(--letter-key-height) * 0.6, 56px);
+  --letter-key-column-gap-max: 40px;
+  --letter-key-height: clamp(var(--board-item-min), 24vh - 62px, 128px);
+  --letter-key-row-gap: clamp(var(--board-gap-min), 12vh - 58px, 40px);
+  --font-size-letter-key: clamp(var(--board-font-min), var(--letter-key-height) * 0.6, 64px);
 
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
@@ -316,11 +318,11 @@
   }
 }
 
-/* 縦向き：文字のボタンが 6 段になる分、高さと間隔を詰める（三文字 しりとり） */
+/* 縦向き：しりとりを縦に並べる分、文字のボタンの高さと間隔を画面の高さに合わせる（三文字 しりとり） */
 @media (orientation: portrait) {
   :root {
-    --letter-key-height: clamp(var(--board-item-min), 6.2vh, 88px);
-    --letter-key-row-gap: clamp(var(--board-gap-min), 1.4vh, var(--space-m));
+    --letter-key-height: clamp(80px, 11vh, 128px);
+    --letter-key-row-gap: clamp(var(--space-m), 3.4vh, 40px);
   }
 }
 
@@ -340,6 +342,10 @@
     --font-size-sign: clamp(56px, 9vh, 80px);
     --font-size-choice-large: var(--font-size-choice);
     --janken-choice-size: 112px;
+    /* 三文字 しりとり：横は 6 列で約 49px になるので、高さと上下の間隔で押しやすくする */
+    --letter-key-height: clamp(56px, 9vh, 80px);
+    --letter-key-row-gap: clamp(var(--space-s), 2.6vh, var(--space-m));
+    --font-size-letter-key: clamp(var(--board-font-min), 9vw, 40px);
     /* まちがいさがし：縦に並べた絵を少しでも大きくする */
     --spot-gap: var(--space-s);
     --spot-mark-width: 5px;

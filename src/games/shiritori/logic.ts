@@ -3,11 +3,11 @@ import type { AttemptOutcome } from '@/types/game'
 import { PLAIN_LETTERS, PUZZLES, VOICED_LETTERS } from './data'
 import type { ShiritoriPuzzle, ShiritoriQuestion } from './types'
 
-/** 1 問に出す清音と「ん」の数（横向きで 9 列 × 3 段） */
-export const PLAIN_LETTER_COUNT = 27
+/** 1 問に出す清音と「ん」の数（6 列 × 2 段） */
+export const PLAIN_LETTER_COUNT = 12
 
-/** 1 問に出す濁音の数（横向きで 9 列 × 1 段） */
-export const VOICED_LETTER_COUNT = 9
+/** 1 問に出す濁音の数（6 列 × 1 段） */
+export const VOICED_LETTER_COUNT = 6
 
 /** 1 問あたりの回答の回数の上限 */
 export const MAX_ATTEMPTS = 2

@@ -32,10 +32,10 @@ describe('getAnswer', () => {
 })
 
 describe('createLetters', () => {
-  it('36 個で重複がなく、正解をちょうど 1 つ含む', () => {
+  it('18 個で重複がなく、正解をちょうど 1 つ含む', () => {
     forEachLetters((letters, puzzle) => {
-      expect(letters).toHaveLength(36)
-      expect(new Set(letters).size).toBe(36)
+      expect(letters).toHaveLength(18)
+      expect(new Set(letters).size).toBe(18)
       expect(letters.filter((letter) => letter === getAnswer(puzzle))).toHaveLength(1)
     })
   })
@@ -46,7 +46,7 @@ describe('createLetters', () => {
     })
   })
 
-  it('正解がどちらでも、清音と「ん」が 27 個・濁音が 9 個', () => {
+  it('正解がどちらでも、清音と「ん」が 12 個・濁音が 6 個', () => {
     forEachLetters((letters) => {
       expect(letters.filter((letter) => PLAIN_LETTERS.includes(letter))).toHaveLength(
         PLAIN_LETTER_COUNT,

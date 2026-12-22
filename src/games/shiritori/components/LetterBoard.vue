@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BigButton from '@/components/BigButton.vue'
 
-/** 文字のボタンの盤。横向きは 9 列 × 4 段、縦向きは 6 列 × 6 段 */
+/** 文字のボタンの盤。押しまちがいを減らすため、大きいボタンを 6 列 × 3 段に並べる */
 defineProps<{
   /** ボタンに出す文字（表示順） */
   letters: readonly string[]
@@ -37,12 +37,12 @@ const emit = defineEmits<{ select: [letter: string] }>()
 }
 
 .keys {
-  --columns: 9;
+  --columns: 6;
   /* 幅が足りないときは、ボタンの幅より先に間隔を縮める */
   --column-gap: clamp(
     var(--board-gap-min),
     (100cqw - var(--letter-key-width-min) * var(--columns)) / (var(--columns) - 1),
-    var(--space-m)
+    var(--letter-key-column-gap-max)
   );
 
   display: grid;
@@ -61,11 +61,5 @@ const emit = defineEmits<{ select: [letter: string] }>()
   padding: 0;
   font-size: var(--font-size-letter-key);
   line-height: 1;
-}
-
-@media (orientation: portrait) {
-  .keys {
-    --columns: 6;
-  }
 }
 </style>

@@ -65,9 +65,9 @@ describe('ShiritoriPlay', () => {
     vi.useRealTimers()
   })
 
-  it('はじめは 36 個の文字がすべて押せ、□ は空で「次へ」は見えない', () => {
+  it('はじめは 18 個の文字がすべて押せ、□ は空で「次へ」は見えない', () => {
     const wrapper = mountPlay(2)
-    expect(keys(wrapper)).toHaveLength(36)
+    expect(keys(wrapper)).toHaveLength(18)
     expect(keys(wrapper).some(isDisabled)).toBe(false)
     expect(blankText(wrapper)).toBe('')
     expect(wrapper.getComponent(WordChain).text()).not.toContain(word(wrapper))

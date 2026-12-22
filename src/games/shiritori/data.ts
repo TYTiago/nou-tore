@@ -10,37 +10,99 @@ export const VOICED_LETTERS: readonly string[] = [...'がぎぐげござじず�
 
 /**
  * しりとりの組（自作。docs/requirements/shiritori.md 5.2）。
- * excludedLetters の後ろのコメントは、その文字を □ に入れるとできることば
+ * excludedLetters の上のコメントは、その文字を □ に入れるとできることば
  */
 export const PUZZLES: readonly ShiritoriPuzzle[] = [
-  { previous: 'たぬき', word: 'きつね', next: 'ねこ', excludedLetters: ['が'] }, // きがね
-  { previous: 'くさ', word: 'さくら', next: 'らっぱ', excludedLetters: ['わ'] }, // さわら
-  { previous: 'ぶどう', word: 'うさぎ', next: 'ぎょうざ', excludedLetters: ['な', 'わ'] }, // うなぎ・うわぎ
-  { previous: 'なす', word: 'すずめ', next: 'めだか', excludedLetters: ['る', 'す'] }, // するめ・すすめ
-  { previous: 'まつ', word: 'つばめ', next: 'めじろ', excludedLetters: ['と', 'か', 'ぼ'] }, // つとめ・つかめ・つぼめ
+  // きがね
+  { previous: 'たぬき', word: 'きつね', next: 'ねこ', excludedLetters: ['が'] },
+  // さわら
+  { previous: 'くさ', word: 'さくら', next: 'らっぱ', excludedLetters: ['わ'] },
+  // うなぎ・うわぎ・うすぎ・うつぎ・うぶぎ
+  {
+    previous: 'ぶどう',
+    word: 'うさぎ',
+    next: 'ぎょうざ',
+    excludedLetters: ['な', 'わ', 'す', 'つ', 'ぶ'],
+  },
+  // するめ・すすめ・すくめ・すぼめ・すじめ・すがめ
+  {
+    previous: 'なす',
+    word: 'すずめ',
+    next: 'めだか',
+    excludedLetters: ['る', 'す', 'く', 'ぼ', 'じ', 'が'],
+  },
+  // つとめ・つかめ・つぼめ・つよめ・つぎめ・つけめ・つりめ・つまめ
+  {
+    previous: 'まつ',
+    word: 'つばめ',
+    next: 'めじろ',
+    excludedLetters: ['と', 'か', 'ぼ', 'よ', 'ぎ', 'け', 'り', 'ま'],
+  },
   { previous: 'うめ', word: 'めがね', next: 'ねぎ', excludedLetters: [] },
   { previous: 'いと', word: 'とんぼ', next: 'ぼうし', excludedLetters: [] },
-  { previous: 'たこ', word: 'こたつ', next: 'つくえ', excludedLetters: ['べ', 'け', 'て', 'い'] }, // こべつ・こけつ・こてつ・こいつ
+  // こべつ・こけつ・こてつ・こいつ・こしつ・こぶつ・こまつ
+  {
+    previous: 'たこ',
+    word: 'こたつ',
+    next: 'つくえ',
+    excludedLetters: ['べ', 'け', 'て', 'い', 'し', 'ぶ', 'ま'],
+  },
   { previous: 'はは', word: 'はなび', next: 'びわ', excludedLetters: [] },
-  { previous: 'もも', word: 'もみじ', next: 'じしゃく', excludedLetters: ['う'] }, // もうじ
-  { previous: 'たい', word: 'いちご', next: 'ごま', excludedLetters: ['な', 'ん'] }, // いなご・いんご
-  { previous: 'ふた', word: 'たまご', next: 'ごぼう', excludedLetters: ['ん', 'な'] }, // たんご・たなご
+  // もうじ・もくじ・もんじ
+  { previous: 'もも', word: 'もみじ', next: 'じしゃく', excludedLetters: ['う', 'く', 'ん'] },
+  // いなご・いんご・いさご
+  { previous: 'たい', word: 'いちご', next: 'ごま', excludedLetters: ['な', 'ん', 'さ'] },
+  // たんご・たなご・たいご
+  { previous: 'ふた', word: 'たまご', next: 'ごぼう', excludedLetters: ['ん', 'な', 'い'] },
   { previous: 'きく', word: 'くじら', next: 'らくだ', excludedLetters: [] },
-  { previous: 'ぞう', word: 'うちわ', next: 'わに', excludedLetters: ['き', 'つ'] }, // うきわ・うつわ
-  { previous: 'いろは', word: 'はさみ', next: 'みみ', excludedLetters: ['ず', 'が'] }, // はずみ・はがみ
-  { previous: 'しお', word: 'おせち', next: 'ちくわ', excludedLetters: ['も', 'う'] }, // おもち・おうち
-  { previous: 'かさ', word: 'さしみ', next: 'みそ', excludedLetters: [] },
+  // うきわ・うつわ・うでわ・うらわ
+  { previous: 'ぞう', word: 'うちわ', next: 'わに', excludedLetters: ['き', 'つ', 'で', 'ら'] },
+  // はずみ・はがみ・はなみ・はげみ・はばみ・はやみ
+  {
+    previous: 'いろは',
+    word: 'はさみ',
+    next: 'みみ',
+    excludedLetters: ['ず', 'が', 'な', 'げ', 'ば', 'や'],
+  },
+  // おもち・おうち・おんち・おくち・おたち・おまち・おちち・おはち
+  {
+    previous: 'しお',
+    word: 'おせち',
+    next: 'ちくわ',
+    excludedLetters: ['も', 'う', 'ん', 'く', 'た', 'ま', 'ち', 'は'],
+  },
+  // さんみ
+  { previous: 'かさ', word: 'さしみ', next: 'みそ', excludedLetters: ['ん'] },
   { previous: 'おと', word: 'とうふ', next: 'ふね', excludedLetters: [] },
-  { previous: 'にわ', word: 'わかめ', next: 'めいし', excludedLetters: ['た'] }, // わため
-  { previous: 'いす', word: 'すいか', next: 'かめ', excludedLetters: ['み'] }, // すみか
-  { previous: 'ゆき', word: 'きなこ', next: 'こま', excludedLetters: ['の'] }, // きのこ
-  { previous: 'くま', word: 'まくら', next: 'らっこ', excludedLetters: ['だ', 'ば'] }, // まだら・まばら
+  // わため・わけめ・われめ・わきめ・わりめ
+  {
+    previous: 'にわ',
+    word: 'わかめ',
+    next: 'めいし',
+    excludedLetters: ['た', 'け', 'れ', 'き', 'り'],
+  },
+  // すみか・すんか・すずか・するか
+  { previous: 'いす', word: 'すいか', next: 'かめ', excludedLetters: ['み', 'ん', 'ず', 'る'] },
+  // きのこ・きんこ・きりこ・きばこ
+  { previous: 'ゆき', word: 'きなこ', next: 'こま', excludedLetters: ['の', 'ん', 'り', 'ば'] },
+  // まだら・まばら
+  { previous: 'くま', word: 'まくら', next: 'らっこ', excludedLetters: ['だ', 'ば'] },
   { previous: 'さいふ', word: 'ふすま', next: 'まつり', excludedLetters: [] },
-  { previous: 'あさひ', word: 'ひよこ', next: 'こい', excludedLetters: [] },
+  // ひみこ
+  { previous: 'あさひ', word: 'ひよこ', next: 'こい', excludedLetters: ['み'] },
   { previous: 'らくだ', word: 'だるま', next: 'まめ', excludedLetters: [] },
-  { previous: 'からす', word: 'すみれ', next: 'れいぞうこ', excludedLetters: ['だ', 'ぐ', 'た'] }, // すだれ・すぐれ・すたれ
+  // すだれ・すぐれ・すたれ・すかれ
+  {
+    previous: 'からす',
+    word: 'すみれ',
+    next: 'れいぞうこ',
+    excludedLetters: ['だ', 'ぐ', 'た', 'か'],
+  },
   { previous: 'いか', word: 'かつお', next: 'おに', excludedLetters: [] },
-  { previous: 'おや', word: 'やなぎ', next: 'ぎんが', excludedLetters: [] },
-  { previous: 'いわ', word: 'わさび', next: 'びょうぶ', excludedLetters: ['ら'] }, // わらび
-  { previous: 'ねこ', word: 'こんぶ', next: 'ぶた', excludedLetters: ['う', 'ろ'] }, // こうぶ・ころぶ
+  // やつぎ
+  { previous: 'おや', word: 'やなぎ', next: 'ぎんが', excludedLetters: ['つ'] },
+  // わらび
+  { previous: 'いわ', word: 'わさび', next: 'びょうぶ', excludedLetters: ['ら'] },
+  // こうぶ・ころぶ・こくぶ
+  { previous: 'ねこ', word: 'こんぶ', next: 'ぶた', excludedLetters: ['う', 'ろ', 'く'] },
 ]
