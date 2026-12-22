@@ -4,6 +4,7 @@ import { balanceScaleGame } from './balance-scale'
 import { calcSignGame } from './calc-sign'
 import { clockReadingGame } from './clock-reading'
 import { dotCopyGame } from './dot-copy'
+import { itemSortGame } from './item-sort'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
 import { moneyCalcGame } from './money-calc'
@@ -41,4 +42,5 @@ export const GAMES: readonly GameDefinition[] = [
   shiritoriGame,
   balanceScaleGame,
   oppositeWordGame,
+  itemSortGame,
 ]

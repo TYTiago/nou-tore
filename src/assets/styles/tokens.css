@@ -313,6 +313,36 @@
     var(--font-size-opposite-prompt) * 1.8 + var(--font-size-question) * 1.2 + 50px
   );
 
+  /* ---- しわけ ---- */
+  /* 箱の高さ。貼り紙と、入った品物の小さい絵が入る高さ */
+  --sort-box-height: clamp(132px, 19vh, 180px);
+  /* せまい画面で、貼り紙に絵も入る箱（2 行）の高さ */
+  --sort-box-height-two-lines: 88px;
+  /* 貼り紙の文字（問題文の基準 48px 以上）。箱の幅に入らないときは盤の中の下限まで縮む（ItemSortBoard） */
+  --font-size-sort-label: 48px;
+  /* 箱に入った品物の絵 */
+  --sort-content-size: 44px;
+  /* 品物 1 個の高さの基準（elderly-ui.md：80px 以上）と上限 */
+  --sort-piece-standard: 80px;
+  --sort-piece-max-height: 180px;
+  /* 段ボール箱。貼り紙は白地に黒い文字（17:1） */
+  --color-sort-box-bg: #e2c79f;
+  --color-sort-box-border: #7a5a30;
+  --color-sort-label-bg: var(--color-surface);
+  /* 品物の絵の色（自作の SVG）。輪かくはどれも --color-text で描き、色だけで見分けさせない */
+  --color-item-red: #d9453d;
+  --color-item-orange: #ef8e2c;
+  --color-item-yellow: #f2c84b;
+  --color-item-green: #5f9e45;
+  --color-item-purple: #8a5fb0;
+  --color-item-pink: #f3a6b8;
+  --color-item-blue: #5b93cf;
+  --color-item-brown: #8f5f3a;
+  --color-item-wood: #d9aa6c;
+  --color-item-metal: #b8c0c8;
+  --color-item-white: #ffffff;
+  --color-item-dark: #4a4a4a;
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -414,6 +444,12 @@
     --font-size-balance-name: var(--font-size-small);
     --font-size-balance-guide: var(--font-size-small);
     --balance-pan-gap: var(--board-gap-min);
+    /* しわけ：箱を縦に積む分、1 つを低くする */
+    --sort-box-height: clamp(48px, 8vh, 72px);
+    --font-size-sort-label: var(--font-size-small);
+    --sort-content-size: 32px;
+    /* 絵の下に名前を書く分、高くする（どのみちスクロールになるので、盤が 1 画面に入る範囲で絵を大きくする） */
+    --sort-piece-standard: 104px;
   }
 }
 
@@ -425,6 +461,9 @@
     /* てんびん：てんびんと置き場が、高さ 360px に一緒に入る大きさ */
     --balance-piece-size: 64px;
     --balance-pan-max-width: 240px;
+    /* しわけ：箱を左に積む分、貼り紙と入った品物を小さくする */
+    --font-size-sort-label: var(--font-size-small);
+    --sort-content-size: 32px;
   }
 }
 
