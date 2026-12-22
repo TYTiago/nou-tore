@@ -19,7 +19,7 @@ export const BEATS: Readonly<Record<Hand, Hand>> = {
 export const GOALS: readonly JankenGoal[] = ['win', 'lose', 'draw']
 
 /** 上の段の指示文（どの問題でも同じ。問題ごとの指示は中央の枠の中に出す） */
-export const FRAME_INSTRUCTION = 'いわれたとおりに 手を えらんでください'
+export const FRAME_INSTRUCTION = '手を選んでください'
 
 /** 問題ごとの指示文（emphasis を枠で囲んで目立たせる）。分かち書きの空白も含める（空白の所だけで改行する） */
 export const INSTRUCTION_PARTS: Readonly<Record<JankenGoal, InstructionParts>> = {

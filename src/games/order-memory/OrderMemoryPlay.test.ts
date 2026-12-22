@@ -1,21 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, h, ref } from 'vue'
+import { AUTO_NEXT_MS } from '@/composables/useAutoNext'
+import { provideGameSession } from '@/composables/useGameSession'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import OrderMemoryPlay from './OrderMemoryPlay.vue'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
 import {
+  FIRST_LEAD_IN_MS,
   GAP_MS,
   INSTRUCTION_ANSWER,
   INSTRUCTION_REVEAL,
   INSTRUCTION_WATCH,
-  LEAD_IN_MS,
   LEVEL_SETTINGS,
   LIT_MS,
 } from './constants'
 import type { OrderMemoryLevelId } from './types'
 
+/** 光り始めるのを待つときの、時間を進める刻み */
+const TICK_MS = 100
 const PRESS_MS = PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS
 
 function mountPlay(level: OrderMemoryLevelId | null, questionCount: number) {
@@ -35,13 +40,14 @@ async function pressButton(wrapper: Wrapper, text: string) {
   await vi.advanceTimersByTimeAsync(PRESS_MS)
 }
 
-/** 「見る」（または「もう一度見る」）を押し、光ったマスの id を光った順に記録する */
-async function watchSequence(wrapper: Wrapper, buttonText = '見る'): Promise<number[]> {
+/** 光り始めるのを待ち、光ったマスの id を光った順に記録する。buttonText があれば、先にそのボタンを押す */
+async function watchSequence(wrapper: Wrapper, buttonText?: string): Promise<number[]> {
   const steps = wrapper.findComponent(OrderMemoryBoard).props('views').length
   const sequence: number[] = []
-  await pressButton(wrapper, buttonText)
-  // 押下表示とロックの間（PRESS_MS）のうち、press のあとの POST_PRESS_LOCK_MS はすでに進んでいる
-  await vi.advanceTimersByTimeAsync(LEAD_IN_MS - POST_PRESS_LOCK_MS)
+  if (buttonText) await pressButton(wrapper, buttonText)
+  for (let ms = 0; ms < FIRST_LEAD_IN_MS && litCells(wrapper).length === 0; ms += TICK_MS) {
+    await vi.advanceTimersByTimeAsync(TICK_MS)
+  }
   for (let i = 0; i < steps; i++) {
     const lit = litCells(wrapper)
     if (lit.length === 0) break
@@ -74,12 +80,48 @@ describe('OrderMemoryPlay', () => {
     vi.useRealTimers()
   })
 
-  it('見る前は「見る」だけが出て、マスは押せない', () => {
+  it('ボタンを押さなくても、少し待ってから光り始める。それまでマスは押せない', async () => {
     const wrapper = mountPlay('easy', 5)
     expect(instruction(wrapper)).toBe(INSTRUCTION_WATCH)
     expect(cellButtons(wrapper)).toHaveLength(0)
-    expect(wrapper.findAll('button').map((b) => b.text())).toContain('見る')
+    expect(wrapper.findAll('button').map((b) => b.text())).not.toContain('見る')
+    await vi.advanceTimersByTimeAsync(FIRST_LEAD_IN_MS - 1)
     expect(litCells(wrapper)).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(litCells(wrapper)).toHaveLength(1)
+  })
+
+  it('正解して自動で次の問題へ進んだときも、ボタンを押さずに光り始める', async () => {
+    const wrapper = mountPlay('easy', 5)
+    for (const id of await watchSequence(wrapper)) await pressCell(wrapper, id)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS)
+    expect(wrapper.findComponent(QuestionFrame).props('current')).toBe(2)
+    expect(await watchSequence(wrapper)).toHaveLength(LEVEL_SETTINGS.easy.steps)
+    expect(instruction(wrapper)).toBe(INSTRUCTION_ANSWER)
+  })
+
+  it('「やめる」の確認を出している間は光らず、閉じると最初から光る', async () => {
+    const paused = ref(false)
+    const Parent = defineComponent({
+      setup() {
+        provideGameSession({ requestQuit: () => {}, paused })
+        return () => h(OrderMemoryPlay, { level: 'easy', questionCount: 5 })
+      },
+    })
+    const wrapper = mount(Parent).findComponent(OrderMemoryPlay)
+    const lit = () => wrapper.findAll('.cell--lit')
+    await vi.advanceTimersByTimeAsync(FIRST_LEAD_IN_MS)
+    const first = lit()[0]?.attributes('data-cell')
+    // 2 つ目が光っているときに確認を出す
+    await vi.advanceTimersByTimeAsync(LIT_MS + GAP_MS)
+    paused.value = true
+    await vi.advanceTimersByTimeAsync((LIT_MS + GAP_MS) * 10)
+    expect(lit()).toHaveLength(0)
+    expect(wrapper.findAll('button.cell')).toHaveLength(0)
+
+    paused.value = false
+    await vi.advanceTimersByTimeAsync(FIRST_LEAD_IN_MS)
+    expect(lit().map((cell) => cell.attributes('data-cell'))).toEqual([first])
   })
 
   it.each(['easy', 'normal', 'hard'] as const)(
@@ -96,10 +138,9 @@ describe('OrderMemoryPlay', () => {
 
   it('光っている間はマスが押せず、下の段にボタンが出ない', async () => {
     const wrapper = mountPlay('easy', 5)
-    await pressButton(wrapper, '見る')
-    await vi.advanceTimersByTimeAsync(LEAD_IN_MS)
+    await vi.advanceTimersByTimeAsync(FIRST_LEAD_IN_MS)
     expect(litCells(wrapper)).toHaveLength(1)
-    expect(wrapper.findAll('button').map((b) => b.text())).not.toContain('見る')
+    expect(wrapper.find('.answer-row button').exists()).toBe(false)
     expect(cellButtons(wrapper)).toHaveLength(0)
   })
 

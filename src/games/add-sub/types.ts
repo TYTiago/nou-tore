@@ -1,8 +1,8 @@
-/** レベル：やさしい（10 まで）／ふつう（20 まで・くり上がり）／むずかしい（2 けた） */
+/** レベル：やさしい（＋−・10 まで）／ふつう（＋−・くり上がり、九九の×）／むずかしい（＋−・2 けた、九九の×÷） */
 export type AddSubLevelId = 'easy' | 'normal' | 'hard'
 
-/** 演算：足し算／引き算 */
-export type Operator = 'add' | 'sub'
+/** 演算：足し算／引き算／掛け算／割り算 */
+export type Operator = 'add' | 'sub' | 'mul' | 'div'
 
 /** 式（「左 演算 右」） */
 export interface Equation {

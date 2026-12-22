@@ -32,6 +32,8 @@ function selectGame(game: GameDefinition): void {
         </BigButton>
       </li>
     </ul>
+    <!-- じゃんけんの手（ChatGPT）と、まちがいさがしの絵（Gemini）。docs/licenses.md -->
+    <p class="ai-note">一部の絵は AI で作成しています</p>
   </PageLayout>
 </template>
 
@@ -77,6 +79,14 @@ function selectGame(game: GameDefinition): void {
 .game-title {
   word-break: auto-phrase;
   font-size: var(--font-size-heading);
+}
+
+.ai-note {
+  margin: 0;
+  padding: var(--space-m) 0 var(--space-xs);
+  color: var(--color-text-sub);
+  font-size: var(--font-size-small);
+  text-align: center;
 }
 
 .empty {

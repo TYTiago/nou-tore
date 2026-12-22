@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import SpotPictures from './components/SpotPictures.vue'
 import {
@@ -36,7 +37,7 @@ const total = computed(() => current.value?.differences.length ?? 0)
 const foundIds = ref<readonly string[]>([])
 const phase = ref<Phase>('searching')
 const confirmOpen = ref(false)
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
@@ -85,6 +86,9 @@ function next(): void {
   foundIds.value = []
   phase.value = 'searching'
 }
+
+// クリアしたら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'cleared', next)
 </script>
 
 <template>

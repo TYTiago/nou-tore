@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import DotCopyBoards from './components/DotCopyBoards.vue'
 import { CLEAR_LABEL, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
@@ -35,6 +36,8 @@ const lines = ref<Segment[]>([])
 /** タップで選んでいる点 */
 const selected = ref<Dot | null>(null)
 const phase = ref<Phase>('drawing')
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
+const finished = ref(false)
 
 const { locked } = useTapGuard()
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
@@ -91,7 +94,9 @@ function clearAll(): void {
 }
 
 function next(): void {
+  if (phase.value === 'drawing' || finished.value) return
   if (isLast.value) {
+    finished.value = true
     emit('finish')
     return
   }
@@ -100,6 +105,9 @@ function next(): void {
   selected.value = null
   phase.value = 'drawing'
 }
+
+// お手本と同じになったら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'done', next)
 </script>
 
 <template>

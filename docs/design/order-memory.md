@@ -464,3 +464,12 @@ correct／revealed ──（「次へ」）──▶ 次の問題の ready（att
 答えたら、問題の真ん中に大きな ○（正解）・△（不正解）を重ねて出すだけにし、「正解です！」「おしい！」などの文言は画面に出さない（読み上げだけ）。`AnswerFeedback` は `QuestionFrame` の `feedback` スロットに入れる（props は `correct`・`answer`・`auto-hide`。旧 `correctAnswer`・`detail`・`title` は廃止）。全体のルールは `docs/requirements/00-overview.md` の 4 章「正誤の表示」。
 
 - 1 回目のまちがい：△ を少しだけ出して消し、下の段は「もう一度見る」だけにする。2 回ともまちがい：△ だけ（盤に正しい順番が出る）。`REVEAL_DETAIL` は廃止
+
+## 変更（2026-12-22・ユーザーの指示）：「見る」を押さなくても光り始める
+
+これより前の章の「見る」ボタンと段階 `ready` の記述は、この章で置きかえる。「もう一度見る」（1 回目にまちがえたとき）は変えない。
+
+- 段階 `ready` と「見る」ボタンをなくし、問題が出たら `showing` から始める（最初の問題は `onMounted`、次からは `next`）
+- `FIRST_LEAD_IN_MS`（1500ms）：問題が出てから 1 つ目が光るまで。前の問題から自動で切り替わる（`auto-next.md`）こともあるので、「もう一度見る」のあと（`LEAD_IN_MS` 500ms）より長く取る
+- `useLightSequence` の `start` に、待つ時間 `leadInMs`（省略時は `LEAD_IN_MS`）を追加
+- 「やめる」の確認を出している間（`GameSession.paused`）は光るのを止め、閉じたら 1 つ目から光らせる（8 章のリスク「ダイアログの裏で光り終わる」への対応）

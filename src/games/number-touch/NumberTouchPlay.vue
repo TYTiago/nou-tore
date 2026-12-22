@@ -4,6 +4,7 @@ import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import NumberTouchBoard from './components/NumberTouchBoard.vue'
 import { FIRST_NUMBER, FRAME_INSTRUCTION, NEXT_LABEL } from './constants'
@@ -25,7 +26,7 @@ const total = computed(() => current.value?.layout.items.length ?? 0)
 /** 次に押す数字（クリアしたら total + 1） */
 const nextNumber = ref(FIRST_NUMBER)
 const phase = ref<Phase>('playing')
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
@@ -60,6 +61,9 @@ function next(): void {
   nextNumber.value = FIRST_NUMBER
   phase.value = 'playing'
 }
+
+// クリアしたら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'cleared', next)
 </script>
 
 <template>

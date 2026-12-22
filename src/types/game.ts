@@ -47,7 +47,7 @@ export interface GamePlayProps {
 /**
  * 問題画面コンポーネントが出すイベント
  * - answer：1 問ごとに 1 回だけ、正解かどうかを知らせる（正答数の数え方はゲームの要件書で決める）
- * - finish：全問終わり「結果を見る」が押されたとき
+ * - finish：全問終わり「結果を見る」が押されたとき、または最後の問題に正解して自動で進むとき
  */
 export interface GamePlayEmits {
   answer: [correct: boolean]

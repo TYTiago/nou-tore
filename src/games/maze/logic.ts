@@ -55,9 +55,9 @@ const OPPOSITE: Readonly<Record<Direction, Direction>> = {
   right: 'left',
 }
 
-/** props の level（文字列）をレベルに絞る。不正な値は初級 */
+/** props の level（文字列）をレベルに絞る。不正な値はやさしい */
 export function toMazeLevel(level: string | null): MazeLevelId {
-  return level === 'intermediate' ? level : 'beginner'
+  return level === 'normal' || level === 'hard' ? level : 'easy'
 }
 
 function neighbor(cell: Cell, direction: Direction): Cell {

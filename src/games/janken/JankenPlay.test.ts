@@ -88,13 +88,11 @@ describe('JankenPlay', () => {
     expect(wrapper.find('.question .task').exists()).toBe(true)
   })
 
-  it('ボタンはいつも グー・チョキ・パー の順', () => {
+  it('ボタンはいつも グー・チョキ・パー の順で、名前は読み上げだけにする', () => {
     const wrapper = mountPlay(5)
-    expect(wrapper.findAll('button.choice').map((b) => b.text())).toEqual([
-      'グー',
-      'チョキ',
-      'パー',
-    ])
+    const buttons = wrapper.findAll('button.choice')
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual(['グー', 'チョキ', 'パー'])
+    expect(buttons.map((b) => b.text())).toEqual(['', '', ''])
   })
 
   it('かって・まけて・あいこ の 3 つの指示すべてで、強調する部分を枠で囲む', async () => {

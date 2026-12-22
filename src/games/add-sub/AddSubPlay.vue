@@ -4,6 +4,7 @@ import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import AddSubEquation from './components/AddSubEquation.vue'
 import { evaluateAttempt, generateQuestions, toAddSubLevel } from './logic'
@@ -27,7 +28,7 @@ const attempt = ref(1)
 const phase = ref<Phase>('answering')
 /** 選んで不正解だった数（押せないようにする） */
 const triedChoices = ref<readonly number[]>([])
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
@@ -78,6 +79,9 @@ function next(): void {
   phase.value = 'answering'
   triedChoices.value = []
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>

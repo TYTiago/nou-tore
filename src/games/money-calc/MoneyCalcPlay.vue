@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import NumberKeypad from '@/components/NumberKeypad.vue'
 import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import { parseDigits } from '@/utils/numberInput'
 import PriceTag from './components/PriceTag.vue'
@@ -42,7 +43,7 @@ const attempt = ref(1)
 const phase = ref<Phase>('answering')
 /** こたえ欄の数字（空文字は未入力） */
 const input = ref('')
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 /** 縦向き・幅 999px 以下では、こたえ欄をテンキーの上に出す（横に並べるときは下の段に出す） */
 const isStacked = useMediaQuery(STACKED_LAYOUT_QUERY)
@@ -102,6 +103,9 @@ function next(): void {
   phase.value = 'answering'
   input.value = ''
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>

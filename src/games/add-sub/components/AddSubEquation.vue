@@ -5,7 +5,7 @@ import type { AddSubQuestion } from '../types'
 
 /**
  * 式の表示（例：「8 ＋ 7 ＝ ？」）。表示だけで、判定は行わない。
- * 数字・記号・「＝」はすべて同じ文字サイズ・太さにし、足し算と引き算を見まちがえないようにする。
+ * 数字・記号・「＝」はすべて同じ文字サイズ・太さにし、演算を見まちがえないようにする。
  */
 const props = defineProps<{
   question: AddSubQuestion

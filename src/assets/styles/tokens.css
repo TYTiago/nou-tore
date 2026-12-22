@@ -163,24 +163,15 @@
 
   /* ---- じゃんけん ---- */
   /* 中央の手の絵（の上限）。画面の主役として大きく。置き場所に収まらないときは、収まる大きさまで縮む */
-  --janken-hand-size: clamp(120px, 24vh, 220px);
-  /* 中央の手の名前（問題文と同じ 48px 以上。「チョキ」が手の枠の幅をこえないよう、回答ボタンより小さめ） */
-  --font-size-hand-name: clamp(48px, 6.3vh, 56px);
-  /* 回答ボタン。画面の下の主役として大きくし、3 つを中央にまとめる */
-  --janken-choice-width: clamp(220px, 24vw, 300px);
-  --janken-choice-height: clamp(140px, 20vh, 180px);
-  /* 回答ボタンの中の手の絵 */
-  --janken-choice-icon-size: clamp(56px, 9vh, 88px);
+  --janken-hand-size: clamp(120px, 28vh, 260px);
+  /* 回答の丸いボタンの直径。画面の下の主役として大きくし、3 つを中央にまとめる */
+  --janken-choice-size: clamp(140px, 20vh, 180px);
   /* 問題ごとの指示の「かって」「まけて」「あいこ」（問題文と同じ 48px 以上） */
   --font-size-instruction-emphasis: clamp(48px, 6.5vh, 56px);
-  --color-janken-hand-fill: #f7dcc0;
   /* 手の絵の最小（横向き）。ブラウザのバーで高さが減った基準の端末でもスクロールにならない大きさ */
   --janken-hand-min: 80px;
   /* 手の絵の最小（縦向き・せまい画面）。高さが余るので大きく見せる */
   --janken-hand-min-portrait: 140px;
-  /* 押せないボタンの中の手の塗り（ボタンの灰色に合わせる） */
-  --color-janken-hand-fill-disabled: #eeece8;
-  --color-janken-hand-line: var(--color-text); /* 白地とのコントラスト 17:1 */
 
   /* ---- すうじタッチ ---- */
   /* 数字のボタンの直径。マスに収まる最大にするが、この範囲におさめる（下限はボタンの高さの基準） */
@@ -314,9 +305,7 @@
     --sign-button-width: clamp(128px, 38vw, 200px);
     --font-size-sign: clamp(56px, 9vh, 80px);
     --font-size-choice-large: var(--font-size-choice);
-    --janken-choice-width: 100%;
-    --janken-choice-height: 96px;
-    --janken-choice-icon-size: 64px;
+    --janken-choice-size: 112px;
     /* まちがいさがし：縦に並べた絵を少しでも大きくする */
     --spot-gap: var(--space-s);
     --spot-mark-width: 5px;

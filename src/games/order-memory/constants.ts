@@ -17,14 +17,16 @@ export const BOARD_MAX_ROWS = 3
 /** 1 問で答えられる回数 */
 export const MAX_ATTEMPTS = 2
 
-/** 「見る」を押してから 1 つ目が光るまで（押した手を下ろして盤を見る間） */
+/** 問題が出てから 1 つ目が光るまで（ボタンを押さなくても光り始めるので、新しい盤に目を向ける間を長めに取る） */
+export const FIRST_LEAD_IN_MS = 1500
+/** 「もう一度見る」を押してから 1 つ目が光るまで（押した手を下ろして盤を見る間） */
 export const LEAD_IN_MS = 500
 /** 1 マスが光っている時間 */
 export const LIT_MS = 1000
 /** 消えてから次が光るまで */
 export const GAP_MS = 500
 
-/** 見る前・光っている間の指示文 */
+/** 光る前・光っている間の指示文 */
 export const INSTRUCTION_WATCH = 'ひかる じゅんばんを おぼえてください'
 /** 答えるとき・正解・1 回目のまちがいのあとの指示文 */
 export const INSTRUCTION_ANSWER = 'おなじ じゅんばんに おしてください'

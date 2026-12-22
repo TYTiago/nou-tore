@@ -36,5 +36,13 @@ export function useTapGuard() {
     return true
   }
 
-  return { press, locked: readonly(locked) }
+  /** 画面が自動で切り替わった直後など、ボタンを押していなくても少しの間タップを受け付けない */
+  async function lockFor(ms: number): Promise<void> {
+    if (locked.value) return
+    locked.value = true
+    await wait(ms)
+    locked.value = false
+  }
+
+  return { press, lockFor, locked: readonly(locked) }
 }

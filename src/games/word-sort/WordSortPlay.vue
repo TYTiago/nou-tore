@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import WordSortBoard from './components/WordSortBoard.vue'
 import {
@@ -43,6 +44,8 @@ const board = ref<BoardState>(
 /** こたえあわせの回数（1 から） */
 const attempt = ref(1)
 const phase = ref<Phase>('placing')
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
+const finished = ref(false)
 /** やり直しに入ってから、まだマスのカードを動かしていない */
 const retryUntouched = ref(false)
 
@@ -114,7 +117,9 @@ function check(): void {
 }
 
 function next(): void {
+  if (canOperate.value || finished.value) return
   if (isLast.value) {
+    finished.value = true
     emit('finish')
     return
   }
@@ -126,6 +131,9 @@ function next(): void {
   phase.value = 'placing'
   retryUntouched.value = false
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>

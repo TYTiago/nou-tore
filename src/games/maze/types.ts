@@ -1,4 +1,4 @@
-export type MazeLevelId = 'beginner' | 'intermediate'
+export type MazeLevelId = 'easy' | 'normal' | 'hard'
 
 /** マス（左上が col 0・row 0） */
 export interface Cell {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import { AUTO_NEXT_MS } from '@/composables/useAutoNext'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import BigButton from '@/components/BigButton.vue'
 import AddSubPlay from './AddSubPlay.vue'
@@ -200,6 +201,31 @@ describe('AddSubPlay', () => {
 
     expect(wrapper.emitted('answer')).toEqual([[false]])
     expect(feedbackKind(wrapper)).toBe('retry')
+  })
+
+  it('正解すると、「次へ」を押さなくても次の問題へ進み、最後は finish を 1 回だけ通知する', async () => {
+    const wrapper = mountPlay(2)
+    const first = questionOf(wrapper)
+    await pressChoice(wrapper, first.answer)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS)
+    expect(questionOf(wrapper)).not.toEqual(first)
+    expect(feedbackKind(wrapper)).toBe('')
+
+    // 自動で進んだ直後のロックが終わるのを待つ
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS)
+    await pressChoice(wrapper, questionOf(wrapper).answer)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS * 3)
+    expect(wrapper.emitted('answer')).toEqual([[true], [true]])
+    expect(wrapper.emitted('finish')).toHaveLength(1)
+  })
+
+  it('不正解のあと・2 回とも不正解のあとは、自動では進まない', async () => {
+    const wrapper = mountPlay(2)
+    const first = questionOf(wrapper)
+    await answerWrongTwice(wrapper)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS * 3)
+    expect(questionOf(wrapper)).toEqual(first)
+    expect(feedbackKind(wrapper)).toBe('revealed')
   })
 
   it('「結果を見る」をもう一度押しても、finish は 1 回だけ', async () => {

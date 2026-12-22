@@ -4,6 +4,7 @@ import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import JankenHandIcon from './components/JankenHandIcon.vue'
 import JankenHandPanel from './components/JankenHandPanel.vue'
@@ -31,7 +32,7 @@ const attempt = ref(1)
 const phase = ref<Phase>('answering')
 /** 選んで不正解だった手（押せないようにする） */
 const triedHands = ref<readonly Hand[]>([])
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
@@ -95,6 +96,9 @@ function next(): void {
   phase.value = 'answering'
   triedHands.value = []
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>
@@ -134,13 +138,11 @@ function next(): void {
           :key="hand"
           variant="secondary"
           class="choice"
+          :aria-label="HAND_LABELS[hand]"
           :disabled="!isSelectable(hand)"
           @press="choose(hand)"
         >
-          <span class="choice-content">
-            <JankenHandIcon :hand="hand" class="choice-icon" />
-            <span>{{ HAND_LABELS[hand] }}</span>
-          </span>
+          <JankenHandIcon :hand="hand" class="choice-icon" />
         </BigButton>
       </div>
       <div v-else ref="answerRowElement" class="answer-row">
@@ -197,71 +199,42 @@ function next(): void {
   justify-content: center;
   gap: var(--space-button-gap);
   width: 100%;
-  min-height: var(--janken-choice-height);
+  min-height: var(--janken-choice-size);
 }
 
-/* BigButton の大きさ・文字の大きさを上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる） */
+/* 手の絵を囲む丸いボタン。せまい画面では、3 つが横 1 列に入る大きさまで縮める
+   （BigButton の大きさを上書きする。CSS の読み込み順によらず効くよう、詳細度を上げる） */
 .answer-row > .choice {
-  width: var(--janken-choice-width);
-  min-width: auto;
-  height: var(--janken-choice-height);
-  padding-inline: var(--space-xs);
-  font-size: var(--font-size-choice);
-  white-space: nowrap;
+  width: min(var(--janken-choice-size), (100% - var(--space-button-gap) * 2) / 3);
+  min-width: var(--button-min-height);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
 }
 
-/* 手の絵（上）と名前（下）を縦に並べる */
-.choice-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
-}
-
+/* 手の絵は、丸の中に収まる大きさにする */
 .choice-icon {
-  width: var(--janken-choice-icon-size);
-  height: var(--janken-choice-icon-size);
+  width: 82%;
+  height: 82%;
 }
 
 /* 押せないボタン（1 回目に選んだ手）の中の手の絵も灰色にする */
 .answer-row > .choice:disabled .choice-icon {
-  --color-janken-hand-fill: var(--color-janken-hand-fill-disabled);
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 
-/* 縦向き：枠の中を縦に並べる（見出し・絵・名前）。その高さが入るようにする */
-@media (orientation: portrait) {
+/* 縦向き・せまい画面：見出しを枠の上に置く。その高さが入るようにする */
+@media (orientation: portrait), (max-width: 599px) {
   .stage {
     min-height: calc(
-      var(--font-size-body) * 1.3 + var(--janken-hand-min-portrait) + var(--font-size-hand-name) *
-        1.2 + var(--space-xs) * 4 + var(--button-border-width) * 2
+      var(--font-size-body) * 1.3 + var(--janken-hand-min-portrait) + var(--space-xs) * 3 +
+        var(--button-border-width) * 2
     );
   }
 }
 
-/* せまい画面：「あいて」「あなた」を縦に並べる。回答ボタンも縦 1 列（ボタンの中は絵と名前を横に） */
 @media (max-width: 599px) {
-  .stage {
-    flex-direction: column;
-    min-height: calc(
-      (
-          var(--font-size-body) * 1.3 + var(--janken-hand-min-portrait) + var(--space-xs) * 3 +
-            var(--button-border-width) * 2
-        ) *
-        2 + var(--space-l)
-    );
-  }
-
-  /* 入れかえで下の段の高さが変わらないよう、回答ボタン 3 つ分の高さを取っておく */
-  .answer-row {
-    flex-direction: column;
-    min-height: calc(var(--janken-choice-height) * 3 + var(--space-button-gap) * 2);
-  }
-
-  .choice-content {
-    flex-direction: row;
-    gap: var(--space-m);
-  }
-
   .answer-row > .next {
     width: 100%;
   }
