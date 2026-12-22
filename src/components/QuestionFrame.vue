@@ -39,7 +39,7 @@ watch(
 </script>
 
 <template>
-  <div class="question-frame">
+  <div class="question-frame" :class="{ 'question-frame--no-answer': !$slots.answer }">
     <header class="header">
       <p class="number">
         <span class="sr-only">全部で{{ shown.total }}問のうち</span>{{ shown.current }}問目
@@ -55,6 +55,10 @@ watch(
         </template>
         <template v-else>{{ instruction }}</template>
       </h1>
+      <!-- 「やめる」の左に置くボタン（下の段をなくして、問題を大きく見せたいとき） -->
+      <div v-if="$slots.actions" class="actions">
+        <slot name="actions" />
+      </div>
       <BigButton v-if="session" variant="secondary" class="quit" @press="session.requestQuit()">
         やめる
       </BigButton>
@@ -68,7 +72,7 @@ watch(
       </div>
     </main>
 
-    <section class="answer">
+    <section v-if="$slots.answer" class="answer">
       <slot name="answer" />
     </section>
   </div>
@@ -85,6 +89,11 @@ watch(
   padding: var(--space-page-y) var(--space-page-x);
 }
 
+/* 下の段がないときは、その分も問題に使う */
+.question-frame--no-answer {
+  grid-template-rows: auto 1fr;
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -97,21 +106,18 @@ watch(
   border-radius: var(--button-radius);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-frame-header);
   font-weight: var(--font-weight-bold);
+  line-height: 1.3;
   white-space: nowrap;
-}
-
-.total {
-  font-size: var(--font-size-small);
 }
 
 .instruction {
   flex: 1;
   /* ことばの途中で改行しない（例：「こ／とば」） */
   word-break: auto-phrase;
-  font-size: var(--font-size-heading);
-  line-height: 1.3;
+  font-size: var(--font-size-frame-header);
+  line-height: 1.2;
 }
 
 /* 分かち書きの指示文は、空白の所だけで改行する（「と／どけてください」のように切れないように） */
@@ -134,9 +140,23 @@ watch(
   visibility: hidden;
 }
 
+.actions {
+  flex-shrink: 0;
+}
+
 .quit {
   flex-shrink: 0;
+}
+
+/* BigButton の大きさを上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる）。
+   見た目を小さくした分、当たり判定は広げておく */
+.header > .quit {
+  --hit-area-extra: var(--space-xs);
+
   min-width: auto;
+  min-height: var(--frame-header-height);
+  padding: 0 var(--space-m);
+  font-size: var(--font-size-frame-header);
 }
 
 .question {

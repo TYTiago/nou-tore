@@ -7,6 +7,12 @@ import { onScopeDispose, readonly, ref, type Ref } from 'vue'
 /** せまい画面（スマホの縦向き） */
 export const NARROW_SCREEN_QUERY = '(max-width: 599px)'
 
+/** 縦向き */
+export const PORTRAIT_QUERY = '(orientation: portrait)'
+
+/** 低い画面（スマホの横向き・ヘッダーで低くなった小さめのタブレットの横向き） */
+export const LOW_SCREEN_QUERY = '(max-height: 559px)'
+
 /** 縦向き・幅 949px 以下（横に並べず、上から下へ 1 列に並べる画面） */
 export const STACKED_LAYOUT_QUERY = '(orientation: portrait), (max-width: 949px)'
 
