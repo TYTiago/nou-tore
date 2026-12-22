@@ -18,8 +18,8 @@ export const DIFFERENCE_COUNT_RANGE: Readonly<
 export const HIT_PADDING = { x: 0.02, y: 0.025 } as const
 /**
  * 当たりの範囲の最小の大きさ。
- * 絵がいちばん小さく出る縦向きのタブレット（約 309×264px）・スマホの縦向き（幅 約 314px）でも、
- * 約 49×48px（盤の中のマスの下限 48px 前後）になる
+ * 絵がいちばん小さく出るスマホ（幅 約 300px・高さ 約 280px）でも、
+ * 約 48×50px（盤の中のマスの下限 48px 前後）になる
  */
 export const MIN_HIT_WIDTH = 0.16
 export const MIN_HIT_HEIGHT = 0.18

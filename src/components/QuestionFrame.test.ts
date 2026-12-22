@@ -41,6 +41,22 @@ describe('QuestionFrame', () => {
     expect(withAnswer.find('.header .actions').exists()).toBe(false)
   })
 
+  it('note スロットの中身を、上の段の指示文と同じ場所に出す', () => {
+    const wrapper = mount(QuestionFrame, {
+      props: PROPS,
+      slots: { note: '<p class="note">みつけた 0 / 5</p>' },
+    })
+    expect(wrapper.find('.header .instruction-area .note').exists()).toBe(true)
+    expect(wrapper.find('.question .note').exists()).toBe(false)
+  })
+
+  it('wide のときだけ、画面の幅いっぱいに見せる指定を付ける', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).classes()).not.toContain('question-frame--wide')
+    expect(mount(QuestionFrame, { props: { ...PROPS, wide: true } }).classes()).toContain(
+      'question-frame--wide',
+    )
+  })
+
   it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
     const wrapper = mount(QuestionFrame, {
       props: PROPS,

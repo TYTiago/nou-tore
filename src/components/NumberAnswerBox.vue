@@ -1,18 +1,25 @@
 <script setup lang="ts">
-/** こたえ欄（「こたえ ［ 270 ］ 円」）。入れた数字を右寄せで出す。空のときは枠だけ */
-defineProps<{ value: string }>()
+/** テンキーのこたえ欄（「こたえ ［ 270 ］ 円」）。入れた数字を右寄せで出す。空のときは枠だけ */
+defineProps<{
+  /** 入れた数字（空文字は未入力） */
+  value: string
+  /** 数字の右に出す単位（例：「円」） */
+  unit: string
+  /** 入れられるけた数（枠の幅を決める） */
+  maxDigits: number
+}>()
 </script>
 
 <template>
-  <div class="money-answer-box">
+  <div class="number-answer-box" :style="{ '--answer-box-digits': maxDigits }">
     <span class="label">こたえ</span>
     <span class="box" aria-live="polite">{{ value }}</span>
-    <span class="unit">円</span>
+    <span class="unit">{{ unit }}</span>
   </div>
 </template>
 
 <style scoped>
-.money-answer-box {
+.number-answer-box {
   display: flex;
   align-items: center;
   gap: var(--space-s);
@@ -27,7 +34,8 @@ defineProps<{ value: string }>()
 
 .box {
   box-sizing: content-box;
-  min-width: var(--money-answer-box-width);
+  /* けた数分の幅（ch は数字 1 けたの幅）と、少しのゆとり */
+  min-width: calc(var(--answer-box-digits) * 1ch + 0.6ch);
   /* 空のときも数字 1 行分の高さを取る */
   min-height: 1.2em;
   padding: var(--space-xs) var(--space-s);

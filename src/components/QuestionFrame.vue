@@ -9,6 +9,7 @@ import { useQuestionProgress } from '@/composables/useQuestionProgress'
  * 収まらない画面（スマホなど）では高さが伸びて、画面全体をスクロールする。
  * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
  * 正誤の表示（AnswerFeedback）は feedback スロットに入れる。中央の枠の真ん中に重ねて出す。
+ * 指示文の下に短い補足（見つけた数など）を出すときは note スロットに入れる。
  * 縦向き・幅 949px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
  */
 const props = defineProps<{
@@ -24,6 +25,8 @@ const props = defineProps<{
    * 途中で指示文が変わるゲームで、いちばん長い文を渡すと、行数が変わっても問題の位置が動かない
    */
   reserveInstruction?: string
+  /** 絵などを画面の幅いっぱいに見せたいとき true。問題の白い枠をなくし、まわりの余白を最小限にする */
+  wide?: boolean
 }>()
 
 const session = useGameSession()
@@ -39,22 +42,28 @@ watch(
 </script>
 
 <template>
-  <div class="question-frame" :class="{ 'question-frame--no-answer': !$slots.answer }">
+  <div
+    class="question-frame"
+    :class="{ 'question-frame--no-answer': !$slots.answer, 'question-frame--wide': wide }"
+  >
     <header class="header">
       <p class="number">
         <span class="sr-only">全部で{{ shown.total }}問のうち</span>{{ shown.current }}問目
         <span class="total" aria-hidden="true">／ {{ shown.total }}問</span>
       </p>
-      <h1
-        class="instruction"
-        :class="{ 'instruction--spaced': spaced, 'instruction--reserved': reserveInstruction }"
-      >
-        <template v-if="reserveInstruction">
-          <span class="instruction-text">{{ instruction }}</span>
-          <span class="instruction-reserve" aria-hidden="true">{{ reserveInstruction }}</span>
-        </template>
-        <template v-else>{{ instruction }}</template>
-      </h1>
+      <div class="instruction-area" :class="{ 'instruction-area--note': $slots.note }">
+        <h1
+          class="instruction"
+          :class="{ 'instruction--spaced': spaced, 'instruction--reserved': reserveInstruction }"
+        >
+          <template v-if="reserveInstruction">
+            <span class="instruction-text">{{ instruction }}</span>
+            <span class="instruction-reserve" aria-hidden="true">{{ reserveInstruction }}</span>
+          </template>
+          <template v-else>{{ instruction }}</template>
+        </h1>
+        <slot name="note" />
+      </div>
       <!-- 「やめる」の左に置くボタン（下の段をなくして、問題を大きく見せたいとき） -->
       <div v-if="$slots.actions" class="actions">
         <slot name="actions" />
@@ -89,6 +98,20 @@ watch(
   padding: var(--space-page-y) var(--space-page-x);
 }
 
+/* まわりの余白と問題の白い枠をなくし、その分も問題に使う */
+.question-frame--wide {
+  --space-page-x: var(--space-xs);
+  --space-page-y: var(--space-xs);
+  --frame-gap: var(--space-xs);
+  --question-padding: 0px;
+}
+
+.question-frame--wide > .question {
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
 /* 下の段がないときは、その分も問題に使う */
 .question-frame--no-answer {
   grid-template-rows: auto 1fr;
@@ -112,8 +135,19 @@ watch(
   white-space: nowrap;
 }
 
-.instruction {
+.instruction-area {
   flex: 1;
+}
+
+/* 指示文と補足。横 1 行に入らなければ、補足を下の行に送る */
+.instruction-area--note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-m);
+}
+
+.instruction {
   /* ことばの途中で改行しない（例：「こ／とば」） */
   word-break: auto-phrase;
   font-size: var(--font-size-frame-header);
@@ -205,7 +239,7 @@ watch(
     display: grid;
     grid-template-columns: auto 1fr auto;
     grid-template-areas:
-      'number . quit'
+      'number actions quit'
       'instruction instruction instruction';
     row-gap: var(--space-s);
   }
@@ -214,8 +248,17 @@ watch(
     grid-area: number;
   }
 
-  .instruction {
+  .instruction-area {
     grid-area: instruction;
+  }
+
+  .actions {
+    grid-area: actions;
+    justify-self: end;
+  }
+
+  .question-frame--wide > .header {
+    row-gap: var(--space-xs);
   }
 
   .quit {

@@ -1,6 +1,7 @@
 import type { GameDefinition } from '@/types/game'
 import { addSubGame } from './add-sub'
 import { balanceScaleGame } from './balance-scale'
+import { boxCountGame } from './box-count'
 import { calcSignGame } from './calc-sign'
 import { clockReadingGame } from './clock-reading'
 import { dotCopyGame } from './dot-copy'
@@ -41,6 +42,7 @@ export const GAMES: readonly GameDefinition[] = [
   orderMemoryGame,
   dotCopyGame,
   moneyCalcGame,
+  boxCountGame,
   spotTheDifferenceGame,
   oddOneOutGame,
   shiritoriGame,

@@ -87,8 +87,8 @@ const aspectStyle = computed(() => ({
   width: var(--w);
 }
 
-/* せまい画面（スマホの縦向き）：上に A、下に B（横に並べると 1 まいが小さすぎるため） */
-@media (max-width: 599px) {
+/* 縦向き（タブレット・スマホ）：上に A、下に B（横に並べるより 1 まいが大きくなるため） */
+@media (orientation: portrait) {
   .spot-pictures {
     min-height: min(2 * var(--spot-picture-min-height) + var(--spot-gap), var(--board-max-height));
   }

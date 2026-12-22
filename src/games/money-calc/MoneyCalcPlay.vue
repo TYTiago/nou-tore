@@ -4,6 +4,7 @@ import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import NumberAnswerBox from '@/components/NumberAnswerBox.vue'
 import NumberKeypad from '@/components/NumberKeypad.vue'
 import {
   SHORT_TABLET_QUERY,
@@ -16,7 +17,6 @@ import { useRevealInView } from '@/composables/useRevealInView'
 import { parseDigits } from '@/utils/numberInput'
 import PriceTag from './components/PriceTag.vue'
 import MoneyBreakdown from './components/MoneyBreakdown.vue'
-import MoneyAnswerBox from './components/MoneyAnswerBox.vue'
 import {
   coinColumnsOf,
   evaluateAttempt,
@@ -153,7 +153,13 @@ useAutoNext(() => phase.value === 'correct', next)
         {{ formatFormula(current) }}
       </p>
 
-      <MoneyAnswerBox v-if="isStacked" class="answer-box" :value="input" />
+      <NumberAnswerBox
+        v-if="isStacked"
+        class="answer-box"
+        :value="input"
+        unit="円"
+        :max-digits="MAX_ANSWER_DIGITS"
+      />
 
       <NumberKeypad
         v-model="input"
@@ -179,7 +185,13 @@ useAutoNext(() => phase.value === 'correct', next)
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
         <p v-if="showsFormulaInAnswerRow" class="formula">{{ formatFormula(current) }}</p>
-        <MoneyAnswerBox v-else-if="!isStacked" class="answer-box" :value="input" />
+        <NumberAnswerBox
+          v-else-if="!isStacked"
+          class="answer-box"
+          :value="input"
+          unit="円"
+          :max-digits="MAX_ANSWER_DIGITS"
+        />
         <BigButton v-if="decided" class="action" @press="next">{{ nextLabel }}</BigButton>
         <BigButton v-else variant="accent" class="action" :disabled="!canSubmit" @press="submit">
           こたえる
