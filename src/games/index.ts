@@ -8,7 +8,7 @@ import { mazeGame } from './maze'
 import { moneyCalcGame } from './money-calc'
 import { numberTouchGame } from './number-touch'
 import { orderMemoryGame } from './order-memory'
-import { sampleGame } from './sample'
+import { spotTheDifferenceGame } from './spot-the-difference'
 import { wordSortGame } from './word-sort'
 
 /** 出題数の選択肢（ゲームの定義で questionCounts を省略したとき） */
@@ -32,5 +32,5 @@ export const GAMES: readonly GameDefinition[] = [
   orderMemoryGame,
   dotCopyGame,
   moneyCalcGame,
-  sampleGame, // 動作確認用。本番の試用前に削除する
+  spotTheDifferenceGame,
 ]

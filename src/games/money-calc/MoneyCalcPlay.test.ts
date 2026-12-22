@@ -5,8 +5,9 @@ import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import BigButton from '@/components/BigButton.vue'
 import MoneyCalcPlay from './MoneyCalcPlay.vue'
 import MoneyAnswerBox from './components/MoneyAnswerBox.vue'
+import MoneyBreakdown from './components/MoneyBreakdown.vue'
 import PriceTag from './components/PriceTag.vue'
-import { LEVEL_RULES, toMoneyCalcLevel } from './logic'
+import { breakDownYen, formatPieces, LEVEL_RULES, toMoneyCalcLevel } from './logic'
 import type { ShopItem } from './types'
 
 function mountPlay(questionCount: number, level: string | null = 'easy') {
@@ -154,6 +155,22 @@ describe('MoneyCalcPlay', () => {
       expect(change.tags).toBe(1)
       expect(change.paid).toContain('100円')
       expect(change.paid).toContain('を だしました')
+    }
+  })
+
+  it('値札と出したお金に、その金額ぶんのお札・硬貨の絵を出し、1 問の中で並べる枚数をそろえる', async () => {
+    const wrapper = mountPlay(15)
+    for (let q = 0; q < 15; q++) {
+      const breakdowns = wrapper.findAllComponents(MoneyBreakdown)
+      const amounts = itemsOf(wrapper).map((item) => item.price)
+      if (amounts.length === 1) amounts.push(LEVEL_RULES.easy.paid)
+      expect(breakdowns.map((b) => b.props('amount'))).toEqual(amounts)
+      expect(breakdowns.map((b) => b.attributes('aria-label'))).toEqual(
+        amounts.map((amount) => formatPieces(breakDownYen(amount))),
+      )
+      expect(new Set(breakdowns.map((b) => b.props('columns'))).size).toBe(1)
+      await answerCorrect(wrapper)
+      await pressButton(actionButton(wrapper))
     }
   })
 

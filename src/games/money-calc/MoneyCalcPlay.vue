@@ -9,14 +9,17 @@ import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery
 import { useRevealInView } from '@/composables/useRevealInView'
 import { parseDigits } from '@/utils/numberInput'
 import PriceTag from './components/PriceTag.vue'
+import MoneyBreakdown from './components/MoneyBreakdown.vue'
 import MoneyAnswerBox from './components/MoneyAnswerBox.vue'
 import {
+  coinColumnsOf,
   evaluateAttempt,
   formatFormula,
   formatYen,
   generateQuestions,
   instructionOf,
   MAX_ANSWER_DIGITS,
+  pieceKindsOf,
   toMoneyCalcLevel,
 } from './logic'
 
@@ -51,6 +54,15 @@ const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
 /** 正誤が決まった（テンキーを押せなくし、「次へ」を出す） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
+/**
+ * 硬貨の絵を横に並べる枚数（1 問の中で硬貨の大きさをそろえる）。横向きは 2 段まで。
+ * 縦に並べる画面では、値札の高さを抑えるため 1 段にする
+ */
+const coinColumns = computed(() => {
+  const question = current.value
+  if (!question) return 0
+  return isStacked.value ? pieceKindsOf(question) : coinColumnsOf(question)
+})
 const canSubmit = computed(() => !decided.value && parseDigits(input.value) !== null)
 
 function submit(): void {
@@ -103,14 +115,20 @@ function next(): void {
     <div class="stage">
       <div class="problem">
         <template v-if="current.kind === 'total'">
-          <PriceTag v-for="item in current.items" :key="item.name" :item="item" />
+          <PriceTag
+            v-for="item in current.items"
+            :key="item.name"
+            :item="item"
+            :coin-columns="coinColumns"
+          />
         </template>
         <template v-else>
-          <PriceTag :item="current.item" />
-          <p class="paid">
+          <PriceTag :item="current.item" :coin-columns="coinColumns" />
+          <div class="paid">
+            <MoneyBreakdown :amount="current.paid" :columns="coinColumns" />
             <span class="paid-amount">{{ formatYen(current.paid) }}</span>
             <span class="paid-text">を だしました</span>
-          </p>
+          </div>
         </template>
       </div>
 
@@ -153,7 +171,10 @@ function next(): void {
 </template>
 
 <style scoped>
-/* 問題と計算の式（左）、テンキー（右）。左の列の高さはテンキーより低いので、式が出ても何も動かない */
+/*
+ * 問題と計算の式（左）、テンキー（右）。左の列の高さはテンキーより低いので、式が出ても何も動かない。
+ * 問題は上に寄せる（上から下へ読む順）
+ */
 .stage {
   display: grid;
   flex: 1;
@@ -169,21 +190,31 @@ function next(): void {
 .problem {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
   gap: var(--space-m);
   grid-area: problem;
 }
 
+/*
+ * 値札 2 枚（または値札と出したお金）で左の列を半分ずつ使う。硬貨の絵は置き場所の幅で大きさが決まるため、
+ * 幅を内容で決めない。名前・値段が入らないほどせまいとき（スマホ）は折り返して 1 枚ずつ並べる
+ */
+.problem > * {
+  flex: 1 1 0;
+}
+
 .paid {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  /* 値札の枠と内側の余白の幅とそろえ、絵の大きさを値札とそろえる */
+  padding: calc(var(--space-xs) + var(--button-border-width));
   color: var(--color-text);
 }
 
 .paid-amount {
   font-size: var(--font-size-money);
+  white-space: nowrap;
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;

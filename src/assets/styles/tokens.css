@@ -117,10 +117,12 @@
   --font-size-choice-large: clamp(64px, 12vh, 112px);
 
   /* ---- 計算のきごう（記号のボタン） ---- */
-  /* 記号は 1 文字なので数字の選択肢より狭くし、4 つ＋「結果を見る」が 1024×768 でも横 1 列に収まる幅 */
-  --sign-button-width: clamp(128px, 12vw, 180px);
+  /* 足し算・引き算と同じく、問題の枠を小さくした分だけ大きくする。4 つが横 1 列に収まる幅
+     （「次へ」は記号のボタンと入れかえて出すので、同じ列には並ばない）。高さは足し算・引き算の選択肢と同じ */
+  --sign-button-width: clamp(160px, 20vw, 260px);
+  --sign-button-height: var(--choice-button-height);
   /* ＋と×、−と÷を見まちがえないよう、数字の選択肢より大きくする */
-  --font-size-sign: clamp(56px, 9vh, 80px);
+  --font-size-sign: clamp(64px, 13vh, 120px);
 
   /* ---- とけいよみ ---- */
   /* 選択肢の時刻（問題文の基準 48px 以上）。「12時55分」が 3 つ 1024×768 で横 1 列に収まる大きさ */
@@ -234,6 +236,41 @@
   --color-price-tag-border: var(--color-border);
   /* プリントの解答欄のように白地と区別する（黒い数字とのコントラスト 15:1 以上） */
   --color-answer-box-bg: var(--color-slot-bg);
+  /* お札・硬貨の絵（自作の SVG）。硬貨 1 枚の大きさの範囲。実際の大きさは置き場所の幅で決める（MoneyBreakdown） */
+  --money-coin-min-size: 40px;
+  /* 768 で 92px。種類が 4 つまでの値札（硬貨 2 段）が、計算の式の場所を残して左の列に収まる */
+  --money-coin-max-size: min(96px, 12vh);
+  /* 硬貨の地の色。中の数字（--color-text）とのコントラストはどれも 5:1 以上 */
+  --color-coin-gold: #d6b149; /* 500円玉 */
+  --color-coin-silver: #c6cad0; /* 100円玉・50円玉 */
+  --color-coin-copper: #c47a45; /* 10円玉（5.1:1） */
+  --color-coin-brass: #e2c35c; /* 5円玉 */
+  --color-coin-aluminum: #f1f2f4; /* 1円玉 */
+  /* 縁取り。白地とのコントラスト 5.3:1（白い 1円玉も形がわかる） */
+  --color-coin-rim: var(--color-border);
+  --color-bill-bg: #dbe8f1; /* 1000円札 */
+  --color-bill-border: var(--color-border);
+
+  /* ---- まちがいさがし ---- */
+  /* A と B の絵の間 */
+  --spot-gap: var(--space-m);
+  /* 絵 1 まいの最小の高さ。入らない画面では盤の上限（--board-max-height）まで縮む */
+  --spot-picture-min-height: 280px;
+  /* 見つけた ○（赤ペンの丸の色）。下に敷く白い線とのコントラスト 5.6:1 */
+  --color-spot-found: #d1001c;
+  /* 「こたえを 見る」で出す点線の印（白い線とのコントラスト 6.4:1。点線の形でも見つけた ○ と区別する） */
+  --color-spot-missed: var(--color-primary);
+  /* 印の下に敷く白い線（どんな色の絵の上でも印が見えるように） */
+  --color-spot-halo: #ffffff;
+  --spot-mark-width: 6px;
+  --spot-mark-halo-width: 12px;
+  --spot-mark-dash: 14 10;
+
+  /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
+  --game-picture-ratio: 16 / 9;
+  --game-picture-radius: 8px;
+  --game-picture-padding: var(--space-s); /* ゲームのボタンの左右の余白 */
+  --game-picture-width-row: 40%; /* せまい画面で、絵を左・タイトルを右に並べるときの絵の幅 */
 
   /* ---- 下に続きがあることを示す影と印（ScrollMoreHint） ---- */
   --scroll-hint-height: 28px;
@@ -255,6 +292,13 @@
   }
 }
 
+/* 縦に並べる画面（縦向き・幅 999px 以下）：硬貨を 1 段に並べ、値札の高さを抑える（おかいもの けいさん） */
+@media (orientation: portrait), (max-width: 999px) {
+  :root {
+    --money-coin-max-size: min(64px, 12vh);
+  }
+}
+
 /* せまい画面（スマホの縦向き）。文字・ボタンの高さの下限は変えず、余白と並びだけを詰める */
 @media (max-width: 599px) {
   :root {
@@ -266,10 +310,17 @@
     --font-size-result: clamp(56px, 15vw, 72px);
     --choice-button-width: 100%;
     --choice-button-height: var(--button-min-height);
+    /* 記号を 2 × 2 に並べ、幅 360px にも入る幅 */
+    --sign-button-width: clamp(128px, 38vw, 200px);
+    --font-size-sign: clamp(56px, 9vh, 80px);
     --font-size-choice-large: var(--font-size-choice);
     --janken-choice-width: 100%;
     --janken-choice-height: 96px;
     --janken-choice-icon-size: 64px;
+    /* まちがいさがし：縦に並べた絵を少しでも大きくする */
+    --spot-gap: var(--space-s);
+    --spot-mark-width: 5px;
+    --spot-mark-halo-width: 10px;
   }
 }
 

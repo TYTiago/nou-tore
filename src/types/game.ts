@@ -1,4 +1,4 @@
-import type { AsyncComponentLoader } from 'vue'
+import type { AsyncComponentLoader, Component } from 'vue'
 
 /** ゲームのレベル（例：やさしい／ふつう／むずかしい） */
 export interface GameLevel {
@@ -19,8 +19,13 @@ export interface GameDefinition {
   readonly id: string
   /** トップ画面などに表示する名前 */
   readonly title: string
-  /** トップ画面のボタンに表示する説明（1 行程度） */
+  /** ゲームの説明（1 行程度）。画面には出さない（トップ画面は絵とタイトルで見分ける。2026-12-22 変更） */
   readonly description: string
+  /**
+   * トップ画面のボタンに出す絵（問題画面を簡単にした自作の絵）。props なし。
+   * 枠いっぱいに描く。約束は docs/design/game-picture.md の 2.1
+   */
+  readonly picture: Component
   /** レベルの一覧。空配列ならレベル選択画面をとばす */
   readonly levels: readonly GameLevel[]
   /** 出題数の選択肢。省略時は DEFAULT_QUESTION_COUNTS */

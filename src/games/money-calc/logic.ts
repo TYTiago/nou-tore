@@ -6,8 +6,10 @@ import type {
   MoneyCalcLevelId,
   MoneyCalcQuestion,
   MoneyLevelRule,
+  MoneyPieceCount,
   MoneyQuestionKind,
   ShopItem,
+  YenDenomination,
 } from './types'
 
 /** 1 問あたりの回答の回数 */
@@ -202,6 +204,66 @@ export function generateQuestions(
 /** 金額の書き方（カンマなし。例：270円・1000円） */
 export function formatYen(amount: number): string {
   return `${amount}円`
+}
+
+/** お札・硬貨の額面（大きい順） */
+export const YEN_DENOMINATIONS = [
+  1000, 500, 100, 50, 10, 5, 1,
+] as const satisfies readonly YenDenomination[]
+
+/** お札の額面（これより小さいものは硬貨） */
+const BILL_MIN = 1000
+
+/** 金額を、いちばん少ない枚数のお札・硬貨に分ける（大きい順。0 枚の額面は含めない） */
+export function breakDownYen(amount: number): MoneyPieceCount[] {
+  if (!Number.isInteger(amount) || amount < 0) {
+    throw new RangeError(`金額は 0 以上の整数にしてください: ${amount}`)
+  }
+  const pieces: MoneyPieceCount[] = []
+  let rest = amount
+  for (const value of YEN_DENOMINATIONS) {
+    const count = Math.floor(rest / value)
+    if (count > 0) pieces.push({ value, count })
+    rest -= value * count
+  }
+  return pieces
+}
+
+/** 横向きで値札に並べる硬貨の、横の枚数。5 種類以上の値段（むずかしい）は 3 枚にして、2 段に収める */
+export const COIN_COLUMNS_FEW = 2
+export const COIN_COLUMNS_MANY = 3
+const FEW_PIECE_KINDS_MAX = 4
+
+/** 問題に出る金額（値段・出したお金）のうち、お札・硬貨の額面の種類がいちばん多いものの種類の数 */
+export function pieceKindsOf(question: MoneyCalcQuestion): number {
+  const amounts =
+    question.kind === 'total'
+      ? question.items.map((item) => item.price)
+      : [question.item.price, question.paid]
+  return Math.max(...amounts.map((amount) => breakDownYen(amount).length))
+}
+
+/**
+ * 横向きで、1 問の中のお札・硬貨の絵を横に何枚ずつ並べるか（2 段まで）。
+ * 1 問の中で硬貨の大きさをそろえるため、額面の種類がいちばん多い金額に合わせる
+ */
+export function coinColumnsOf(question: MoneyCalcQuestion): number {
+  return pieceKindsOf(question) > FEW_PIECE_KINDS_MAX ? COIN_COLUMNS_MANY : COIN_COLUMNS_FEW
+}
+
+/** お札か（硬貨でないか） */
+export function isBill(value: YenDenomination): boolean {
+  return value >= BILL_MIN
+}
+
+/** お札・硬貨の名前（例：1000円札・500円玉） */
+export function pieceName(value: YenDenomination): string {
+  return isBill(value) ? `${value}円札` : `${value}円玉`
+}
+
+/** 読み上げ用の、お札・硬貨の枚数（例：100円玉 1まい、10円玉 2まい） */
+export function formatPieces(pieces: readonly MoneyPieceCount[]): string {
+  return pieces.map((piece) => `${pieceName(piece.value)} ${piece.count}まい`).join('、')
 }
 
 /** 2 回目も不正解のときに見せる式（例：120円 ＋ 150円 ＝ 270円／1000円 − 230円 ＝ 770円） */

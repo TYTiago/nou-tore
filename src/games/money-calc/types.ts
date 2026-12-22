@@ -34,6 +34,16 @@ export type MoneyCalcQuestion =
       readonly answer: number
     }
 
+/** お札・硬貨の額面（お札は 1000円札だけ。1000円を超える金額は出ないため） */
+export type YenDenomination = 1000 | 500 | 100 | 50 | 10 | 5 | 1
+
+/** 金額を分けたときの、1 つの額面の枚数 */
+export interface MoneyPieceCount {
+  readonly value: YenDenomination
+  /** 1 以上 */
+  readonly count: number
+}
+
 /** レベルごとの金額の決まり */
 export interface MoneyLevelRule {
   /** 値段の単位（10 または 1） */

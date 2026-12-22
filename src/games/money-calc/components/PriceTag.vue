@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { formatYen } from '../logic'
 import type { ShopItem } from '../types'
+import MoneyBreakdown from './MoneyBreakdown.vue'
 
-/** 品物の値札（名前と値段）。押せるものではないので影は付けない */
-defineProps<{ item: ShopItem }>()
+/** 品物の値札（名前・値段と、値段ぶんの硬貨の絵）。押せるものではないので影は付けない */
+defineProps<{
+  item: ShopItem
+  /** 硬貨の絵を横に並べる枚数（MoneyBreakdown） */
+  coinColumns: number
+}>()
 </script>
 
 <template>
   <div class="price-tag">
     <span class="name">{{ item.name }}</span>
     <span class="price">{{ formatYen(item.price) }}</span>
+    <MoneyBreakdown class="coins" :amount="item.price" :columns="coinColumns" />
   </div>
 </template>
 
@@ -18,7 +24,7 @@ defineProps<{ item: ShopItem }>()
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-xs) var(--space-xs);
+  padding: var(--space-xs);
   border: var(--button-border-width) solid var(--color-price-tag-border);
   border-radius: var(--button-radius);
   background: var(--color-price-tag-bg);
@@ -37,5 +43,9 @@ defineProps<{ item: ShopItem }>()
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.coins {
+  margin-top: var(--space-xs);
 }
 </style>

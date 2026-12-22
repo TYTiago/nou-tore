@@ -3,13 +3,17 @@ import { createSeededRandom, type RandomFn } from '@/utils/random'
 import { moneyCalcGame } from './index'
 import { ITEM_NAMES } from './data'
 import {
+  breakDownYen,
+  coinColumnsOf,
   decodePair,
   evaluateAttempt,
   formatFormula,
+  formatPieces,
   formatYen,
   generateQuestions,
   hasLongRun,
   instructionOf,
+  isBill,
   isCorrect,
   kindSequence,
   LEVEL_RULES,
@@ -20,7 +24,10 @@ import {
   MAX_ATTEMPTS,
   MAX_SAME_KIND_RUN,
   pickItemNames,
+  pieceKindsOf,
+  pieceName,
   toMoneyCalcLevel,
+  YEN_DENOMINATIONS,
 } from './logic'
 import type { MoneyCalcLevelId, MoneyCalcQuestion, MoneyQuestionKind, ShopItem } from './types'
 
@@ -294,6 +301,105 @@ describe('formatYen・formatFormula', () => {
   it('合計とおつりの式', () => {
     expect(formatFormula(totalQuestion(120, 150))).toBe('120円 ＋ 150円 ＝ 270円')
     expect(formatFormula(changeQuestion(230, 1000))).toBe('1000円 − 230円 ＝ 770円')
+  })
+})
+
+describe('breakDownYen', () => {
+  it('いちばん少ない枚数のお札・硬貨に分け、大きい順に並べる', () => {
+    expect(breakDownYen(120)).toEqual([
+      { value: 100, count: 1 },
+      { value: 10, count: 2 },
+    ])
+    expect(breakDownYen(899)).toEqual([
+      { value: 500, count: 1 },
+      { value: 100, count: 3 },
+      { value: 50, count: 1 },
+      { value: 10, count: 4 },
+      { value: 5, count: 1 },
+      { value: 1, count: 4 },
+    ])
+  })
+
+  it('おつりの問題で出すお金は 1 枚（1000円札・100円玉）', () => {
+    expect(breakDownYen(1000)).toEqual([{ value: 1000, count: 1 }])
+    expect(breakDownYen(100)).toEqual([{ value: 100, count: 1 }])
+  })
+
+  it('0円は何も出さない', () => {
+    expect(breakDownYen(0)).toEqual([])
+  })
+
+  it('0〜1000円のどれも、合計が元の金額になり、どの枚数も 1 つ上の額面に替えられない', () => {
+    const invalid: number[] = []
+    for (let amount = 0; amount <= 1000; amount++) {
+      const pieces = breakDownYen(amount)
+      const sum = pieces.reduce((total, piece) => total + piece.value * piece.count, 0)
+      const values = pieces.map((piece) => piece.value)
+      const ordered = YEN_DENOMINATIONS.filter((value) => values.includes(value))
+      const minimal = pieces.every((piece) => {
+        const larger = YEN_DENOMINATIONS[YEN_DENOMINATIONS.indexOf(piece.value) - 1]
+        return piece.count >= 1 && (larger === undefined || piece.value * piece.count < larger)
+      })
+      if (sum !== amount || values.join() !== ordered.join() || !minimal) invalid.push(amount)
+    }
+    expect(invalid).toEqual([])
+  })
+
+  it('むずかしいの値段でも、額面は 6 種類まで（値札に 3 段で並ぶ）', () => {
+    for (const price of listPrices(100, 999, LEVEL_RULES.hard)) {
+      expect(breakDownYen(price).length).toBeLessThanOrEqual(6)
+    }
+  })
+
+  it('マイナス・小数は RangeError', () => {
+    expect(() => breakDownYen(-1)).toThrow(RangeError)
+    expect(() => breakDownYen(1.5)).toThrow(RangeError)
+  })
+})
+
+describe('pieceKindsOf', () => {
+  it('問題に出る金額のうち、額面の種類がいちばん多いものの種類の数', () => {
+    expect(pieceKindsOf(totalQuestion(120, 150))).toBe(2)
+    expect(pieceKindsOf(totalQuestion(120, 899))).toBe(6)
+    expect(pieceKindsOf(changeQuestion(100, 1000))).toBe(1)
+    expect(pieceKindsOf(changeQuestion(50, 100))).toBe(1)
+  })
+})
+
+describe('coinColumnsOf', () => {
+  it('お札・硬貨が 4 種類までなら横に 2 枚、5 種類以上の値段があれば 3 枚', () => {
+    expect(coinColumnsOf(totalQuestion(120, 150))).toBe(2)
+    expect(coinColumnsOf(totalQuestion(120, 899))).toBe(3)
+    expect(coinColumnsOf(changeQuestion(230, 1000))).toBe(2)
+    expect(coinColumnsOf(changeQuestion(899, 1000))).toBe(3)
+  })
+
+  it('どのレベルの問題でも 2 か 3', () => {
+    for (const level of LEVELS) {
+      for (let seed = 1; seed <= 20; seed++) {
+        for (const q of generateQuestions(level, 15, createSeededRandom(seed))) {
+          expect([2, 3]).toContain(coinColumnsOf(q))
+        }
+      }
+    }
+  })
+})
+
+describe('pieceName・formatPieces', () => {
+  it('1000円はお札、ほかは硬貨', () => {
+    expect(isBill(1000)).toBe(true)
+    expect(YEN_DENOMINATIONS.filter((value) => !isBill(value))).toEqual([500, 100, 50, 10, 5, 1])
+  })
+
+  it('1000円はお札、ほかは硬貨の名前', () => {
+    expect(pieceName(1000)).toBe('1000円札')
+    expect(pieceName(500)).toBe('500円玉')
+    expect(pieceName(1)).toBe('1円玉')
+  })
+
+  it('読み上げ用に、額面と枚数を並べる', () => {
+    expect(formatPieces(breakDownYen(120))).toBe('100円玉 1まい、10円玉 2まい')
+    expect(formatPieces(breakDownYen(1000))).toBe('1000円札 1まい')
   })
 })
 

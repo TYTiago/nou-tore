@@ -41,3 +41,6 @@ __screenshots__/
 # Claude Code の設定・全体要件書（リポジトリに含めない）
 .claude/
 docs/requirements/00-overview.md
+
+# まちがいさがしの元の画像（リポジトリに含めない。切り出した画像は public/img/spot-the-difference/）
+originals/

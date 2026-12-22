@@ -24,8 +24,11 @@ function selectGame(game: GameDefinition): void {
     <ul v-else class="game-list">
       <li v-for="game in GAMES" :key="game.id">
         <BigButton block class="game-button" @press="selectGame(game)">
+          <!-- 絵は飾り。ボタンの名前はタイトルだけを読み上げる -->
+          <span class="game-picture" aria-hidden="true">
+            <component :is="game.picture" />
+          </span>
           <span class="game-title">{{ game.title }}</span>
-          <span class="game-description">{{ game.description }}</span>
         </BigButton>
       </li>
     </ul>
@@ -40,7 +43,7 @@ function selectGame(game: GameDefinition): void {
 
 .game-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
   gap: var(--space-button-gap);
   margin: 0;
@@ -48,27 +51,64 @@ function selectGame(game: GameDefinition): void {
   list-style: none;
 }
 
+/*
+ * 最小幅（200px）は列の幅で決まるので外す。同じ段のボタンは高さをそろえ、
+ * タイトルの行の数がちがっても絵の位置がそろうよう上から詰める
+ */
 .game-button {
-  min-height: calc(var(--button-min-height) * 1.6);
+  justify-content: flex-start;
+  height: 100%;
+  min-width: auto;
+  padding-inline: var(--game-picture-padding);
+}
+
+/* ボタンの青の上に白い絵札を乗せる（絵の色が見えるように）。中の絵は枠の大きさ（cqh）で文字や部品の大きさを決める */
+.game-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--game-picture-ratio);
+  container-type: size;
+  padding: var(--space-xs);
+  border-radius: var(--game-picture-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .game-title {
-  font-size: var(--font-size-heading);
-}
-
-.game-description {
   word-break: auto-phrase;
-  font-size: var(--font-size-small);
-  font-weight: normal;
+  font-size: var(--font-size-heading);
 }
 
 .empty {
   font-size: var(--font-size-body);
 }
 
+/*
+ * せまい画面（スマホの縦向き）：1 列にし、左に絵・右にタイトルを並べる
+ * （2 列ではボタンの幅が約 156px しかなく、「じゃんけん」などが 28px でも入らないため）
+ */
 @media (max-width: 599px) {
   .game-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-button {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+  }
+
+  .game-picture {
+    flex: none;
+    width: var(--game-picture-width-row);
+  }
+
+  .game-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-button);
+    text-align: start;
   }
 }
 </style>

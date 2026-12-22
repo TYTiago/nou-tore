@@ -157,10 +157,12 @@ function next(): void {
   gap: var(--space-button-gap);
 }
 
-/* BigButton の文字の大きさ・最小の幅を上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる） */
+/* 問題の枠を小さくした分、記号のボタンを大きくする。BigButton の大きさ・文字の大きさを上書きする
+   （CSS の読み込み順によらず効くよう、詳細度を上げる） */
 .choices > .choice {
   width: var(--sign-button-width);
   min-width: auto;
+  height: var(--sign-button-height);
   font-size: var(--font-size-sign);
 }
 
