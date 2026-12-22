@@ -12,7 +12,9 @@ import { numberTouchGame } from './number-touch'
 import { oddOneOutGame } from './odd-one-out'
 import { oppositeWordGame } from './opposite-word'
 import { orderMemoryGame } from './order-memory'
+import { pictureMatchGame } from './picture-match'
 import { randomMixGame } from './random-mix'
+import { shapePuzzleGame } from './shape-puzzle'
 import { shiritoriGame } from './shiritori'
 import { spotTheDifferenceGame } from './spot-the-difference'
 import { wordSortGame } from './word-sort'
@@ -45,4 +47,6 @@ export const GAMES: readonly GameDefinition[] = [
   balanceScaleGame,
   oppositeWordGame,
   itemSortGame,
+  pictureMatchGame,
+  shapePuzzleGame,
 ]

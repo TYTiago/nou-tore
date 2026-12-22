@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import SpotPictures from './components/SpotPictures.vue'
@@ -43,6 +44,12 @@ const finished = ref(false)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
+
+/**
+ * 横向きのタブレットでは、ボタンを上の段（「やめる」の左）に置き、下の段の高さを絵に使う。
+ * 縦向き・幅 949px 以下では上の段に入らないので、下の段に置く
+ */
+const isStacked = useMediaQuery(STACKED_LAYOUT_QUERY)
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = useNextLabel(isLast)
@@ -128,7 +135,21 @@ useAutoNext(() => phase.value === 'cleared', next)
       </div>
     </template>
 
-    <template #answer>
+    <template v-if="!isStacked" #actions>
+      <div ref="answerRowElement" class="header-actions">
+        <BigButton
+          v-if="phase === 'searching'"
+          variant="secondary"
+          class="header-action"
+          @press="confirmOpen = true"
+        >
+          {{ REVEAL_LABEL }}
+        </BigButton>
+        <BigButton v-else class="header-action" @press="next">{{ nextLabel }}</BigButton>
+      </div>
+    </template>
+
+    <template v-else #answer>
       <div ref="answerRowElement" class="answer-row">
         <BigButton v-if="phase === 'searching'" variant="secondary" @press="confirmOpen = true">
           {{ REVEAL_LABEL }}
@@ -167,6 +188,15 @@ useAutoNext(() => phase.value === 'cleared', next)
 .count-number {
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+/* BigButton の大きさを上書きし、「やめる」とそろえる */
+.header-actions > .header-action {
+  /* 「こたえを 見る」と「次へ」を入れかえても、幅と指示文の折り返しが変わらないようにする（6.5 文字分） */
+  min-width: calc(6.5em + (var(--space-s) + var(--button-border-width)) * 2);
+  min-height: var(--frame-header-height);
+  padding: 0 var(--space-s);
+  font-size: var(--font-size-frame-header);
 }
 
 .answer-row {

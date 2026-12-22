@@ -21,6 +21,26 @@ describe('QuestionFrame', () => {
     ).toContain('instruction--spaced')
   })
 
+  it('reserveInstruction を渡すと、見えない文で高さを取っておく。省略すると何も足さない', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).find('.instruction-reserve').exists()).toBe(false)
+    const wrapper = mount(QuestionFrame, { props: { ...PROPS, reserveInstruction: 'ながい ぶん' } })
+    expect(wrapper.get('.instruction-text').text()).toBe(PROPS.instruction)
+    expect(wrapper.get('.instruction-reserve').text()).toBe('ながい ぶん')
+    expect(wrapper.get('.instruction-reserve').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('actions スロットの中身を上の段に出し、answer スロットがなければ下の段を作らない', () => {
+    const wrapper = mount(QuestionFrame, {
+      props: PROPS,
+      slots: { actions: '<button class="action">こたえを 見る</button>' },
+    })
+    expect(wrapper.find('.header .action').exists()).toBe(true)
+    expect(wrapper.find('.answer').exists()).toBe(false)
+    const withAnswer = mount(QuestionFrame, { props: PROPS, slots: { answer: '<p>こたえ</p>' } })
+    expect(withAnswer.find('.answer').exists()).toBe(true)
+    expect(withAnswer.find('.header .actions').exists()).toBe(false)
+  })
+
   it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
     const wrapper = mount(QuestionFrame, {
       props: PROPS,

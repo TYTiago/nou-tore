@@ -74,6 +74,10 @@
   /* ---- ボタン ---- */
   --button-min-height: clamp(80px, 11svh, 100px);
   --button-min-width: 200px;
+  /* 問題画面の上の段（問題番号・指示文・「やめる」）。問題を広く見せるため、ほかの文字・ボタンの下限
+     （28px・80px）より小さくする（2026-12-22 ユーザー決定）。指示文 2 行がボタンの高さに収まる大きさ */
+  --frame-header-height: clamp(60px, 5.8vw, 72px);
+  --font-size-frame-header: clamp(24px, 2.4vw, 30px);
   /* 縦に並べたボタンの最大の幅（せまい画面・縦向き） */
   --stacked-button-max-width: 480px;
   --button-padding-x: var(--space-l);
@@ -354,6 +358,28 @@
   --color-item-white: #ffffff;
   --color-item-dark: #4a4a4a;
 
+  /* ---- 絵あわせ ---- */
+  /* カードの最小の幅（ひらがな 3 文字と枠が入る）・最小の高さ（絵・名前・枠が入る）・上限 */
+  --picture-match-card-min-width: 96px;
+  --picture-match-card-min-height: 88px;
+  --picture-match-card-max: 220px;
+  /* カードの間隔。広げた当たり判定どうしの間が 24px 残る */
+  --picture-match-gap: calc(var(--hit-area-extra) * 2 + var(--space-m));
+
+  /* ---- 図形パズル ---- */
+  /* 枠とピース置き場の最小の高さ。1 画面に入らないときは盤の上限まで縮む */
+  --shape-board-min-height: min(360px, var(--board-max-height));
+  --color-shape-line: var(--color-text); /* 枠とピースのふち */
+  --color-shape-guide: var(--color-border); /* 区切りの点線。枠の地とのコントラスト 4.6:1 */
+  --color-shape-selected: var(--color-primary);
+  /* ピースの色。黒いふち線とのコントラストはどれも 10:1 以上（色がわからなくても形で解ける） */
+  --color-shape-1: #f6c9b0;
+  --color-shape-2: #bfdcf2;
+  --color-shape-3: #cfe6b8;
+  --color-shape-4: #f3e2a0;
+  --color-shape-5: #dccbee;
+  --color-shape-6: #c9e4df;
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -406,6 +432,13 @@
 @media (orientation: portrait) {
   :root {
     --balance-piece-size: clamp(80px, 50svh - 260px, 170px);
+  }
+}
+
+/* 縦向き：枠とピース置き場を縦に並べる分、高くする（図形パズル） */
+@media (orientation: portrait) {
+  :root {
+    --shape-board-min-height: min(560px, var(--board-max-height));
   }
 }
 
@@ -501,6 +534,7 @@
     --order-memory-cell-min: 76px;
     --dot-copy-spacing-standard: 60px;
     --spot-picture-min-height: 200px;
+    --spot-gap: var(--space-s);
     /* おかいもの けいさん：テンキーを 4 列 × 3 段にする */
     --keypad-key-width: 98px;
     --keypad-width: calc(var(--keypad-key-width) * 4 + var(--keypad-gap) * 3);
@@ -514,6 +548,10 @@
     /* しわけ：箱を左に積む */
     --font-size-sort-label: 32px;
     --sort-content-size: 36px;
+    /* 絵あわせ：カード 3 段と間隔 24px が、高さ 517px の画面に収まる高さ */
+    --picture-match-card-min-height: 80px;
+    /* 図形パズル：下の段のボタンと一緒に、高さ 517px の画面に収まる高さ */
+    --shape-board-min-height: 240px;
   }
 }
 
