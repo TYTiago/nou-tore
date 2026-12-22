@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import SpotPictures from './components/SpotPictures.vue'
 import {
@@ -44,7 +45,7 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 
 /** 正誤の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど） */
 function revealResult(): void {

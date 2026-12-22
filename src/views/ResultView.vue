@@ -98,8 +98,8 @@ function retry(): void {
   padding-bottom: var(--space-xs);
 }
 
-/* 縦向き・幅 999px 以下：ボタン 3 つは横 1 列に入らないので、縦に並べる */
-@media (orientation: portrait), (max-width: 999px) {
+/* 縦向き・幅 949px 以下：ボタン 3 つは横 1 列に入らないので、縦に並べる */
+@media (orientation: portrait), (max-width: 949px) {
   .actions {
     flex-direction: column;
     align-self: center;

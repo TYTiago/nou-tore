@@ -12,11 +12,13 @@
 | 時計の絵（とけいよみ） | 画像（SVG。コードで描画） | `src/games/clock-reading/components/ClockFace.vue` | 自作 | 自作のため制限なし | 2026-12-22 |
 | まちがいさがしの絵（18 組・A と B で 36 まい） | 画像（WebP） | `public/img/spot-the-difference/`（トップ画面の絵にも `easy/1-a.webp`・`1-b.webp` を使う） | ユーザーが Gemini（Google）の画像生成で作成（元の画像はリポジトリの外で保管し、A・B のパネルを切り出して WebP にした） | Google は生成物の所有権を主張しない（Gemini の規約）。使い方の責任は利用者にある | 2026-12-22 |
 | トップ画面のゲームの絵（各ゲームの問題画面を簡単にした絵） | 画像（SVG。コードで描画） | `src/games/<ゲームID>/<Name>Picture.vue` | 自作（時計・お金・おみせ・点図形は、上の各行の自作の絵を使い回す。じゃんけんの手は上の行の画像） | 自作のため制限なし | 2026-12-22 |
+| てんびんの絵（棒・皿・支え） | 画像（SVG・CSS。コードで描画） | `src/games/balance-scale/`（`BalanceBoard.vue`・`BalanceScalePicture.vue`） | 自作 | 自作のため制限なし | 2026-12-22 |
+| 品物の絵（しわけ。くだもの・道具・部品など 37 個） | 画像（SVG。コードで描画） | `src/games/item-sort/itemShapes.ts`（`ItemIcon.vue` で表示。トップ画面の絵にも使う） | 自作 | 自作のため制限なし | 2026-12-22 |
 | お札・硬貨の絵（おかいもの けいさん。本物の図柄はまねない） | 画像（SVG。コードで描画） | `src/games/money-calc/components/MoneyPieceIcon.vue` | 自作 | 自作のため制限なし | 2026-12-22 |
 
 ## メモ
 
 - フォントは端末の標準フォント（Android では Noto Sans CJK JP）を使う。フォントファイルは同梱しない。変更した場合はここに記録する
 - 記号（▶ ○ △ ◀）は文字として表示しており、画像素材ではない
-- めいろのくだもの（🍎 🍊 🍇 🍑 🍌 🍓 🍉 🍒 🍈 🍍）は端末の絵文字フォント（Android では Noto Color Emoji）で表示しており、フォントファイルや画像は同梱しない
+- めいろのくだもの（🍎 🍊 🍇 🍑 🍌 🍓 🍉 🍒 🍈 🍍）と、てんびんの物（`src/games/balance-scale/data.ts` の 19 個。🚂 🐘 🚗 など）は端末の絵文字フォント（Android では Noto Color Emoji）で表示しており、フォントファイルや画像は同梱しない
 - npm パッケージのライセンスは `package.json` の依存関係で管理し、ここには記載しない

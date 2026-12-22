@@ -324,4 +324,36 @@ const ghost = computed(() => {
     flex: 1;
   }
 }
+
+/* ヘッダーで低くなったタブレットの横向き：箱を左に縦に積み、品物は基準の端末と同じ列の数で右に並べる */
+@media (orientation: landscape) and (min-width: 950px) and (max-height: 719px) {
+  .area {
+    --used-cols: var(--cols);
+    --used-rows: var(--rows);
+    --boxes-height: 0px;
+    --section-gap: 0px;
+    --col-gap: var(--space-m);
+    --box-gap: var(--space-s);
+  }
+
+  .layout {
+    --label-size: var(--font-size-sort-label);
+    --content-size: var(--sort-content-size);
+
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .boxes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    width: calc(var(--font-size-sort-label) * var(--label-chars) + var(--space-m));
+    height: 100%;
+  }
+
+  .pieces {
+    flex: 1;
+  }
+}
 </style>

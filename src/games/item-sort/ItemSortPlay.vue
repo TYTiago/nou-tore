@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback, { FEEDBACK_AUTO_HIDE_MS } from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import { useTapGuard } from '@/composables/useTapGuard'
 import ItemSortBoard from './components/ItemSortBoard.vue'
@@ -49,7 +50,7 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 const interactive = computed(() => phase.value === 'playing' && !locked.value)
 
 function onTapPiece(pieceId: number): void {

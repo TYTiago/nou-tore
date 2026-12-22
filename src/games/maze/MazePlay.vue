@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import MazeBoard from './components/MazeBoard.vue'
 import {
@@ -51,7 +52,7 @@ watch(phase, (value) => {
 })
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 // ボタンを押してから処理されるまでの間（押下表示中）は盤面を動かせないようにする
 const interactive = computed(() => phase.value === 'playing' && !locked.value)
 const instruction = computed(() =>

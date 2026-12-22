@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import { WORD_GROUPS } from './data'
 import {
@@ -41,7 +42,7 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 const canAnswer = computed(() => phase.value === 'answering' || phase.value === 'retry')
 /** 正誤が決まった（仲間の名前・正解の印・「次へ」を出す。ことばは見くらべられるよう残す） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')

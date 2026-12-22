@@ -5,8 +5,13 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import NumberKeypad from '@/components/NumberKeypad.vue'
-import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
+import {
+  SHORT_TABLET_QUERY,
+  STACKED_LAYOUT_QUERY,
+  useMediaQuery,
+} from '@/composables/useMediaQuery'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import { parseDigits } from '@/utils/numberInput'
 import PriceTag from './components/PriceTag.vue'
@@ -45,14 +50,15 @@ const phase = ref<Phase>('answering')
 const input = ref('')
 /** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
-/** 縦向き・幅 999px 以下では、こたえ欄をテンキーの上に出す（横に並べるときは下の段に出す） */
+/** 縦向き・幅 949px 以下では、こたえ欄をテンキーの上に出す（横に並べるときは下の段に出す） */
 const isStacked = useMediaQuery(STACKED_LAYOUT_QUERY)
+const isShortTablet = useMediaQuery(SHORT_TABLET_QUERY)
 const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 /** 正誤が決まった（テンキーを押せなくし、「次へ」を出す） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 /**
@@ -64,6 +70,12 @@ const coinColumns = computed(() => {
   if (!question) return 0
   return isStacked.value ? pieceKindsOf(question) : coinColumnsOf(question)
 })
+/**
+ * 計算の式を、下の段のこたえ欄と入れかえて出す（低い画面では、値札の下に式の入る高さがないため）
+ */
+const showsFormulaInAnswerRow = computed(
+  () => phase.value === 'revealed' && isShortTablet.value && !isStacked.value,
+)
 const canSubmit = computed(() => !decided.value && parseDigits(input.value) !== null)
 
 function submit(): void {
@@ -137,7 +149,9 @@ useAutoNext(() => phase.value === 'correct', next)
       </div>
 
       <!-- 2 回とも不正解のときは、計算の式も出す -->
-      <p v-if="phase === 'revealed'" class="formula">{{ formatFormula(current) }}</p>
+      <p v-if="phase === 'revealed' && !showsFormulaInAnswerRow" class="formula">
+        {{ formatFormula(current) }}
+      </p>
 
       <MoneyAnswerBox v-if="isStacked" class="answer-box" :value="input" />
 
@@ -164,7 +178,8 @@ useAutoNext(() => phase.value === 'correct', next)
 
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
-        <MoneyAnswerBox v-if="!isStacked" class="answer-box" :value="input" />
+        <p v-if="showsFormulaInAnswerRow" class="formula">{{ formatFormula(current) }}</p>
+        <MoneyAnswerBox v-else-if="!isStacked" class="answer-box" :value="input" />
         <BigButton v-if="decided" class="action" @press="next">{{ nextLabel }}</BigButton>
         <BigButton v-else variant="accent" class="action" :disabled="!canSubmit" @press="submit">
           こたえる
@@ -281,6 +296,12 @@ useAutoNext(() => phase.value === 'correct', next)
   justify-self: end;
 }
 
+/* 下の段の式は、こたえ欄と同じ左の列に置く */
+.answer-row > .formula {
+  grid-area: auto;
+  align-self: center;
+}
+
 .answer-row > .action {
   grid-column: 2;
   width: 100%;
@@ -288,11 +309,11 @@ useAutoNext(() => phase.value === 'correct', next)
 }
 
 /*
- * 縦向き・幅 999px 以下：上から「問題 → こたえ欄 → テンキー → 計算の式」の 1 列にする。
+ * 縦向き・幅 949px 以下：上から「問題 → こたえ欄 → テンキー → 計算の式」の 1 列にする。
  * 計算の式をテンキーの下に置き、判定のあとにテンキーが下にずれないようにする。
  * こたえ欄の置き場所は STACKED_LAYOUT_QUERY（useMediaQuery.ts）で切りかえるので、条件を変えるときは両方を直す
  */
-@media (orientation: portrait), (max-width: 999px) {
+@media (orientation: portrait), (max-width: 949px) {
   .stage {
     grid-template-areas:
       'problem'
@@ -317,6 +338,17 @@ useAutoNext(() => phase.value === 'correct', next)
 
   .answer-row > .action {
     width: min(100%, var(--stacked-button-max-width));
+  }
+}
+
+/* ヘッダーで低くなったタブレットの横向き：値札 2 枚が横に並ぶよう、間を詰める */
+@media (orientation: landscape) and (min-width: 950px) and (max-height: 719px) {
+  .problem {
+    gap: var(--space-xs);
+  }
+
+  .stage {
+    row-gap: 0;
   }
 }
 </style>

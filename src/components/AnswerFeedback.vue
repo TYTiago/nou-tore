@@ -117,7 +117,10 @@ const spokenText = computed(() => {
   white-space: nowrap;
 }
 
+/* 消えかけの間に次の記号が出ても、場所を取って次の記号を下に押し出さないようにする */
 .answer-feedback-leave-active {
+  position: absolute;
+  inset: 0;
   transition: opacity var(--duration-feedback);
 }
 

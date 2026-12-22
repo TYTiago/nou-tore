@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
 import { DRAG_LIFT_PX, usePointerDrag } from '@/composables/usePointerDrag'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import { useTapGuard } from '@/composables/useTapGuard'
 import type { Point } from '@/utils/pointer'
@@ -55,7 +56,7 @@ const { locked } = useTapGuard()
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 const decided = computed(() => phase.value !== 'placing')
 /** 自動で進んだ直後は、続けてのタップで物を動かさないようにする */
 const interactive = computed(() => !decided.value && !locked.value)

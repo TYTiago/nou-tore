@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import DotCopyBoards from './components/DotCopyBoards.vue'
 import { CLEAR_LABEL, FRAME_INSTRUCTION, UNDO_LABEL } from './constants'
@@ -45,7 +46,7 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 // ボタンを押してから処理されるまでの間（押下表示中）は盤を動かせないようにする
 const interactive = computed(() => phase.value === 'drawing' && !locked.value)
 const hasLines = computed(() => lines.value.length > 0)

@@ -70,6 +70,12 @@ TopView.vue
 | 点図形のまね | `dot-copy/DotCopyPicture.vue` | 3×3 の点と、線でつないだ直角三角形（線はとなりの点どうししかつなげないため、長い辺は 2 本に分ける） | `DotGridFigure`（`size: 3`・`tone: 'model'`） |
 | お買い物計算 | `money-calc/MoneyCalcPicture.vue` | 左に値札（「120円」）、右に 100 円玉 1 つと 10 円玉 2 つ | `MoneyPieceIcon` × 3 |
 | まちがいさがし | `spot-the-difference/SpotTheDifferencePicture.vue` | やさしいの 1 番の A・B の絵を横に並べる（`<img>`。パスは `data.ts` の ID `easy-1` の `imageA`・`imageB` を `import.meta.env.BASE_URL` につなげる） | なし（`SpotPicture` はタップの処理を持つので使わない） |
+| なかまはずれ | `odd-one-out/OddOneOutPicture.vue` | 角の丸い四角のカードを 2 × 2 に並べ、「もも」「みかん」「ふで」「ぶどう」を書く（正解の印は付けない） | なし |
+| 三文字 しりとり | `shiritori/ShiritoriPicture.vue` | 上に「き □ ね」（□ は枠の付いた四角）、下に文字のカード「さ」「つ」「み」 | なし |
+| てんびん | `balance-scale/BalanceScalePicture.vue` | 左の皿に 🐈、右の皿に 🐘 が丸の中に入ってのり、右へ傾いたてんびん | なし |
+| はんたい ことば | `opposite-word/OppositeWordPicture.vue` | 角の丸い四角のカード 2 枚に「大」「小」を書き、間に左右の向きの矢印を描く | なし |
+| しわけ | `item-sort/ItemSortPicture.vue` | 貼り紙の付いた箱 2 つ（りんごの絵・はぐるまの絵）と、その下にりんご 1 つ | `ItemIcon` × 3 |
+| おまかせ | `random-mix/RandomMixPicture.vue` | 少しずつ傾けて重ねたカード 3 枚に「＋」「？」「あ」を書く | なし |
 
 - HTML で並べる絵（じゃんけん・お買い物計算・まちがいさがし）は、いちばん外側を `span`（`display: flex`・中央ぞろえ）にし、中の絵の大きさは枠の高さに対する割合（`cqh`）で決める（枠に `container-type: size` を付ける。6 章）
 - 値札の文字（「120円」）も `cqh` で大きさを決める

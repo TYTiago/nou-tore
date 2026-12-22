@@ -6,7 +6,7 @@ import BigButton from './BigButton.vue'
  * 問題画面以外の共通レイアウト。
  * 上：もどるボタン・タイトル・右端の操作（actions スロット）→ 中央：内容
  * 高さは最小が画面の高さで、内容が多ければ伸びる（画面全体をスクロールする）。
- * 縦向き・幅 999px 以下では、1 行目にもどる（左）と右端の操作、2 行目にタイトルを幅いっぱいに出す。
+ * 縦向き・幅 949px 以下では、1 行目にもどる（左）と右端の操作、2 行目にタイトルを幅いっぱいに出す。
  */
 const props = defineProps<{
   title: string
@@ -81,7 +81,7 @@ function goBack(): void {
   flex-direction: column;
 }
 
-@media (orientation: portrait), (max-width: 999px) {
+@media (orientation: portrait), (max-width: 949px) {
   .header {
     display: grid;
     grid-template-columns: auto 1fr auto;

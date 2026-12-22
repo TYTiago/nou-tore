@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import ClockFace from './components/ClockFace.vue'
 import { evaluateAttempt, formatTime, generateQuestions, isSameTime } from './logic'
@@ -37,7 +38,7 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 const canAnswer = computed(() => phase.value === 'answering' || phase.value === 'retry')
 /** 正誤が決まった（選択肢を「次へ」に入れかえる） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
@@ -182,8 +183,8 @@ useAutoNext(() => phase.value === 'correct', next)
   white-space: nowrap;
 }
 
-/* 縦向き・幅 999px 以下：選択肢 3 つは横 1 列に入らないので縦 1 列にし、文字が入るよう幅を広げる */
-@media (orientation: portrait), (max-width: 999px) {
+/* 縦向き・幅 949px 以下：選択肢 3 つは横 1 列に入らないので縦 1 列にし、文字が入るよう幅を広げる */
+@media (orientation: portrait), (max-width: 949px) {
   .choices {
     flex-direction: column;
     align-items: center;
