@@ -7,7 +7,9 @@ import { jankenGame } from './janken'
 import { mazeGame } from './maze'
 import { moneyCalcGame } from './money-calc'
 import { numberTouchGame } from './number-touch'
+import { oddOneOutGame } from './odd-one-out'
 import { orderMemoryGame } from './order-memory'
+import { shiritoriGame } from './shiritori'
 import { spotTheDifferenceGame } from './spot-the-difference'
 import { wordSortGame } from './word-sort'
 
@@ -33,4 +35,6 @@ export const GAMES: readonly GameDefinition[] = [
   dotCopyGame,
   moneyCalcGame,
   spotTheDifferenceGame,
+  oddOneOutGame,
+  shiritoriGame,
 ]

@@ -257,6 +257,25 @@
   --spot-mark-halo-width: 12px;
   --spot-mark-dash: 14 10;
 
+  /* ---- なかまはずれ ---- */
+  /* ことばの文字（問題文の基準 48px 以上）。幅が足りないときは盤の中の下限まで縮む（OddOneOutPlay） */
+  --font-size-odd-word: clamp(48px, 5.4vw, 64px);
+  /* ことばのボタンの高さ。仲間の名前と 2 段が 1 画面に収まる高さ */
+  --odd-word-height: clamp(80px, 16vh, 160px);
+  /* 1 列に並べるときのボタンの最大の幅 */
+  --odd-word-stacked-max-width: 640px;
+
+  /* ---- 三文字 しりとり ---- */
+  /* 前後のことば（問題文の基準 48px 以上）。いちばん長い組が横 1 列に入り、文字の盤と 1 画面に収まる大きさ */
+  --font-size-chain-word: clamp(48px, min(5.4vw, 6.8vh), 72px);
+  /* まん中のことば。どこを答えるかがわかるよう大きくする */
+  --font-size-chain-target: calc(var(--font-size-chain-word) * 1.25);
+  /* 文字のボタン。基準の端末では 80px 以上・間隔 24px。高さ 700px 未満の画面でだけ、盤の中の下限まで縮む */
+  --letter-key-width-min: 80px;
+  --letter-key-height: clamp(var(--board-item-min), 32vh - 144px, 88px);
+  --letter-key-row-gap: clamp(var(--board-gap-min), 16vh - 88px, var(--space-m));
+  --font-size-letter-key: clamp(var(--board-font-min), var(--letter-key-height) * 0.6, 56px);
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -287,6 +306,21 @@
 @media (orientation: portrait), (max-width: 999px) {
   :root {
     --money-coin-max-size: min(64px, 12vh);
+  }
+}
+
+/* ことばを 1 列に並べる画面（縦向き・せまい画面）：4 段が 1 画面に収まる高さにする（なかまはずれ） */
+@media (orientation: portrait), (max-width: 599px) {
+  :root {
+    --odd-word-height: clamp(80px, 9vh, 120px);
+  }
+}
+
+/* 縦向き：文字のボタンが 6 段になる分、高さと間隔を詰める（三文字 しりとり） */
+@media (orientation: portrait) {
+  :root {
+    --letter-key-height: clamp(var(--board-item-min), 6.2vh, 88px);
+    --letter-key-row-gap: clamp(var(--board-gap-min), 1.4vh, var(--space-m));
   }
 }
 
