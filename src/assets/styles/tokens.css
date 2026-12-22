@@ -278,6 +278,29 @@
   --letter-key-row-gap: clamp(var(--board-gap-min), 12vh - 58px, 40px);
   --font-size-letter-key: clamp(var(--board-font-min), var(--letter-key-height) * 0.6, 64px);
 
+  /* ---- てんびん ---- */
+  /* 丸い物の直径。てんびんと置き場の 2 段が 1 画面に収まる大きさ */
+  --balance-piece-size: clamp(88px, 50svh - 218px, 170px);
+  /* 物の名前と、皿の案内の文字 */
+  --font-size-balance-name: var(--font-size-body);
+  --balance-name-line-height: 1.3;
+  --font-size-balance-guide: var(--font-size-heading);
+  /* 皿の最大の幅・皿の間隔・置き場の物の間隔 */
+  --balance-pan-max-width: 300px;
+  --balance-pan-gap: var(--space-button-gap);
+  --balance-tray-gap: clamp(24px, 12vw, 140px);
+  /* 皿・棒の厚み、柱の太さ、支えの下の余裕 */
+  --balance-plate-height: 10px;
+  --balance-beam-height: 12px;
+  --balance-post-width: 8px;
+  --balance-foot-clearance: 12px;
+  /* 傾きの角度と、その sin（皿が上下に動く量の計算に使う。角度を変えたら一緒に直す） */
+  --balance-tilt-angle: 10deg;
+  --balance-tilt-ratio: 0.174;
+  --duration-balance-tilt: 600ms;
+  --color-balance-frame: var(--color-text-sub); /* 棒・皿・柱。白地とのコントラスト 9.7:1 */
+  --color-balance-foot: var(--color-border); /* 支え。5.3:1 */
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -326,6 +349,13 @@
   }
 }
 
+/* 縦向き：上の段が 2 行になる分、丸い物を小さくする（てんびん） */
+@media (orientation: portrait) {
+  :root {
+    --balance-piece-size: clamp(80px, 50svh - 260px, 170px);
+  }
+}
+
 /* せまい画面（スマホの縦向き）。文字・ボタンの高さの下限は変えず、余白と並びだけを詰める */
 @media (max-width: 599px) {
   :root {
@@ -350,6 +380,10 @@
     --spot-gap: var(--space-s);
     --spot-mark-width: 5px;
     --spot-mark-halo-width: 10px;
+    /* てんびん：「おもいのは」が幅 360px の皿の案内に入る大きさ */
+    --font-size-balance-name: var(--font-size-small);
+    --font-size-balance-guide: var(--font-size-small);
+    --balance-pan-gap: var(--board-gap-min);
   }
 }
 
@@ -358,6 +392,9 @@
   :root {
     --space-page-y: var(--space-xs);
     --question-padding: var(--space-xs);
+    /* てんびん：てんびんと置き場が、高さ 360px に一緒に入る大きさ */
+    --balance-piece-size: 64px;
+    --balance-pan-max-width: 240px;
   }
 }
 
@@ -366,5 +403,6 @@
     --duration-fast: 0ms;
     --duration-move: 0ms;
     --duration-feedback: 0ms;
+    --duration-balance-tilt: 0ms;
   }
 }
