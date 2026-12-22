@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import BigButton from './BigButton.vue'
 import { useGameSession } from '@/composables/useGameSession'
+import { useQuestionProgress } from '@/composables/useQuestionProgress'
 
 /**
  * 問題の枠。プリントのように上から下へ並べる。基準の端末では 1 問を 1 画面に収め、
  * 収まらない画面（スマホなど）では高さが伸びて、画面全体をスクロールする。
  * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
  * 正誤の表示（AnswerFeedback）は feedback スロットに入れる。中央の枠の真ん中に重ねて出す。
- * 縦向き・幅 999px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
+ * 縦向き・幅 949px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
  */
 const props = defineProps<{
   /** 何問目か（1 から） */
@@ -21,6 +22,9 @@ const props = defineProps<{
 }>()
 
 const session = useGameSession()
+const progress = useQuestionProgress()
+/** 画面に出す問題番号（「おまかせ」の中では、おまかせ全体の番号） */
+const shown = computed(() => progress?.value ?? { current: props.current, total: props.total })
 
 // 次の問題に進んだら、いちばん上から表示する（なめらかなスクロールにしない）
 watch(
@@ -33,8 +37,8 @@ watch(
   <div class="question-frame">
     <header class="header">
       <p class="number">
-        <span class="sr-only">全部で{{ total }}問のうち</span>{{ current }}問目
-        <span class="total" aria-hidden="true">／ {{ total }}問</span>
+        <span class="sr-only">全部で{{ shown.total }}問のうち</span>{{ shown.current }}問目
+        <span class="total" aria-hidden="true">／ {{ shown.total }}問</span>
       </p>
       <h1 class="instruction" :class="{ 'instruction--spaced': spaced }">{{ instruction }}</h1>
       <BigButton v-if="session" variant="secondary" class="quit" @press="session.requestQuit()">
@@ -62,7 +66,7 @@ watch(
   /* 列は画面の幅より広げない（長いことばも枠の中で折り返す） */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  gap: var(--space-s);
+  gap: var(--frame-gap);
   min-height: 100svh;
   padding: var(--space-page-y) var(--space-page-x);
 }
@@ -112,7 +116,7 @@ watch(
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-m);
+  gap: var(--question-gap);
   padding: var(--question-padding);
   background: var(--color-surface);
   border: var(--button-border-width) solid var(--color-border);
@@ -134,15 +138,20 @@ watch(
   pointer-events: none;
 }
 
+/* 消えかけの記号（AnswerFeedback）を、この中に重ねて置く */
+.feedback-layer > :slotted(*) {
+  position: relative;
+}
+
 .answer {
   display: flex;
   align-items: center;
   justify-content: center;
   /* ボタンの押下時の沈み込みと当たり判定の分だけ余裕を持たせる */
-  min-height: calc(var(--button-min-height) + var(--space-s));
+  min-height: calc(var(--button-min-height) + var(--answer-extra));
 }
 
-@media (orientation: portrait), (max-width: 999px) {
+@media (orientation: portrait), (max-width: 949px) {
   .header {
     display: grid;
     grid-template-columns: auto 1fr auto;

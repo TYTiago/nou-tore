@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import LetterBoard from './components/LetterBoard.vue'
 import WordChain from './components/WordChain.vue'
@@ -37,7 +38,7 @@ const nextElement = useTemplateRef<HTMLElement>('nextElement')
 const { reveal } = useRevealInView()
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 /** 正誤が決まった（□ に正解の文字を入れ、文字の盤を「次へ」に入れかえる） */
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 

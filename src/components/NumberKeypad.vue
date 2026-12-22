@@ -119,4 +119,38 @@ function pressClear(): void {
     grid-column: span 3;
   }
 }
+
+/* ヘッダーで低くなったタブレットの横向き：右はしに 0・「1つ けす」「ぜんぶ けす」を縦に並べ、3 段に収める */
+@media (orientation: landscape) and (min-width: 950px) and (max-height: 719px) {
+  .number-keypad {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  /* 問題の置き場所を広く取るため、余白を詰めて「ぜんぶ」が入るぎりぎりの幅にする */
+  .number-keypad > .key {
+    padding: 0;
+  }
+
+  /* 2 行の文字でも、ボタンの高さを数字とそろえる */
+  .number-keypad > .key--action {
+    line-height: 1.15;
+  }
+
+  .number-keypad > .key--zero,
+  .number-keypad > .key--action {
+    grid-column: 7 / span 2;
+  }
+
+  .number-keypad > .key--zero {
+    grid-row: 1;
+  }
+
+  .number-keypad > .key--delete {
+    grid-row: 2;
+  }
+
+  .number-keypad > .key--clear {
+    grid-row: 3;
+  }
+}
 </style>

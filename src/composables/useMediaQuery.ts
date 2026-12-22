@@ -7,8 +7,12 @@ import { onScopeDispose, readonly, ref, type Ref } from 'vue'
 /** せまい画面（スマホの縦向き） */
 export const NARROW_SCREEN_QUERY = '(max-width: 599px)'
 
-/** 縦向き・幅 999px 以下（横に並べず、上から下へ 1 列に並べる画面） */
-export const STACKED_LAYOUT_QUERY = '(orientation: portrait), (max-width: 999px)'
+/** 縦向き・幅 949px 以下（横に並べず、上から下へ 1 列に並べる画面） */
+export const STACKED_LAYOUT_QUERY = '(orientation: portrait), (max-width: 949px)'
+
+/** ヘッダーで低くなったタブレットの横向き（Chrome で開いた基準の端末。21cm × 11.3cm） */
+export const SHORT_TABLET_QUERY =
+  '(orientation: landscape) and (min-width: 950px) and (max-height: 719px)'
 
 /** メディアクエリが合うかどうか。画面の大きさ・向きが変わると更新される */
 export function useMediaQuery(query: string): Readonly<Ref<boolean>> {

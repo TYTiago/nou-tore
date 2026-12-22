@@ -127,8 +127,8 @@ function confirmReset(): void {
   white-space: nowrap;
 }
 
-/* 縦向き・幅 999px 以下：1 件を 2 行にする（ゲーム名／成績と「途中まで」） */
-@media (orientation: portrait), (max-width: 999px) {
+/* 縦向き・幅 949px 以下：1 件を 2 行にする（ゲーム名／成績と「途中まで」） */
+@media (orientation: portrait), (max-width: 949px) {
   .record {
     grid-template-columns: auto auto;
     grid-template-areas:

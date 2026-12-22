@@ -12,6 +12,7 @@ import { numberTouchGame } from './number-touch'
 import { oddOneOutGame } from './odd-one-out'
 import { oppositeWordGame } from './opposite-word'
 import { orderMemoryGame } from './order-memory'
+import { randomMixGame } from './random-mix'
 import { shiritoriGame } from './shiritori'
 import { spotTheDifferenceGame } from './spot-the-difference'
 import { wordSortGame } from './word-sort'
@@ -27,6 +28,7 @@ export const DEFAULT_SCORE_LABEL = '正解'
  * 追加の手順は .claude/skills/add-game/SKILL.md を参照。
  */
 export const GAMES: readonly GameDefinition[] = [
+  randomMixGame,
   addSubGame,
   wordSortGame,
   mazeGame,

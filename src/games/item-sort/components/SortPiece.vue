@@ -128,6 +128,19 @@ defineProps<{
   }
 }
 
+/* ヘッダーで低くなったタブレットの横向き：基準の端末と同じく、絵の下に名前を書く */
+@media (orientation: landscape) and (min-width: 950px) and (max-height: 719px) {
+  .sort-piece {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .icon {
+    height: auto;
+    padding: calc(var(--space-xs) / 2) 0 0;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

@@ -6,6 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
 import { useGameSession } from '@/composables/useGameSession'
+import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
 import {
@@ -54,7 +55,7 @@ function boardElement(): Element | null {
 }
 
 const isLast = computed(() => index.value >= questions.length - 1)
-const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
+const nextLabel = useNextLabel(isLast)
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 
 const instruction = computed(() => {

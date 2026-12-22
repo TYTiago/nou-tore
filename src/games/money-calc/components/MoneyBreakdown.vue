@@ -43,14 +43,14 @@ const pieces = computed(() => breakDownYen(props.amount))
   /* 横に --columns 枚並ぶ大きさ。小さくなりすぎるときは折り返す */
   --coin-size: clamp(
     var(--money-coin-min-size),
-    (100cqi - var(--space-xs) * (var(--columns) - 1)) / var(--columns),
+    (100cqi - var(--money-coin-gap) * (var(--columns) - 1)) / var(--columns),
     var(--money-coin-max-size)
   );
 
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-xs);
+  gap: var(--space-xs) var(--money-coin-gap);
 }
 
 /* 枚数の文字が硬貨より広いとき（小さい画面）は、文字の幅に広げる */

@@ -301,7 +301,7 @@ describe('MoneyCalcPlay', () => {
     expect(wrapper.get('.answer-row').findComponent(MoneyAnswerBox).exists()).toBe(true)
   })
 
-  it('縦向き・幅 999px 以下では、こたえ欄をテンキーの上（中央の枠の中）に 1 つだけ出す', () => {
+  it('縦向き・幅 949px 以下では、こたえ欄をテンキーの上（中央の枠の中）に 1 つだけ出す', () => {
     stubMatchMedia(true)
     const wrapper = mountPlay(1)
     const boxes = wrapper.findAllComponents(MoneyAnswerBox)

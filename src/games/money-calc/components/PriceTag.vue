@@ -48,4 +48,11 @@ defineProps<{
 .coins {
   margin-top: var(--space-xs);
 }
+
+/* ヘッダーで低くなったタブレットの横向き：硬貨が 3 枚ずつ並ぶ幅を取る */
+@media (orientation: landscape) and (min-width: 950px) and (max-height: 719px) {
+  .price-tag {
+    padding-inline: 0;
+  }
+}
 </style>
