@@ -21,6 +21,14 @@ describe('QuestionFrame', () => {
     ).toContain('instruction--spaced')
   })
 
+  it('reserveInstruction を渡すと、見えない文で高さを取っておく。省略すると何も足さない', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).find('.instruction-reserve').exists()).toBe(false)
+    const wrapper = mount(QuestionFrame, { props: { ...PROPS, reserveInstruction: 'ながい ぶん' } })
+    expect(wrapper.get('.instruction-text').text()).toBe(PROPS.instruction)
+    expect(wrapper.get('.instruction-reserve').text()).toBe('ながい ぶん')
+    expect(wrapper.get('.instruction-reserve').attributes('aria-hidden')).toBe('true')
+  })
+
   it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
     const wrapper = mount(QuestionFrame, {
       props: PROPS,

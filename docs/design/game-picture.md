@@ -75,6 +75,7 @@ TopView.vue
 | てんびん | `balance-scale/BalanceScalePicture.vue` | 左の皿に 🐈、右の皿に 🐘 が丸の中に入ってのり、右へ傾いたてんびん | なし |
 | はんたい ことば | `opposite-word/OppositeWordPicture.vue` | 角の丸い四角のカード 2 枚に「大」「小」を書き、間に左右の向きの矢印を描く | なし |
 | しわけ | `item-sort/ItemSortPicture.vue` | 貼り紙の付いた箱 2 つ（りんごの絵・はぐるまの絵）と、その下にりんご 1 つ | `ItemIcon` × 3 |
+| 絵あわせ | `picture-match/PictureMatchPicture.vue` | 横に並べたカード 4 まい。1・3 まい目は表（🍎）、2・4 まい目は裏（青地に白い線の四角） | なし |
 | おまかせ | `random-mix/RandomMixPicture.vue` | 少しずつ傾けて重ねたカード 3 枚に「＋」「？」「あ」を書く | なし |
 
 - HTML で並べる絵（じゃんけん・お買い物計算・まちがいさがし）は、いちばん外側を `span`（`display: flex`・中央ぞろえ）にし、中の絵の大きさは枠の高さに対する割合（`cqh`）で決める（枠に `container-type: size` を付ける。6 章）

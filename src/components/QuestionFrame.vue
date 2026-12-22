@@ -19,6 +19,11 @@ const props = defineProps<{
   instruction: string
   /** 指示文を分かち書き（ことばの間に空白）で書いたとき true。空白の所だけで改行する */
   spaced?: boolean
+  /**
+   * この文が入る高さを、指示文の場所に先に取っておく。
+   * 途中で指示文が変わるゲームで、いちばん長い文を渡すと、行数が変わっても問題の位置が動かない
+   */
+  reserveInstruction?: string
 }>()
 
 const session = useGameSession()
@@ -40,7 +45,16 @@ watch(
         <span class="sr-only">全部で{{ shown.total }}問のうち</span>{{ shown.current }}問目
         <span class="total" aria-hidden="true">／ {{ shown.total }}問</span>
       </p>
-      <h1 class="instruction" :class="{ 'instruction--spaced': spaced }">{{ instruction }}</h1>
+      <h1
+        class="instruction"
+        :class="{ 'instruction--spaced': spaced, 'instruction--reserved': reserveInstruction }"
+      >
+        <template v-if="reserveInstruction">
+          <span class="instruction-text">{{ instruction }}</span>
+          <span class="instruction-reserve" aria-hidden="true">{{ reserveInstruction }}</span>
+        </template>
+        <template v-else>{{ instruction }}</template>
+      </h1>
       <BigButton v-if="session" variant="secondary" class="quit" @press="session.requestQuit()">
         やめる
       </BigButton>
@@ -103,6 +117,21 @@ watch(
 /* 分かち書きの指示文は、空白の所だけで改行する（「と／どけてください」のように切れないように） */
 .instruction--spaced {
   word-break: keep-all;
+}
+
+/* 指示文と、高さを取っておくための見えない文を、同じ場所に重ねる（高いほうに合わせて高さが決まる） */
+.instruction--reserved {
+  display: grid;
+  align-items: center;
+}
+
+.instruction-text,
+.instruction-reserve {
+  grid-area: 1 / 1;
+}
+
+.instruction-reserve {
+  visibility: hidden;
 }
 
 .quit {

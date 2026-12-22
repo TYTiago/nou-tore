@@ -20,5 +20,5 @@
 
 - フォントは端末の標準フォント（Android では Noto Sans CJK JP）を使う。フォントファイルは同梱しない。変更した場合はここに記録する
 - 記号（▶ ○ △ ◀）は文字として表示しており、画像素材ではない
-- めいろのくだもの（🍎 🍊 🍇 🍑 🍌 🍓 🍉 🍒 🍈 🍍）と、てんびんの物（`src/games/balance-scale/data.ts` の 19 個。🚂 🐘 🚗 など）は端末の絵文字フォント（Android では Noto Color Emoji）で表示しており、フォントファイルや画像は同梱しない
+- めいろのくだもの（🍎 🍊 🍇 🍑 🍌 🍓 🍉 🍒 🍈 🍍）と、てんびんの物（`src/games/balance-scale/data.ts` の 19 個。🚂 🐘 🚗 など）、絵あわせの絵（`src/games/picture-match/data.ts` の 22 個。🍎 🐶 ☂️ など）は端末の絵文字フォント（Android では Noto Color Emoji）で表示しており、フォントファイルや画像は同梱しない
 - npm パッケージのライセンスは `package.json` の依存関係で管理し、ここには記載しない

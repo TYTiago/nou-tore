@@ -354,6 +354,14 @@
   --color-item-white: #ffffff;
   --color-item-dark: #4a4a4a;
 
+  /* ---- 絵あわせ ---- */
+  /* カードの最小の幅（ひらがな 3 文字と枠が入る）・最小の高さ（絵・名前・枠が入る）・上限 */
+  --picture-match-card-min-width: 96px;
+  --picture-match-card-min-height: 88px;
+  --picture-match-card-max: 220px;
+  /* カードの間隔。広げた当たり判定どうしの間が 24px 残る */
+  --picture-match-gap: calc(var(--hit-area-extra) * 2 + var(--space-m));
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -514,6 +522,8 @@
     /* しわけ：箱を左に積む */
     --font-size-sort-label: 32px;
     --sort-content-size: 36px;
+    /* 絵あわせ：カード 3 段と間隔 24px が、高さ 517px の画面に収まる高さ */
+    --picture-match-card-min-height: 80px;
   }
 }
 
