@@ -7,6 +7,7 @@ import { useGameSession } from '@/composables/useGameSession'
  * 問題の枠。プリントのように上から下へ並べる。基準の端末では 1 問を 1 画面に収め、
  * 収まらない画面（スマホなど）では高さが伸びて、画面全体をスクロールする。
  * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
+ * 正誤の表示（AnswerFeedback）は feedback スロットに入れる。中央の枠の真ん中に重ねて出す。
  * 縦向き・幅 999px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
  */
 const props = defineProps<{
@@ -43,6 +44,10 @@ watch(
 
     <main class="question">
       <slot />
+      <!-- 正誤の表示。問題の真ん中に重ね、下の問題や盤の操作はさまたげない -->
+      <div class="feedback-layer">
+        <slot name="feedback" />
+      </div>
     </main>
 
     <section class="answer">
@@ -102,6 +107,7 @@ watch(
 }
 
 .question {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -111,6 +117,21 @@ watch(
   background: var(--color-surface);
   border: var(--button-border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
+}
+
+/*
+ * 正誤の記号の置き場所（中央の枠の内側いっぱい）。中身は縦横いっぱいに広げる。
+ * 記号を下の問題の色とかけ合わせて描くため、z-index などで重なりの層を分けない
+ * （中央の枠の最後の子なので、何もしなくても問題の上に描かれる）
+ */
+.feedback-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* 記号の大きさで行が伸びて、枠の外にはみ出さないようにする */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: var(--question-padding);
+  pointer-events: none;
 }
 
 .answer {

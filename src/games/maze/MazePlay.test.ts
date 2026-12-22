@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
+import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { AUTO_NEXT_LOCK_MS, AUTO_NEXT_MS } from '@/composables/useAutoNext'
 import MazePlay from './MazePlay.vue'
 import MazeBoard from './components/MazeBoard.vue'
 import { cellCenter, findPath } from './logic'
 import type { Cell, Maze, MazePosition } from './types'
 
-function mountPlay(questionCount: number, level: string | null = 'beginner') {
+function mountPlay(questionCount: number, level: string | null = 'easy') {
   return mount(MazePlay, { props: { level, questionCount } })
 }
 
@@ -93,10 +95,10 @@ describe('MazePlay', () => {
     expect(positionOf(wrapper)).toEqual(cellCenter(start))
   })
 
-  it('ゴールすると「とどきました！」を出し、answer(true) を 1 回だけ通知する', async () => {
+  it('ゴールすると○を出し、answer(true) を 1 回だけ通知する', async () => {
     const wrapper = mountPlay(2)
     await dragToGoal(wrapper)
-    expect(wrapper.text()).toContain('とどきました！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
     expect(boardOf(wrapper).props('reached')).toBe(true)
     expect(boardOf(wrapper).props('disabled')).toBe(true)
     expect(wrapper.emitted('answer')).toEqual([[true]])
@@ -122,7 +124,7 @@ describe('MazePlay', () => {
     expect(wrapper.emitted('answer')).toBeUndefined()
     await release(wrapper)
     expect(wrapper.emitted('answer')).toEqual([[true]])
-    expect(wrapper.text()).toContain('とどきました！')
+    expect(wrapper.findComponent(AnswerFeedback).props('correct')).toBe(true)
   })
 
   it('ボタンの押下表示中は、くだものを動かせない', async () => {
@@ -173,9 +175,33 @@ describe('MazePlay', () => {
     expect(wrapper.emitted('finish')).toHaveLength(1)
   })
 
-  it('中級のめいろは横 6 × 縦 4', () => {
-    const wrapper = mountPlay(1, 'intermediate')
+  it('ゴールすると、「次へ」を押さなくても次の問題へ進み、最後は finish を 1 回だけ通知する', async () => {
+    const wrapper = mountPlay(2)
+    await dragToGoal(wrapper)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS)
+    expect(wrapper.text()).toContain('2問目')
+    expect(positionOf(wrapper)).toEqual({
+      x: mazeOf(wrapper).start.col,
+      y: mazeOf(wrapper).start.row,
+    })
+
+    // 自動で進んだ直後のロックが終わるのを待つ
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_LOCK_MS)
+    await dragToGoal(wrapper)
+    await vi.advanceTimersByTimeAsync(AUTO_NEXT_MS * 3)
+    expect(wrapper.emitted('answer')).toEqual([[true], [true]])
+    expect(wrapper.emitted('finish')).toHaveLength(1)
+  })
+
+  it('ふつうのめいろは横 6 × 縦 4', () => {
+    const wrapper = mountPlay(1, 'normal')
     expect(mazeOf(wrapper).cols).toBe(6)
+    expect(mazeOf(wrapper).rows).toBe(4)
+  })
+
+  it('むずかしいのめいろは横 8 × 縦 4', () => {
+    const wrapper = mountPlay(1, 'hard')
+    expect(mazeOf(wrapper).cols).toBe(8)
     expect(mazeOf(wrapper).rows).toBe(4)
   })
 })

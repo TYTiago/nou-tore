@@ -34,6 +34,7 @@ provideGameSession({
   requestQuit: () => {
     quitDialogOpen.value = true
   },
+  paused: quitDialogOpen,
 })
 
 function onAnswer(isCorrect: boolean): void {

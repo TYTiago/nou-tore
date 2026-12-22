@@ -100,19 +100,46 @@
   --shadow-card-lifted: 0 10px 18px rgb(0 0 0 / 30%);
   --card-lift: -8px; /* 選んだカードを持ち上げる量 */
 
+  /* ---- 正誤の表示（問題の真ん中に重ねる○・△。置き場所の高さに対する割合と上限） ---- */
+  --feedback-mark-size: min(90%, 440px);
+  /* 記号の下に正解を出すとき（その分だけ記号を小さくする） */
+  --feedback-mark-size-with-answer: min(60%, 320px);
+
   /* ---- 計算（式と選択肢ボタン） ---- */
   /* 式は画面の主役。問題文の基準（48px）より大きくする */
   --font-size-equation: clamp(64px, 14vh, 128px);
   /* 選択肢の数字も問題文と同じ 48px 以上 */
   --font-size-choice: clamp(48px, 7vh, 64px);
-  /* 2 けたの数が入り、3 つ＋「次へ」が横 1 列に収まる幅 */
-  --choice-button-width: clamp(160px, 16vw, 220px);
+  /* 足し算・引き算の選択肢ボタン。問題の枠を小さくした分だけ大きくし、3 つが横 1 列に収まる幅にする
+     （「次へ」は選択肢と入れかえて出すので、同じ列には並ばない） */
+  --choice-button-width: clamp(200px, 25vw, 320px);
+  --choice-button-height: clamp(120px, 26vh, 240px);
+  --font-size-choice-large: clamp(64px, 12vh, 112px);
 
   /* ---- 計算のきごう（記号のボタン） ---- */
-  /* 記号は 1 文字なので数字の選択肢より狭くし、4 つ＋「結果を見る」が 1024×768 でも横 1 列に収まる幅 */
-  --sign-button-width: clamp(128px, 12vw, 180px);
+  /* 足し算・引き算と同じく、問題の枠を小さくした分だけ大きくする。4 つが横 1 列に収まる幅
+     （「次へ」は記号のボタンと入れかえて出すので、同じ列には並ばない）。高さは足し算・引き算の選択肢と同じ */
+  --sign-button-width: clamp(160px, 20vw, 260px);
+  --sign-button-height: var(--choice-button-height);
   /* ＋と×、−と÷を見まちがえないよう、数字の選択肢より大きくする */
-  --font-size-sign: clamp(56px, 9vh, 80px);
+  --font-size-sign: clamp(64px, 13vh, 120px);
+
+  /* ---- とけいよみ ---- */
+  /* 選択肢の時刻（問題文の基準 48px 以上）。「12時55分」が 3 つ 1024×768 で横 1 列に収まる大きさ */
+  --font-size-clock-choice: clamp(48px, 6.3vh, 56px);
+  /* 「12時55分」が入る幅。3 つとも同じ幅 */
+  --clock-choice-width: clamp(272px, 28vw, 340px);
+  /* 広い画面で時計が大きくなりすぎないようにする上限 */
+  --clock-max-size: 480px;
+  /* 時計の置き場所の最小の高さ（置き場所は内容の高さを持たないため） */
+  --clock-board-min-height: min(320px, var(--board-max-height));
+  --color-clock-face: var(--color-surface);
+  --color-clock-rim: var(--color-text);
+  --color-clock-tick: var(--color-text-sub); /* 白地とのコントラスト 9.7:1 */
+  --color-clock-number: var(--color-text); /* 17:1 */
+  --color-clock-hour-hand: var(--color-text); /* 17:1 */
+  /* 長い針。短い針と太さ・長さに加えて色でも区別する（6.4:1） */
+  --color-clock-minute-hand: var(--color-primary);
 
   /* ---- めいろ ---- */
   /* 1 マスの基準の大きさ（maze.md：80px 以上）。置き場所の最小の高さに使う */
@@ -136,24 +163,15 @@
 
   /* ---- じゃんけん ---- */
   /* 中央の手の絵（の上限）。画面の主役として大きく。置き場所に収まらないときは、収まる大きさまで縮む */
-  --janken-hand-size: clamp(120px, 24vh, 220px);
-  /* 中央の手の名前（問題文と同じ 48px 以上。「チョキ」が手の枠の幅をこえないよう、回答ボタンより小さめ） */
-  --font-size-hand-name: clamp(48px, 6.3vh, 56px);
-  /* 回答ボタン。画面の下の主役として大きくし、3 つを中央にまとめる */
-  --janken-choice-width: clamp(220px, 24vw, 300px);
-  --janken-choice-height: clamp(140px, 20vh, 180px);
-  /* 回答ボタンの中の手の絵 */
-  --janken-choice-icon-size: clamp(56px, 9vh, 88px);
+  --janken-hand-size: clamp(120px, 28vh, 260px);
+  /* 回答の丸いボタンの直径。画面の下の主役として大きくし、3 つを中央にまとめる */
+  --janken-choice-size: clamp(140px, 20vh, 180px);
   /* 問題ごとの指示の「かって」「まけて」「あいこ」（問題文と同じ 48px 以上） */
   --font-size-instruction-emphasis: clamp(48px, 6.5vh, 56px);
-  --color-janken-hand-fill: #f7dcc0;
   /* 手の絵の最小（横向き）。ブラウザのバーで高さが減った基準の端末でもスクロールにならない大きさ */
   --janken-hand-min: 80px;
   /* 手の絵の最小（縦向き・せまい画面）。高さが余るので大きく見せる */
   --janken-hand-min-portrait: 140px;
-  /* 押せないボタンの中の手の塗り（ボタンの灰色に合わせる） */
-  --color-janken-hand-fill-disabled: #eeece8;
-  --color-janken-hand-line: var(--color-text); /* 白地とのコントラスト 17:1 */
 
   /* ---- すうじタッチ ---- */
   /* 数字のボタンの直径。マスに収まる最大にするが、この範囲におさめる（下限はボタンの高さの基準） */
@@ -174,6 +192,163 @@
      押せるボタン（青・オレンジ）と見まちがえないよう、別の色にする */
   --order-memory-lit-bg: #b45309;
 
+  /* ---- 点図形のまね ---- */
+  /* 描く盤の点の間かくの基準（elderly-ui.md：80px 以上）。置き場所の最小の高さに使う */
+  --dot-copy-spacing-standard: 80px;
+  /* 3×3 などで点の間かくが大きくなりすぎないようにする上限 */
+  --dot-copy-spacing-max: 160px;
+  /* 盤の名前（「おてほん」「ここに かく」）の高さ（低い画面では縦書きの幅） */
+  --dot-copy-label-line-height: 1.2;
+  --dot-copy-label-size: calc(
+    var(--font-size-small) * var(--dot-copy-label-line-height) + var(--space-xs)
+  );
+  --color-dot-copy-dot: var(--color-text-sub); /* 白地 9.7:1、描く盤の地 約 8.3:1 */
+  --color-dot-copy-model-line: var(--color-text); /* お手本の線・できたあとの線。白地 17:1 */
+  --color-dot-copy-drawn-line: var(--color-primary); /* 描いた線。描く盤の地 約 5.8:1 */
+  --color-dot-copy-selected: var(--color-primary); /* 選んだ点（大きさと輪でも区別する） */
+  --color-dot-copy-draw-bg: var(--color-slot-bg); /* 描く盤の地（お手本の白地と区別する） */
+
+  /* ---- テンキー（NumberKeypad） ---- */
+  /* 数字（問題文の基準 48px 以上）。768 でボタンの高さが最小の高さとほぼ同じになり、4 段が中央に収まる */
+  --font-size-keypad: clamp(48px, 6.3vh, 56px);
+  /* マスの幅。「ぜんぶ」（28px で 84px）が左右の余白と線を足しても入る */
+  --keypad-key-width: clamp(112px, 12vw, 140px);
+  /* ボタン同士の間隔（ルールの下限 24px）。--space-button-gap より狭くして 4 段を収める */
+  --keypad-gap: var(--space-m);
+  --keypad-width: calc(var(--keypad-key-width) * 3 + var(--keypad-gap) * 2);
+
+  /* ---- おかいもの けいさん ---- */
+  /* 値札の値段・出したお金・こたえ欄の数字（問題文の基準 48px 以上） */
+  --font-size-money: clamp(48px, 7vh, 64px);
+  /* こたえ欄の枠の内側の幅（4 けた分。ch はこたえ欄の文字の大きさで決まる） */
+  --money-answer-box-width: 4.6ch;
+  --color-price-tag-bg: var(--color-surface);
+  /* 押せるものと区別するため、影は付けない。白地とのコントラスト 5.3:1 */
+  --color-price-tag-border: var(--color-border);
+  /* プリントの解答欄のように白地と区別する（黒い数字とのコントラスト 15:1 以上） */
+  --color-answer-box-bg: var(--color-slot-bg);
+  /* お札・硬貨の絵（自作の SVG）。硬貨 1 枚の大きさの範囲。実際の大きさは置き場所の幅で決める（MoneyBreakdown） */
+  --money-coin-min-size: 40px;
+  /* 768 で 92px。種類が 4 つまでの値札（硬貨 2 段）が、計算の式の場所を残して左の列に収まる */
+  --money-coin-max-size: min(96px, 12vh);
+  /* 硬貨の地の色。中の数字（--color-text）とのコントラストはどれも 5:1 以上 */
+  --color-coin-gold: #d6b149; /* 500円玉 */
+  --color-coin-silver: #c6cad0; /* 100円玉・50円玉 */
+  --color-coin-copper: #c47a45; /* 10円玉（5.1:1） */
+  --color-coin-brass: #e2c35c; /* 5円玉 */
+  --color-coin-aluminum: #f1f2f4; /* 1円玉 */
+  /* 縁取り。白地とのコントラスト 5.3:1（白い 1円玉も形がわかる） */
+  --color-coin-rim: var(--color-border);
+  --color-bill-bg: #dbe8f1; /* 1000円札 */
+  --color-bill-border: var(--color-border);
+
+  /* ---- まちがいさがし ---- */
+  /* A と B の絵の間 */
+  --spot-gap: var(--space-m);
+  /* 絵 1 まいの最小の高さ。入らない画面では盤の上限（--board-max-height）まで縮む */
+  --spot-picture-min-height: 280px;
+  /* 見つけた ○（赤ペンの丸の色）。下に敷く白い線とのコントラスト 5.6:1 */
+  --color-spot-found: #d1001c;
+  /* 「こたえを 見る」で出す点線の印（白い線とのコントラスト 6.4:1。点線の形でも見つけた ○ と区別する） */
+  --color-spot-missed: var(--color-primary);
+  /* 印の下に敷く白い線（どんな色の絵の上でも印が見えるように） */
+  --color-spot-halo: #ffffff;
+  --spot-mark-width: 6px;
+  --spot-mark-halo-width: 12px;
+  --spot-mark-dash: 14 10;
+
+  /* ---- なかまはずれ ---- */
+  /* ことばの文字（問題文の基準 48px 以上）。幅が足りないときは盤の中の下限まで縮む（OddOneOutPlay） */
+  --font-size-odd-word: clamp(48px, 5.4vw, 64px);
+  /* ことばのボタンの高さ。仲間の名前と 2 段が 1 画面に収まる高さ */
+  --odd-word-height: clamp(80px, 16vh, 160px);
+  /* 1 列に並べるときのボタンの最大の幅 */
+  --odd-word-stacked-max-width: 640px;
+
+  /* ---- 三文字 しりとり ---- */
+  /* 前後のことば（問題文の基準 48px 以上）。いちばん長い組が横 1 列に入り、文字の盤と 1 画面に収まる大きさ */
+  --font-size-chain-word: clamp(48px, min(5.4vw, 6.8vh), 72px);
+  /* まん中のことば。どこを答えるかがわかるよう大きくする */
+  --font-size-chain-target: calc(var(--font-size-chain-word) * 1.25);
+  /* 文字のボタン（6 列 × 3 段）。となりを押しまちがえないよう、画面に入るだけ大きく・間隔も広くする。
+     高さ 600px 以上の画面では 80px 以上。低い画面でだけ、盤の中の下限まで縮む */
+  --letter-key-width-min: 80px;
+  --letter-key-column-gap-max: 40px;
+  --letter-key-height: clamp(var(--board-item-min), 24vh - 62px, 128px);
+  --letter-key-row-gap: clamp(var(--board-gap-min), 12vh - 58px, 40px);
+  --font-size-letter-key: clamp(var(--board-font-min), var(--letter-key-height) * 0.6, 64px);
+
+  /* ---- てんびん ---- */
+  /* 丸い物の直径。てんびんと置き場の 2 段が 1 画面に収まる大きさ */
+  --balance-piece-size: clamp(88px, 50svh - 218px, 170px);
+  /* 物の名前と、皿の案内の文字 */
+  --font-size-balance-name: var(--font-size-body);
+  --balance-name-line-height: 1.3;
+  --font-size-balance-guide: var(--font-size-heading);
+  /* 皿の最大の幅・皿の間隔・置き場の物の間隔 */
+  --balance-pan-max-width: 300px;
+  --balance-pan-gap: var(--space-button-gap);
+  --balance-tray-gap: clamp(24px, 12vw, 140px);
+  /* 皿・棒の厚み、柱の太さ、支えの下の余裕 */
+  --balance-plate-height: 10px;
+  --balance-beam-height: 12px;
+  --balance-post-width: 8px;
+  --balance-foot-clearance: 12px;
+  /* 傾きの角度と、その sin（皿が上下に動く量の計算に使う。角度を変えたら一緒に直す） */
+  --balance-tilt-angle: 10deg;
+  --balance-tilt-ratio: 0.174;
+  --duration-balance-tilt: 600ms;
+  --color-balance-frame: var(--color-text-sub); /* 棒・皿・柱。白地とのコントラスト 9.7:1 */
+  --color-balance-foot: var(--color-border); /* 支え。5.3:1 */
+
+  /* ---- はんたい ことば ---- */
+  /* 問題のことば。画面の主役として、選択肢より大きくする */
+  --font-size-opposite-prompt: clamp(72px, 16vh, 144px);
+  /* 選択肢のことば（問題文の基準 48px 以上）。「柔らかい」が 3 列の 1 つに入る大きさ */
+  --font-size-opposite-choice: clamp(48px, 5.4vw, 64px);
+  /* 選択肢のボタンの高さ。ふりがなの行を含む */
+  --opposite-choice-height: clamp(128px, 20vh, 180px);
+  /* 正解を見せるとき、問題のことばと正解が重ならない高さ（それぞれ、ふりがなの行と枠の線を含む） */
+  --opposite-revealed-min-height: calc(
+    var(--font-size-opposite-prompt) * 1.8 + var(--font-size-question) * 1.2 + 50px
+  );
+
+  /* ---- しわけ ---- */
+  /* 箱の高さ。貼り紙と、入った品物の小さい絵が入る高さ */
+  --sort-box-height: clamp(132px, 19vh, 180px);
+  /* せまい画面で、貼り紙に絵も入る箱（2 行）の高さ */
+  --sort-box-height-two-lines: 88px;
+  /* 貼り紙の文字（問題文の基準 48px 以上）。箱の幅に入らないときは盤の中の下限まで縮む（ItemSortBoard） */
+  --font-size-sort-label: 48px;
+  /* 箱に入った品物の絵 */
+  --sort-content-size: 44px;
+  /* 品物 1 個の高さの基準（elderly-ui.md：80px 以上）と上限 */
+  --sort-piece-standard: 80px;
+  --sort-piece-max-height: 180px;
+  /* 段ボール箱。貼り紙は白地に黒い文字（17:1） */
+  --color-sort-box-bg: #e2c79f;
+  --color-sort-box-border: #7a5a30;
+  --color-sort-label-bg: var(--color-surface);
+  /* 品物の絵の色（自作の SVG）。輪かくはどれも --color-text で描き、色だけで見分けさせない */
+  --color-item-red: #d9453d;
+  --color-item-orange: #ef8e2c;
+  --color-item-yellow: #f2c84b;
+  --color-item-green: #5f9e45;
+  --color-item-purple: #8a5fb0;
+  --color-item-pink: #f3a6b8;
+  --color-item-blue: #5b93cf;
+  --color-item-brown: #8f5f3a;
+  --color-item-wood: #d9aa6c;
+  --color-item-metal: #b8c0c8;
+  --color-item-white: #ffffff;
+  --color-item-dark: #4a4a4a;
+
+  /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
+  --game-picture-ratio: 16 / 9;
+  --game-picture-radius: 8px;
+  --game-picture-padding: var(--space-s); /* ゲームのボタンの左右の余白 */
+  --game-picture-width-row: 40%; /* せまい画面で、絵を左・タイトルを右に並べるときの絵の幅 */
+
   /* ---- 下に続きがあることを示す影と印（ScrollMoreHint） ---- */
   --scroll-hint-height: 28px;
   --scroll-hint-mark-size: 16px;
@@ -184,12 +359,58 @@
   --focus-ring: 4px solid var(--color-focus);
   --duration-fast: 120ms;
   --duration-move: 200ms; /* めいろで、タップで進むとき・おみせに入るときの移動 */
+  --duration-feedback: 200ms; /* 正誤の記号が出るとき・消えるとき */
 }
 
 /* 縦向き：式の文字を画面の幅に合わせる（高さで決めると、縦長の画面で式が横幅に入らないほど大きくなるため） */
 @media (orientation: portrait) {
   :root {
     --font-size-equation: clamp(56px, 9vw, 128px);
+  }
+}
+
+/* 縦に並べる画面（縦向き・幅 999px 以下）：硬貨を 1 段に並べ、値札の高さを抑える（おかいもの けいさん） */
+@media (orientation: portrait), (max-width: 999px) {
+  :root {
+    --money-coin-max-size: min(64px, 12vh);
+  }
+}
+
+/* ことばを 1 列に並べる画面（縦向き・せまい画面）：4 段が 1 画面に収まる高さにする（なかまはずれ） */
+@media (orientation: portrait), (max-width: 599px) {
+  :root {
+    --odd-word-height: clamp(80px, 9vh, 120px);
+  }
+}
+
+/* 縦向き：しりとりを縦に並べる分、文字のボタンの高さと間隔を画面の高さに合わせる（三文字 しりとり） */
+@media (orientation: portrait) {
+  :root {
+    --letter-key-height: clamp(80px, 11vh, 128px);
+    --letter-key-row-gap: clamp(var(--space-m), 3.4vh, 40px);
+  }
+}
+
+/* 縦向き：上の段が 2 行になる分、丸い物を小さくする（てんびん） */
+@media (orientation: portrait) {
+  :root {
+    --balance-piece-size: clamp(80px, 50svh - 260px, 170px);
+  }
+}
+
+/* 幅 999px 以下：選択肢を縦に並べる分、問題のことばを小さくする（はんたい ことば） */
+@media (max-width: 999px) {
+  :root {
+    --font-size-opposite-prompt: 72px;
+  }
+}
+
+/* 縦向き：問題のことばの大きさを画面の幅で決め（高さで決めると横にはみ出すため）、
+   選択肢を縦に 3 つ並べる分、ボタンの高さを抑える（はんたい ことば） */
+@media (orientation: portrait) {
+  :root {
+    --font-size-opposite-prompt: clamp(56px, 18vw, 144px);
+    --opposite-choice-height: 128px;
   }
 }
 
@@ -203,9 +424,32 @@
     --font-size-equation: clamp(48px, 13vw, 64px);
     --font-size-result: clamp(56px, 15vw, 72px);
     --choice-button-width: 100%;
-    --janken-choice-width: 100%;
-    --janken-choice-height: 96px;
-    --janken-choice-icon-size: 64px;
+    --choice-button-height: var(--button-min-height);
+    /* 記号を 2 × 2 に並べ、幅 360px にも入る幅 */
+    --sign-button-width: clamp(128px, 38vw, 200px);
+    --font-size-sign: clamp(56px, 9vh, 80px);
+    --font-size-choice-large: var(--font-size-choice);
+    --janken-choice-size: 112px;
+    /* 三文字 しりとり：横は 6 列で約 49px になるので、高さと上下の間隔で押しやすくする */
+    --letter-key-height: clamp(56px, 9vh, 80px);
+    --letter-key-row-gap: clamp(var(--space-s), 2.6vh, var(--space-m));
+    --font-size-letter-key: clamp(var(--board-font-min), 9vw, 40px);
+    /* はんたい ことば：縦に 3 つ並べる分、ふりがなの行が入る最小の高さにする */
+    --opposite-choice-height: 112px;
+    /* まちがいさがし：縦に並べた絵を少しでも大きくする */
+    --spot-gap: var(--space-s);
+    --spot-mark-width: 5px;
+    --spot-mark-halo-width: 10px;
+    /* てんびん：「おもいのは」が幅 360px の皿の案内に入る大きさ */
+    --font-size-balance-name: var(--font-size-small);
+    --font-size-balance-guide: var(--font-size-small);
+    --balance-pan-gap: var(--board-gap-min);
+    /* しわけ：箱を縦に積む分、1 つを低くする */
+    --sort-box-height: clamp(48px, 8vh, 72px);
+    --font-size-sort-label: var(--font-size-small);
+    --sort-content-size: 32px;
+    /* 絵の下に名前を書く分、高くする（どのみちスクロールになるので、盤が 1 画面に入る範囲で絵を大きくする） */
+    --sort-piece-standard: 104px;
   }
 }
 
@@ -214,6 +458,12 @@
   :root {
     --space-page-y: var(--space-xs);
     --question-padding: var(--space-xs);
+    /* てんびん：てんびんと置き場が、高さ 360px に一緒に入る大きさ */
+    --balance-piece-size: 64px;
+    --balance-pan-max-width: 240px;
+    /* しわけ：箱を左に積む分、貼り紙と入った品物を小さくする */
+    --font-size-sort-label: var(--font-size-small);
+    --sort-content-size: 32px;
   }
 }
 
@@ -221,5 +471,7 @@
   :root {
     --duration-fast: 0ms;
     --duration-move: 0ms;
+    --duration-feedback: 0ms;
+    --duration-balance-tilt: 0ms;
   }
 }

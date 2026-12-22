@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import MazeBoard from './components/MazeBoard.vue'
 import {
@@ -34,14 +35,19 @@ const position = ref<MazePosition>(
   questions[0] ? cellCenter(questions[0].maze.start) : { x: 0, y: 0 },
 )
 const phase = ref<Phase>('playing')
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
+const finished = ref(false)
 
 const { locked } = useTapGuard()
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
-// ゴールしたら、「とどきました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+// ゴールしたら、正解の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
 watch(phase, (value) => {
-  if (value === 'reached') void reveal(() => [answerRowElement.value])
+  if (value === 'reached') {
+    void reveal(() => [feedbackElement.value, answerRowElement.value], { prefer: 'bottom' })
+  }
 })
 
 const isLast = computed(() => index.value >= questions.length - 1)
@@ -97,7 +103,9 @@ function restart(): void {
 }
 
 function next(): void {
+  if (phase.value === 'playing' || finished.value) return
   if (isLast.value) {
+    finished.value = true
     emit('finish')
     return
   }
@@ -107,6 +115,9 @@ function next(): void {
   position.value = cellCenter(question.maze.start)
   phase.value = 'playing'
 }
+
+// ゴールしたら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'reached', next)
 </script>
 
 <template>
@@ -130,6 +141,13 @@ function next(): void {
       @tap-cell="onTapCell"
     />
 
+    <!-- 正解の記号（○） -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'reached'" :correct="true" />
+      </div>
+    </template>
+
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
         <BigButton
@@ -140,10 +158,7 @@ function next(): void {
         >
           はじめから
         </BigButton>
-        <template v-else>
-          <AnswerFeedback :correct="true" title="とどきました！" />
-          <BigButton @press="next">{{ nextLabel }}</BigButton>
-        </template>
+        <BigButton v-else @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
   </QuestionFrame>

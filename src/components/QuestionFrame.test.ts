@@ -20,4 +20,13 @@ describe('QuestionFrame', () => {
         .classes(),
     ).toContain('instruction--spaced')
   })
+
+  it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
+    const wrapper = mount(QuestionFrame, {
+      props: PROPS,
+      slots: { default: '<p class="problem">問題</p>', feedback: '<span class="mark">○</span>' },
+    })
+    expect(wrapper.find('.question .feedback-layer .mark').exists()).toBe(true)
+    expect(wrapper.find('.answer .mark').exists()).toBe(false)
+  })
 })

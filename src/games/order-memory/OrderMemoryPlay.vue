@@ -1,29 +1,31 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
+import { useGameSession } from '@/composables/useGameSession'
 import { useRevealInView } from '@/composables/useRevealInView'
 import OrderMemoryBoard from './components/OrderMemoryBoard.vue'
 import {
+  FIRST_LEAD_IN_MS,
   INSTRUCTION_ANSWER,
   INSTRUCTION_REVEAL,
   INSTRUCTION_WATCH,
-  REVEAL_DETAIL,
+  LEAD_IN_MS,
 } from './constants'
 import { cellViews, evaluateTap, generateQuestions, outcomeOf, toOrderMemoryLevel } from './logic'
 import { useLightSequence } from './useLightSequence'
 
 /**
- * - ready：見る前（「見る」を待つ）
- * - showing：光っている
+ * - showing：光る前の少しの間と、光っている間（問題が出たら自動で始まる）
  * - answering：答えている
  * - retry：1 回目にまちがえた（「もう一度見る」を待つ）
  * - correct：正解
  * - revealed：2 回目もまちがえ、正しい順番を見せている
  */
-type Phase = 'ready' | 'showing' | 'answering' | 'retry' | 'correct' | 'revealed'
+type Phase = 'showing' | 'answering' | 'retry' | 'correct' | 'revealed'
 
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
@@ -31,16 +33,18 @@ const emit = defineEmits<GamePlayEmits>()
 const questions = generateQuestions(toOrderMemoryLevel(props.level), props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
-const phase = ref<Phase>('ready')
+const phase = ref<Phase>('showing')
 /** 何回目の答えか（1 から） */
 const attempt = ref(1)
 /** 今の答えで正しく押した数 */
 const tappedCount = ref(0)
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
 const light = useLightSequence()
+const session = useGameSession()
 const boardComponent = useTemplateRef<ComponentPublicInstance>('boardComponent')
-const answerAreaElement = useTemplateRef<HTMLElement>('answerAreaElement')
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
+const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 /** 盤の要素（コンポーネントの外側の要素） */
@@ -54,7 +58,7 @@ const nextLabel = computed(() => (isLast.value ? '結果を見る' : '次へ'))
 const decided = computed(() => phase.value === 'correct' || phase.value === 'revealed')
 
 const instruction = computed(() => {
-  if (phase.value === 'ready' || phase.value === 'showing') return INSTRUCTION_WATCH
+  if (phase.value === 'showing') return INSTRUCTION_WATCH
   if (phase.value === 'revealed') return INSTRUCTION_REVEAL
   return INSTRUCTION_ANSWER
 })
@@ -69,21 +73,41 @@ const views = computed(() => {
   })
 })
 
-/** 光らせる（「見る」「もう一度見る」） */
-function startShowing(): void {
+/** leadInMs 待ってから、今の問題を光らせる */
+function startShowing(leadInMs: number): void {
   const question = current.value
-  if (!question || (phase.value !== 'ready' && phase.value !== 'retry')) return
-  if (phase.value === 'retry') {
-    attempt.value++
-    tappedCount.value = 0
-  }
+  if (!question) return
   phase.value = 'showing'
   // 盤の上が画面の外にあると光るマスを見落とすので、光り始める前に盤全体を画面に入れる（スマホなど）
   void reveal(() => [boardElement()], { instant: true })
-  light.start(question.sequence, () => {
-    phase.value = 'answering'
-  })
+  light.start(
+    question.sequence,
+    () => {
+      phase.value = 'answering'
+    },
+    leadInMs,
+  )
 }
+
+/** 「もう一度見る」：同じ順番を光らせて、2 回目の答えに進む */
+function showAgain(): void {
+  if (phase.value !== 'retry') return
+  attempt.value++
+  tappedCount.value = 0
+  startShowing(LEAD_IN_MS)
+}
+
+onMounted(() => startShowing(FIRST_LEAD_IN_MS))
+
+// 「やめる」の確認の裏で光って見のがさないよう、出ている間は止め、閉じたら最初から光らせる
+watch(
+  () => session?.paused.value ?? false,
+  (paused) => {
+    if (phase.value !== 'showing') return
+    if (paused) light.stop()
+    else startShowing(FIRST_LEAD_IN_MS)
+  },
+)
 
 function onTap(cellId: number): void {
   const question = current.value
@@ -101,8 +125,8 @@ function onTap(cellId: number): void {
   if (outcome.kind === 'correct') phase.value = 'correct'
   else if (outcome.kind === 'retry') phase.value = 'retry'
   else phase.value = 'revealed'
-  // 正誤の表示とボタンが画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() => [answerAreaElement.value])
+  // 正誤の記号とボタンが画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [feedbackElement.value, answerRowElement.value])
 }
 
 function next(): void {
@@ -115,8 +139,11 @@ function next(): void {
   index.value++
   attempt.value = 1
   tappedCount.value = 0
-  phase.value = 'ready'
+  startShowing(FIRST_LEAD_IN_MS)
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>
@@ -137,56 +164,29 @@ function next(): void {
       @tap="onTap"
     />
 
+    <!-- 正誤の記号。2 回ともまちがえたときも、盤に正しい順番が出るので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
+
     <template #answer>
-      <!-- いちばん高い表示（2 行の「おしい！」）で高さを取っておき、段階が変わっても盤が上下に動かないようにする -->
-      <div ref="answerAreaElement" class="answer-area">
-        <AnswerFeedback
-          class="placeholder"
-          :correct="false"
-          :detail="REVEAL_DETAIL"
-          aria-hidden="true"
-        />
-        <div class="answer-row">
-          <BigButton v-if="phase === 'ready'" variant="accent" @press="startShowing">
-            見る
-          </BigButton>
-          <template v-else-if="phase === 'retry'">
-            <AnswerFeedback :correct="false" />
-            <BigButton @press="startShowing">もう一度見る</BigButton>
-          </template>
-          <template v-else-if="decided">
-            <AnswerFeedback v-if="phase === 'correct'" :correct="true" />
-            <AnswerFeedback v-else :correct="false" :detail="REVEAL_DETAIL" />
-            <BigButton @press="next">{{ nextLabel }}</BigButton>
-          </template>
-        </div>
+      <div ref="answerRowElement" class="answer-row">
+        <BigButton v-if="phase === 'retry'" @press="showAgain">もう一度見る</BigButton>
+        <BigButton v-else-if="decided" @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>
   </QuestionFrame>
 </template>
 
 <style scoped>
-.answer-area {
-  display: grid;
-  place-items: center;
-  width: 100%;
-}
-
-/* 場所取りと表示中のものを、同じ場所に重ねる */
-.answer-area > * {
-  grid-area: 1 / 1;
-}
-
-.placeholder {
-  visibility: hidden;
-}
-
 .answer-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xl);
   width: 100%;
 }
 </style>

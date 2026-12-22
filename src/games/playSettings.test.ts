@@ -11,11 +11,13 @@ import {
 } from './playSettings'
 
 const loader = () => Promise.resolve({})
+const picture = {}
 
 const WITH_LEVELS: GameDefinition = {
   id: 'with-levels',
   title: 'レベルあり',
   description: '',
+  picture,
   levels: [
     { id: 'easy', label: 'やさしい' },
     { id: 'hard', label: 'むずかしい' },
@@ -27,6 +29,7 @@ const NO_LEVELS: GameDefinition = {
   id: 'no-levels',
   title: 'レベルなし',
   description: '',
+  picture,
   levels: [],
   questionCounts: [3, 6],
   component: loader,

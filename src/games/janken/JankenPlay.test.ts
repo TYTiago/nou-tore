@@ -5,7 +5,7 @@ import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import JankenPlay from './JankenPlay.vue'
 import JankenHandPanel from './components/JankenHandPanel.vue'
-import { FRAME_INSTRUCTION, GOALS, HANDS, HAND_LABELS } from './constants'
+import { FRAME_INSTRUCTION, GOALS, HANDS } from './constants'
 import { answerFor, generateQuestions, instructionText } from './logic'
 import type { Hand, JankenGoal, JankenQuestion } from './types'
 
@@ -46,22 +46,15 @@ function choiceButton(wrapper: Wrapper, hand: Hand) {
   return button
 }
 
-/** 表示中の正誤（場所取り用の見えない表示は除く） */
-function feedbackText(wrapper: Wrapper): string {
-  return wrapper
-    .findAllComponents(AnswerFeedback)
-    .filter((c) => !c.classes('feedback-placeholder'))
-    .map((c) => c.text())
-    .join('')
-}
-
-/** 中央のやり直しの表示（場所取り用の見えない表示は除く） */
-function retryText(wrapper: Wrapper): string {
-  return wrapper
-    .findAll('.retry-feedback > *')
-    .filter((e) => !e.classes('feedback-placeholder'))
-    .map((e) => e.text())
-    .join('')
+/**
+ * 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''）。
+ * 「正解です」などの文字は画面に出さないので、AnswerFeedback の props で確かめる
+ */
+function feedbackKind(wrapper: Wrapper): '' | 'correct' | 'retry' | 'revealed' {
+  const feedback = wrapper.findComponent(AnswerFeedback)
+  if (!feedback.exists()) return ''
+  if (feedback.props('correct')) return 'correct'
+  return feedback.props('autoHide') ? 'retry' : 'revealed'
 }
 
 type ButtonWrapper = Pick<DOMWrapper<Element>, 'attributes' | 'trigger'>
@@ -95,13 +88,11 @@ describe('JankenPlay', () => {
     expect(wrapper.find('.question .task').exists()).toBe(true)
   })
 
-  it('ボタンはいつも グー・チョキ・パー の順', () => {
+  it('ボタンはいつも グー・チョキ・パー の順で、名前は読み上げだけにする', () => {
     const wrapper = mountPlay(5)
-    expect(wrapper.findAll('button.choice').map((b) => b.text())).toEqual([
-      'グー',
-      'チョキ',
-      'パー',
-    ])
+    const buttons = wrapper.findAll('button.choice')
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual(['グー', 'チョキ', 'パー'])
+    expect(buttons.map((b) => b.text())).toEqual(['', '', ''])
   })
 
   it('かって・まけて・あいこ の 3 つの指示すべてで、強調する部分を枠で囲む', async () => {
@@ -127,46 +118,45 @@ describe('JankenPlay', () => {
     const wrapper = mountPlay(1)
     expect(rightPanel(wrapper)).toEqual({ label: 'あなた', hand: null })
     expect(wrapper.find('button.next').exists()).toBe(false)
-    expect(feedbackText(wrapper)).toBe('')
+    expect(feedbackKind(wrapper)).toBe('')
   })
 
-  it('1 回目で正解：answer(true) を 1 回だけ通知し、回答ボタンを「正誤の表示＋次へ」に入れ替える', async () => {
+  it('1 回目で正解：answer(true) を 1 回だけ通知し、○を出し、回答ボタンを「次へ」に入れ替える', async () => {
     const wrapper = mountPlay(2)
     const { answer } = currentQuestion(wrapper)
     await pressHand(wrapper, answer)
-    expect(wrapper.get('.answer-row').text()).toContain('正解です！')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(wrapper.emitted('answer')).toEqual([[true]])
     expect(rightPanel(wrapper)).toEqual({ label: 'あなた', hand: answer })
     expect(wrapper.findAll('button.choice')).toHaveLength(0)
     expect(wrapper.get('button.next').text()).toBe('次へ')
   })
 
-  it('1 回目で不正解 → 2 回目で正解：answer(false) の 1 回だけ。やり直しの表示は中央に出し、不正解の手は押せない', async () => {
+  it('1 回目で不正解 → 2 回目で正解：answer(false) の 1 回だけ。すぐ消える△を出し、不正解の手は押せない', async () => {
     const wrapper = mountPlay(2)
     const { answer } = currentQuestion(wrapper)
     const [wrong] = wrongHands(wrapper)
     if (!wrong) throw new Error('不正解の手がありません')
     await pressHand(wrapper, wrong)
-    expect(retryText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(isDisabled(choiceButton(wrapper, wrong))).toBe(true)
     expect(rightPanel(wrapper)).toEqual({ label: 'あなた', hand: null })
     expect(wrapper.find('button.next').exists()).toBe(false)
 
     await pressHand(wrapper, answer)
-    expect(wrapper.get('.answer-row').text()).toContain('正解です！')
-    expect(retryText(wrapper)).not.toContain('もう一度')
+    expect(feedbackKind(wrapper)).toBe('correct')
     expect(wrapper.emitted('answer')).toEqual([[false]])
     expect(rightPanel(wrapper)).toEqual({ label: 'あなた', hand: answer })
   })
 
-  it('2 回とも不正解：正解を表示し、右の枠を「正解」にして正解の手を出す。answer(false) の 1 回だけ', async () => {
+  it('2 回とも不正解：△を出し、右の枠を「正解」にして正解の手を出す。answer(false) の 1 回だけ', async () => {
     const wrapper = mountPlay(2)
     const { answer } = currentQuestion(wrapper)
     const [first, second] = wrongHands(wrapper)
     if (!first || !second) throw new Error('不正解の手が足りません')
     await pressHand(wrapper, first)
     await pressHand(wrapper, second)
-    expect(wrapper.get('.answer-row').text()).toContain(`正解は「${HAND_LABELS[answer]}」です`)
+    expect(feedbackKind(wrapper)).toBe('revealed')
     expect(rightPanel(wrapper)).toEqual({ label: '正解', hand: answer })
     expect(wrapper.emitted('answer')).toEqual([[false]])
   })
@@ -180,7 +170,7 @@ describe('JankenPlay', () => {
     await vi.advanceTimersByTimeAsync((PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS) * 2)
     expect(wrapper.emitted('answer')).toEqual([[false]])
     // 2 回目の回答にはなっていない（まだやり直しの途中）
-    expect(feedbackText(wrapper)).toContain('もう一度やってみましょう')
+    expect(feedbackKind(wrapper)).toBe('retry')
     expect(isDisabled(choiceButton(wrapper, second))).toBe(false)
   })
 

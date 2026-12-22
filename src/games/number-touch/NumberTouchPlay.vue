@@ -4,9 +4,10 @@ import type { GamePlayEmits, GamePlayProps } from '@/types/game'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import NumberTouchBoard from './components/NumberTouchBoard.vue'
-import { CLEAR_TITLE, FIRST_NUMBER, FRAME_INSTRUCTION, NEXT_LABEL } from './constants'
+import { FIRST_NUMBER, FRAME_INSTRUCTION, NEXT_LABEL } from './constants'
 import { evaluateTap, generateQuestions, toNumberTouchLevel } from './logic'
 
 /**
@@ -25,8 +26,9 @@ const total = computed(() => current.value?.layout.items.length ?? 0)
 /** 次に押す数字（クリアしたら total + 1） */
 const nextNumber = ref(FIRST_NUMBER)
 const phase = ref<Phase>('playing')
-/** 「結果を見る」を押した（結果画面に切り替わるまでに、もう一度押されても通知しない） */
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
 const finished = ref(false)
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
@@ -43,8 +45,8 @@ function onTap(value: number): void {
     phase.value = 'cleared'
     // クリアは 1 問につき 1 回だけ通知する（すうじタッチには不正解がない）
     emit('answer', true)
-    // 「できました！」と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
-    void reveal(() => [answerRowElement.value])
+    // 正解の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+    void reveal(() => [feedbackElement.value, answerRowElement.value], { prefer: 'bottom' })
   }
 }
 
@@ -59,6 +61,9 @@ function next(): void {
   nextNumber.value = FIRST_NUMBER
   phase.value = 'playing'
 }
+
+// クリアしたら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'cleared', next)
 </script>
 
 <template>
@@ -84,10 +89,16 @@ function next(): void {
       @tap="onTap"
     />
 
+    <!-- 正解の記号（○） -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'cleared'" :correct="true" />
+      </div>
+    </template>
+
     <template #answer>
       <!-- クリアするまでは何も出さない（answer スロットの高さは QuestionFrame が取っておく） -->
       <div v-if="phase === 'cleared'" ref="answerRowElement" class="answer-row">
-        <AnswerFeedback :correct="true" :title="CLEAR_TITLE" />
         <BigButton class="next" @press="next">{{ nextLabel }}</BigButton>
       </div>
     </template>

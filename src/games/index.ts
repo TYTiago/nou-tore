@@ -1,11 +1,19 @@
 import type { GameDefinition } from '@/types/game'
 import { addSubGame } from './add-sub'
+import { balanceScaleGame } from './balance-scale'
 import { calcSignGame } from './calc-sign'
+import { clockReadingGame } from './clock-reading'
+import { dotCopyGame } from './dot-copy'
+import { itemSortGame } from './item-sort'
 import { jankenGame } from './janken'
 import { mazeGame } from './maze'
+import { moneyCalcGame } from './money-calc'
 import { numberTouchGame } from './number-touch'
+import { oddOneOutGame } from './odd-one-out'
+import { oppositeWordGame } from './opposite-word'
 import { orderMemoryGame } from './order-memory'
-import { sampleGame } from './sample'
+import { shiritoriGame } from './shiritori'
+import { spotTheDifferenceGame } from './spot-the-difference'
 import { wordSortGame } from './word-sort'
 
 /** 出題数の選択肢（ゲームの定義で questionCounts を省略したとき） */
@@ -25,6 +33,14 @@ export const GAMES: readonly GameDefinition[] = [
   jankenGame,
   numberTouchGame,
   calcSignGame,
+  clockReadingGame,
   orderMemoryGame,
-  sampleGame, // 動作確認用。本番の試用前に削除する
+  dotCopyGame,
+  moneyCalcGame,
+  spotTheDifferenceGame,
+  oddOneOutGame,
+  shiritoriGame,
+  balanceScaleGame,
+  oppositeWordGame,
+  itemSortGame,
 ]

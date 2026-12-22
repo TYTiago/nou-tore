@@ -42,3 +42,22 @@ export function createSeededRandom(seed: number): RandomFn {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+
+/** 配列から count 個を重ならないように選ぶ（元の配列は変更しない。選んだ順に返す） */
+export function sample<T>(items: readonly T[], count: number, random: RandomFn = Math.random): T[] {
+  if (!Number.isInteger(count) || count < 0 || count > items.length) {
+    throw new RangeError(`sample: 個数が正しくありません（count=${count}, length=${items.length}）`)
+  }
+  // 前から count 個だけシャッフルする（Fisher–Yates の途中まで）。
+  // 配列が大きくても速いよう、コピーせずに入れかえた位置だけを覚えておく
+  const moved = new Map<number, number>()
+  const result: T[] = []
+  for (let i = 0; i < count; i++) {
+    const j = randomInt(i, items.length - 1, random)
+    const picked = moved.get(j) ?? j
+    moved.set(j, moved.get(i) ?? i)
+    // 添字は 0〜length-1 の範囲内（count ≦ length は上で確かめ済み）
+    result.push(items[picked] as T)
+  }
+  return result
+}

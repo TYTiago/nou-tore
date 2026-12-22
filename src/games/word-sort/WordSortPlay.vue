@@ -5,6 +5,7 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useAutoNext } from '@/composables/useAutoNext'
 import { useRevealInView } from '@/composables/useRevealInView'
 import WordSortBoard from './components/WordSortBoard.vue'
 import {
@@ -43,10 +44,13 @@ const board = ref<BoardState>(
 /** こたえあわせの回数（1 から） */
 const attempt = ref(1)
 const phase = ref<Phase>('placing')
+/** 「結果を見る」を押した・自動で進んだ（結果画面に切り替わるまでに、もう一度通知しない） */
+const finished = ref(false)
 /** やり直しに入ってから、まだマスのカードを動かしていない */
 const retryUntouched = ref(false)
 
 const { locked } = useTapGuard()
+const feedbackElement = useTemplateRef<HTMLElement>('feedbackElement')
 const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
@@ -106,12 +110,16 @@ function check(): void {
     phase.value = 'revealed'
     board.value = createRevealedBoard(question)
   }
-  // 正誤の表示と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
-  void reveal(() => [answerRowElement.value])
+  // 正誤の記号と「次へ」が画面の外なら、見える所までスクロールする（スマホなど）
+  void reveal(() => [feedbackElement.value, answerRowElement.value], {
+    prefer: outcome.kind === 'retry' ? 'top' : 'bottom',
+  })
 }
 
 function next(): void {
+  if (canOperate.value || finished.value) return
   if (isLast.value) {
+    finished.value = true
     emit('finish')
     return
   }
@@ -123,6 +131,9 @@ function next(): void {
   phase.value = 'placing'
   retryUntouched.value = false
 }
+
+// 正解したら、「次へ」を押さなくても少し待って次へ進む
+useAutoNext(() => phase.value === 'correct', next)
 </script>
 
 <template>
@@ -144,20 +155,17 @@ function next(): void {
       @drop-card="onDropCard"
     />
 
+    <!-- 正誤の記号。2 回とも不正解のときも、マスに正解のことばが並ぶので記号だけにする -->
+    <template #feedback>
+      <div ref="feedbackElement">
+        <AnswerFeedback v-if="phase === 'retry'" :correct="false" auto-hide />
+        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
+        <AnswerFeedback v-else-if="phase === 'revealed'" :correct="false" />
+      </div>
+    </template>
+
     <template #answer>
       <div ref="answerRowElement" class="answer-row">
-        <AnswerFeedback
-          v-if="phase === 'retry'"
-          :correct="false"
-          detail="もう一度やってみましょう"
-        />
-        <AnswerFeedback v-else-if="phase === 'correct'" :correct="true" />
-        <AnswerFeedback
-          v-else-if="phase === 'revealed'"
-          :correct="false"
-          :correct-answer="current.word"
-        />
-
         <BigButton v-if="canOperate" variant="accent" :disabled="!canCheck" @press="check">
           こたえあわせ
         </BigButton>

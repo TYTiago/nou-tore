@@ -44,7 +44,7 @@ import {
 } from './logic'
 import type { BoardBox, Cell, Direction, Maze, MazeLevelId, MazePosition, OpenSides } from './types'
 
-const LEVELS: readonly MazeLevelId[] = ['beginner', 'intermediate']
+const LEVELS: readonly MazeLevelId[] = ['easy', 'normal', 'hard']
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1)
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right']
 
@@ -156,14 +156,15 @@ function distance(a: MazePosition, b: MazePosition): number {
 
 describe('toMazeLevel', () => {
   it('正しいレベルの ID はそのまま', () => {
-    expect(toMazeLevel('beginner')).toBe('beginner')
-    expect(toMazeLevel('intermediate')).toBe('intermediate')
+    expect(toMazeLevel('easy')).toBe('easy')
+    expect(toMazeLevel('normal')).toBe('normal')
+    expect(toMazeLevel('hard')).toBe('hard')
   })
 
-  it('不正な値・null は初級', () => {
-    expect(toMazeLevel('advanced')).toBe('beginner')
-    expect(toMazeLevel('')).toBe('beginner')
-    expect(toMazeLevel(null)).toBe('beginner')
+  it('不正な値・null はやさしい', () => {
+    expect(toMazeLevel('advanced')).toBe('easy')
+    expect(toMazeLevel('')).toBe('easy')
+    expect(toMazeLevel(null)).toBe('easy')
   })
 })
 
@@ -220,7 +221,7 @@ describe('generateMaze', () => {
   }
 
   it('スタート・ゴールの段は毎回変わる（いろいろな段が出る）', () => {
-    const { cols, rows, minPathCells } = MAZE_SIZES.intermediate
+    const { cols, rows, minPathCells } = MAZE_SIZES.normal
     const startRows = new Set<number>()
     const goalRows = new Set<number>()
     for (const seed of SEEDS) {
@@ -337,13 +338,13 @@ describe('generateQuestions', () => {
   }
 
   it('1 問だけでも作れる', () => {
-    expect(generateQuestions('beginner', 1, createSeededRandom(1))).toHaveLength(1)
+    expect(generateQuestions('easy', 1, createSeededRandom(1))).toHaveLength(1)
   })
 
   it('0・負・小数は RangeError', () => {
-    expect(() => generateQuestions('beginner', 0)).toThrow(RangeError)
-    expect(() => generateQuestions('beginner', -1)).toThrow(RangeError)
-    expect(() => generateQuestions('beginner', 2.5)).toThrow(RangeError)
+    expect(() => generateQuestions('easy', 0)).toThrow(RangeError)
+    expect(() => generateQuestions('easy', -1)).toThrow(RangeError)
+    expect(() => generateQuestions('easy', 2.5)).toThrow(RangeError)
   })
 })
 
@@ -417,7 +418,7 @@ describe('moveAlongPath', () => {
   })
 
   it('どんな指の位置でも、結果は必ず通路の線の上（壁を通り抜けない）', () => {
-    const { cols, rows, minPathCells } = MAZE_SIZES.intermediate
+    const { cols, rows, minPathCells } = MAZE_SIZES.normal
     for (const seed of SEEDS.slice(0, 50)) {
       const random = createSeededRandom(seed)
       const maze = generateMaze(cols, rows, minPathCells, random)
@@ -496,7 +497,7 @@ describe('trailPoints', () => {
   })
 
   it('生成しためいろのいろいろな位置で、スタートから今の位置までの通じた道になる', () => {
-    const { cols, rows, minPathCells } = MAZE_SIZES.intermediate
+    const { cols, rows, minPathCells } = MAZE_SIZES.normal
     const problems: string[] = []
     for (const seed of SEEDS.slice(0, 30)) {
       const random = createSeededRandom(seed)

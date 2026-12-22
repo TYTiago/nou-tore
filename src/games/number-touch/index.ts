@@ -1,11 +1,13 @@
 import type { GameDefinition } from '@/types/game'
 import { QUESTION_COUNTS } from './constants'
+import NumberTouchPicture from './NumberTouchPicture.vue'
 
-/** すうじタッチ：ばらばらに並んだ数字を、1 から順にタップする */
+/** 数字タッチ：ばらばらに並んだ数字を、1 から順にタップする */
 export const numberTouchGame: GameDefinition = {
   id: 'number-touch',
-  title: 'すうじタッチ',
+  title: '数字タッチ',
   description: '1 から じゅんばんに すうじを おします',
+  picture: NumberTouchPicture,
   levels: [
     { id: 'easy', label: 'やさしい', description: '1 から 5 まで' },
     { id: 'normal', label: 'ふつう', description: '1 から 10 まで' },

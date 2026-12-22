@@ -2,8 +2,10 @@ import type { MazeLevelId, MazeSize } from './types'
 
 /** レベルごとのめいろの大きさ（マスの数を増やさず、1 マスを大きく描く） */
 export const MAZE_SIZES: Readonly<Record<MazeLevelId, MazeSize>> = {
-  beginner: { cols: 4, rows: 3, minPathCells: 6 },
-  intermediate: { cols: 6, rows: 4, minPathCells: 10 },
+  easy: { cols: 4, rows: 3, minPathCells: 6 },
+  normal: { cols: 6, rows: 4, minPathCells: 10 },
+  // 段は増やさない（5 段にすると、ブラウザのバーで高さが減った画面で 1 マス 80px が入らない）
+  hard: { cols: 8, rows: 4, minPathCells: 16 },
 }
 
 /** 出題数の選択肢（めいろは 1 問に時間がかかるため、共通の 5・10・15 問より少なくする） */
@@ -33,8 +35,8 @@ export const BOARD_MARGIN_Y = 0.1
 export const WALL_WIDTH = 0.08
 /** 道筋の線の太さ */
 export const TRAIL_WIDTH = 0.14
-/** くだものの台の大きさ（1 マス 91px（表示領域が狭い実機）でも 64px 以上） */
-export const FRUIT_SIZE = 0.75
+/** くだものの台の大きさ（1 マス 83px（1024px 幅のむずかしい）でも 64px 以上） */
+export const FRUIT_SIZE = 0.78
 /** くだものの当たり判定の半径（見た目より大きく、マスいっぱい） */
 export const FRUIT_HIT_RADIUS = 0.5
 /** くだものの絵文字の大きさ（台に対する割合）と、上下の位置の補正 */

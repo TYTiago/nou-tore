@@ -3,7 +3,7 @@ import { GAP_MS, LEAD_IN_MS, LIT_MS } from './constants'
 
 /**
  * マスを 1 つずつ順に光らせる（順番おぼえ専用）。
- * start で LEAD_IN_MS 待ってから、各マスを LIT_MS 光らせ GAP_MS 消す、をくり返し、最後に onDone を呼ぶ。
+ * start で leadInMs 待ってから、各マスを LIT_MS 光らせ GAP_MS 消す、をくり返し、最後に onDone を呼ぶ。
  * コンポーネントが外れたらタイマーを止める（「やめる」のあとに onDone が呼ばれないように）
  */
 export function useLightSequence() {
@@ -23,7 +23,11 @@ export function useLightSequence() {
     litCellId.value = null
   }
 
-  function start(sequence: readonly number[], onDone: () => void): void {
+  function start(
+    sequence: readonly number[],
+    onDone: () => void,
+    leadInMs: number = LEAD_IN_MS,
+  ): void {
     stop()
     const lightAt = (step: number): void => {
       const cellId = sequence[step]
@@ -37,7 +41,7 @@ export function useLightSequence() {
         schedule(GAP_MS, () => lightAt(step + 1))
       })
     }
-    schedule(LEAD_IN_MS, () => lightAt(0))
+    schedule(leadInMs, () => lightAt(0))
   }
 
   onBeforeUnmount(stop)
