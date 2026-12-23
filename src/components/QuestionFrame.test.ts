@@ -63,6 +63,13 @@ describe('QuestionFrame', () => {
     expect(mount(QuestionFrame, { props: PROPS }).find('.skip').exists()).toBe(false)
   })
 
+  it('hideInstruction のとき、指示文を画面に出さず読み上げ用に残す', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).get('h1').classes()).not.toContain('sr-only')
+    const wrapper = mount(QuestionFrame, { props: { ...PROPS, hideInstruction: true } })
+    expect(wrapper.get('h1').classes()).toContain('sr-only')
+    expect(wrapper.get('h1').text()).toBe(PROPS.instruction)
+  })
+
   it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
     const wrapper = mount(QuestionFrame, {
       props: PROPS,

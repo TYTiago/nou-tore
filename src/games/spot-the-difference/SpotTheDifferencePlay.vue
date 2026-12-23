@@ -106,13 +106,15 @@ useAutoNext(
 <template>
   <QuestionFrame
     v-if="current"
+    :class="{ 'compact-header': !isNarrow }"
     :current="index + 1"
     :total="questions.length"
     :instruction="FRAME_INSTRUCTION"
     spaced
     wide
+    hide-instruction
   >
-    <!-- 絵の高さを取るため、上の段の指示文の下に置く。見つけるたびに読み上げる -->
+    <!-- 絵の高さを取るため、上の段に置く。見つけるたびに読み上げる -->
     <template #note>
       <p class="count" aria-live="polite">
         <span class="count-item">
@@ -178,6 +180,14 @@ useAutoNext(
 </template>
 
 <style scoped>
+/* 絵を大きく見せるため、上の段を約半分の高さにする（せまい画面では変えない） */
+.compact-header {
+  --frame-header-height: var(--frame-header-height-compact);
+  --font-size-frame-header: var(--font-size-frame-header-compact);
+  --frame-number-padding-y: 0px;
+  --frame-header-padding-x: var(--space-s);
+}
+
 .count {
   display: flex;
   flex-wrap: wrap;
@@ -195,6 +205,11 @@ useAutoNext(
 .count-number {
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+/* 行の高さの分だけ上の段が高くならないようにする */
+.header-actions {
+  display: flex;
 }
 
 /* BigButton の大きさを上書きし、「やめる」とそろえる */

@@ -78,6 +78,11 @@
      （28px・80px）より小さくする（2026-12-22 ユーザー決定）。指示文 2 行がボタンの高さに収まる大きさ */
   --frame-header-height: clamp(60px, 5.8vw, 72px);
   --font-size-frame-header: clamp(24px, 2.4vw, 30px);
+  --frame-number-padding-y: var(--space-xs);
+  --frame-header-padding-x: var(--space-m);
+  /* まちがいさがしだけの、約半分の高さの上の段（2026-12-23 ユーザー決定） */
+  --frame-header-height-compact: clamp(32px, 3vw, 38px);
+  --font-size-frame-header-compact: clamp(20px, 2vw, 24px);
   /* 縦に並べたボタンの最大の幅（せまい画面・縦向き） */
   --stacked-button-max-width: 480px;
   --button-padding-x: var(--space-l);
