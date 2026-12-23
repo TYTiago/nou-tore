@@ -13,5 +13,6 @@ export const addSubGame: GameDefinition = {
     { id: 'normal', label: 'ふつう', description: '足し算・引き算\n掛け算（九九）' },
     { id: 'hard', label: 'むずかしい', description: '2 けたの計算\n掛け算・割り算' },
   ],
+  shortQuestions: true,
   component: () => import('./AddSubPlay.vue'),
 }

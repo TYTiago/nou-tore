@@ -5,6 +5,7 @@ import {
   answerFor,
   evaluateAttempt,
   generateQuestions,
+  generateRun,
   instructionText,
   isCorrect,
   judge,
@@ -159,5 +160,15 @@ describe('isCorrect・evaluateAttempt', () => {
 
   it(`${MAX_ATTEMPTS} 回目も不正解なら正解を見せる`, () => {
     expect(evaluateAttempt(question, 'scissors', MAX_ATTEMPTS)).toEqual({ kind: 'reveal' })
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const questions = generateRun(120, createSeededRandom(seed))
+      expect(questions).toHaveLength(120)
+      questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
+    }
   })
 })

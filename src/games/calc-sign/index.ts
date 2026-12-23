@@ -12,5 +12,6 @@ export const calcSignGame: GameDefinition = {
     { id: 'normal', label: 'ふつう', description: '＋ − ×' },
     { id: 'hard', label: 'むずかしい', description: '＋ − × ÷' },
   ],
+  shortQuestions: true,
   component: () => import('./CalcSignPlay.vue'),
 }

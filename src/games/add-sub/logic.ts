@@ -1,3 +1,4 @@
+import { createQuestionRun } from '@/utils/questionRun'
 import { randomInt, shuffle, type RandomFn } from '@/utils/random'
 import type { AttemptOutcome } from '@/types/game'
 import type { AddSubLevelId, AddSubQuestion, Equation, EquationRule, Operator } from './types'
@@ -256,6 +257,20 @@ export function generateQuestions(
       answer,
       choices: createChoices(answer, distractorOffsets(equation, level), random),
     }
+  })
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(
+  level: AddSubLevelId,
+  count: number,
+  random: RandomFn = Math.random,
+): AddSubQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(level, size, random),
+    keyOf: equationKey,
+    unique: true,
   })
 }
 

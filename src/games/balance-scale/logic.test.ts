@@ -9,6 +9,7 @@ import {
   MAX_SAME_SIDE_IN_A_ROW,
   createEmptyState,
   generateQuestions,
+  generateRun,
   isComplete,
   isCorrect,
   listPairs,
@@ -249,5 +250,17 @@ describe('resolvePan', () => {
     const finger = { x: 200, y: 268 }
     expect(resolvePan(center, finger, tray, pans, DROP_MARGIN_PX)).toBeNull()
     expect(resolvePan(center, finger, null, pans, DROP_MARGIN_PX)).toBe('left')
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (const level of ['easy', 'normal', 'hard'] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const questions = generateRun(level, 120, createSeededRandom(seed))
+        expect(questions).toHaveLength(120)
+        questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
+      }
+    }
   })
 })

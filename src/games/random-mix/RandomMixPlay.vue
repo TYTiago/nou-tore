@@ -37,7 +37,9 @@ const questions = createMix(
 const index = ref(0)
 const current = computed(() => questions[index.value])
 
-provideQuestionProgress(computed(() => ({ current: index.value + 1, total: questions.length })))
+provideQuestionProgress(
+  computed(() => ({ current: index.value + 1, total: questions.length, skip: goNext })),
+)
 
 /** 次のゲームを先に読み込み、切りかわるときに画面が空にならないようにする */
 function preloadNext(): void {
@@ -52,7 +54,8 @@ watch(index, () => {
 })
 preloadNext()
 
-function onFinish(): void {
+/** 次の問題へ進む（問題が終わったとき・「とばす」が押されたとき） */
+function goNext(): void {
   if (index.value >= questions.length - 1) emit('finish')
   else index.value++
 }
@@ -67,6 +70,6 @@ function onFinish(): void {
     :level="current.levelId"
     :question-count="1"
     @answer="(correct: boolean) => emit('answer', correct)"
-    @finish="onFinish"
+    @finish="goNext"
   />
 </template>

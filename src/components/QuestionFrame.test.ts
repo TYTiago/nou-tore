@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { providePlayTiming } from '@/composables/usePlayTiming'
 import QuestionFrame from './QuestionFrame.vue'
 
 const PROPS = { current: 1, total: 5, instruction: 'こたえを えらんでください' }
@@ -41,6 +43,26 @@ describe('QuestionFrame', () => {
     expect(withAnswer.find('.header .actions').exists()).toBe(false)
   })
 
+  it('note スロットの中身を、上の段の指示文と同じ場所に出す', () => {
+    const wrapper = mount(QuestionFrame, {
+      props: PROPS,
+      slots: { note: '<p class="note">みつけた 0 / 5</p>' },
+    })
+    expect(wrapper.find('.header .instruction-area .note').exists()).toBe(true)
+    expect(wrapper.find('.question .note').exists()).toBe(false)
+  })
+
+  it('wide のときだけ、画面の幅いっぱいに見せる指定を付ける', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).classes()).not.toContain('question-frame--wide')
+    expect(mount(QuestionFrame, { props: { ...PROPS, wide: true } }).classes()).toContain(
+      'question-frame--wide',
+    )
+  })
+
+  it('1 つのゲームだけのときは「とばす」を出さない', () => {
+    expect(mount(QuestionFrame, { props: PROPS }).find('.skip').exists()).toBe(false)
+  })
+
   it('feedback スロットの中身を、中央の枠（問題）の中に重ねて出す', () => {
     const wrapper = mount(QuestionFrame, {
       props: PROPS,
@@ -48,5 +70,63 @@ describe('QuestionFrame', () => {
     })
     expect(wrapper.find('.question .feedback-layer .mark').exists()).toBe(true)
     expect(wrapper.find('.answer .mark').exists()).toBe(false)
+  })
+})
+
+describe('QuestionFrame（タイムアタック）', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function mountTimed(initialRatio: number | null, showsTotal: boolean) {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    const remainingRatio = ref(initialRatio)
+    const detach = vi.fn<() => void>()
+    const attachFrame = vi.fn<() => () => void>(() => detach)
+    const Parent = defineComponent({
+      setup() {
+        providePlayTiming({
+          remainingRatio,
+          showsTotal,
+          hold: () => () => {},
+          attachFrame,
+          setDecided: () => {},
+        })
+        return () => h(QuestionFrame, PROPS)
+      },
+    })
+    return { wrapper: mount(Parent), remainingRatio, attachFrame, detach }
+  }
+
+  it('時計がなければ帯を出さず、全部の問題数を出す', () => {
+    const wrapper = mount(QuestionFrame, { props: PROPS })
+    expect(wrapper.find('.time-bar').exists()).toBe(false)
+    expect(wrapper.get('.number').text()).toContain('／ 5問')
+  })
+
+  it('残り時間の帯を割合に合わせて短くし、読み上げから外す', async () => {
+    const { wrapper, remainingRatio } = mountTimed(1, true)
+    const bar = wrapper.get('.time-bar')
+    expect(bar.attributes('aria-hidden')).toBe('true')
+    remainingRatio.value = 0.25
+    await nextTick()
+    expect(bar.get('.rest').attributes('style')).toContain('scaleX(0.25)')
+  })
+
+  it('全部の数が決まっていないモードでは「1問目」だけを出す', () => {
+    const text = mountTimed(1, false).wrapper.get('.number').text()
+    expect(text).toBe('1問目')
+  })
+
+  it('問題の枠が出たこと・消えたことを時計に知らせる', () => {
+    const { wrapper, attachFrame, detach } = mountTimed(null, true)
+    expect(wrapper.find('.time-bar').exists()).toBe(false)
+    expect(attachFrame).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    expect(detach).toHaveBeenCalledTimes(1)
   })
 })

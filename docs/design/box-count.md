@@ -2,7 +2,7 @@
 
 - 作成日：2026-12-22
 - 要件書：`docs/requirements/box-count.md`（確定）
-- 状態：確認中（9 章の確認事項が回答待ち）
+- 状態：確定（確認事項 #1〜#4 回答済み。2026-12-23 に、今の共通ルール・共通部品に合わせて見直し）
 
 ## 1. 作成・変更するファイル一覧
 
@@ -21,8 +21,9 @@
 | `src/games/box-count/components/BoxStackFigure.test.ts` | 新規 | 絵の箱の数・点線の箱の出し分けのテスト |
 | `src/games/box-count/components/BoxCountExplanation.vue` | 新規 | 2 回目も不正解のときの説明（段ごとの数・点線の見本と「てんせんの はこが…」） |
 | `src/components/NumberAnswerBox.vue` | 新規（共通部品） | こたえ欄（「こたえ ［ 7 ］ こ」）。単位とけた数を props で変える。2.3・9 章 #1 |
+| `src/games/money-calc/components/MoneyAnswerBox.vue` | 削除 | `NumberAnswerBox` に置きかえる（`MoneyCalcPlay.vue`・`MoneyCalcPlay.test.ts`・`docs/design/money-calc.md` も直す） |
 | `src/games/index.ts` | 変更 | `boxCountGame` を `moneyCalcGame` の後（`spotTheDifferenceGame` の前）に登録（全体要件 3.2 の順） |
-| `src/assets/styles/tokens.css` | 変更 | 箱の絵の色・大きさ・メッセージの場所の高さのトークンを追加（6.4） |
+| `src/assets/styles/tokens.css` | 変更 | 箱の絵の色・大きさのトークンを追加（6.4） |
 | `.claude/rules/vue.md`・`.claude/skills/add-game/SKILL.md` | 変更 | 共通部品の一覧に「こたえ欄（`NumberAnswerBox`）」を足す |
 
 - 問題（積み方）はすべて自動生成。`data.ts` は作らない
@@ -37,20 +38,21 @@
 |---|---|
 | テンキー `src/components/NumberKeypad.vue`（`v-model`・`maxDigits`・`disabled`） | 2.2・6.3 |
 | テンキーの入力の純粋関数 `src/utils/numberInput.ts`（作成済み） | 4.5 |
-| `STACKED_LAYOUT_QUERY`（`src/composables/useMediaQuery.ts`。縦向き・幅 999px 以下） | 6.2 |
+| `STACKED_LAYOUT_QUERY`（`src/composables/useMediaQuery.ts`。縦向き・幅 949px 以下） | 6.2 |
 | テンキーのトークン（`--font-size-keypad`・`--keypad-key-width`・`--keypad-gap`・`--keypad-width`）と `--font-size-money` | 6.4 |
 
-- **お金の計算を先に実装する**（同じブランチで実装中）。このゲームの実装を先に始める場合は、上の表のものをお金の計算の設計書どおりに先に作る
-- お金の計算の設計のこたえ欄 `MoneyAnswerBox`（ゲームの中の部品）は、このゲームでも同じ見た目で使うため、共通部品 `NumberAnswerBox` にまとめたい（9 章 #1）
+- お金の計算は実装済み。上の表のものはすべてある
+- お金の計算のこたえ欄 `MoneyAnswerBox`（ゲームの中の部品）は、共通部品 `NumberAnswerBox` にまとめ、両方のゲームで使う（9 章 #1）
 
 ### 1.2 既存のものを再利用する範囲
 
 | 再利用するもの | 使い方 |
 |---|---|
-| `QuestionFrame`（`spaced`） | 上：問題番号・指示文・「やめる」／中央：箱の絵・メッセージ・テンキー／下：こたえ欄（横向き）と「こたえる」／「次へ」 |
+| `QuestionFrame`（`spaced`） | 上：問題番号・指示文・「やめる」／中央：箱の絵・補足・テンキー／下：こたえ欄（横向き）と「こたえる」／「次へ」 |
 | `BigButton` | 「こたえる」（`accent`）・「次へ」（`primary`）。テンキーの中のボタンも `NumberKeypad` が使う |
 | `NumberKeypad`（お金の計算で作る共通部品） | `maxDigits` を `2` にして使う |
-| `AnswerFeedback` | 「○ 正解です！」「△ おしい！ もう一度 かぞえてみましょう」（`detail`）「△ おしい！ 正解は「7こ」です」（`correct-answer`） |
+| `AnswerFeedback` | 箱の絵の真ん中に重ねる ○・△。△ は 1 回目も 2 回目も `auto-hide`（2 回目は点線の箱をじゃましないため。9 章 #4） |
+| `useAutoNext`・`useNextLabel` | 正解したら約 2 秒で自動で次へ進む／「次へ」「結果を見る」の文言 |
 | `AttemptOutcome`（`src/types/game.ts`） | 1 問の中での回答の結果 |
 | `useRevealInView` | 答えたあと、正誤の表示・説明・「次へ」を画面に入れる |
 | `useMediaQuery`（`STACKED_LAYOUT_QUERY`） | こたえ欄の置き場所を変える（お金の計算と同じ） |
@@ -66,16 +68,17 @@ GamePlayView（共通・既存）
         ├── [default スロット] .stage
         │   ├── .figure-area … 箱の絵の置き場所（container-type: size）
         │   │   └── BoxStackFigure.vue … 箱の絵（revealed のとき、かくれていた箱を点線で重ねる）
-        │   ├── .note … 「下に かくれている はこも かぞえます」（ふつう・むずかしいで、答える前だけ）
-        │   ├── .feedback … 判定後の正誤
-        │   │   └── AnswerFeedback（共通・既存）
-        │   ├── NumberAnswerBox（共通・新規）… こたえ欄（縦向き・幅 999px 以下のときだけ、ここに出す）
-        │   ├── NumberKeypad（共通・お金の計算で作る）… correct まではここ
-        │   └── BoxCountExplanation.vue … revealed のときはテンキーの代わりにここ
+        │   ├── .note … 「下に かくれている はこも かぞえます」（ふつう・むずかしい。正誤が決まるまで）
+        │   ├── NumberAnswerBox（共通・新規）… こたえ欄（縦向き・幅 949px 以下のときだけ、ここに出す）
+        │   ├── NumberKeypad（共通・既存）… correct まではここ
+        │   ├── BoxCountExplanation.vue … revealed のときはテンキーの代わりにここ
+        │   └── .feedback … AnswerFeedback（共通・既存）。箱の絵の真ん中に重ねる
         └── [answer スロット] .answer-row
             ├── NumberAnswerBox（共通・新規）… こたえ欄（基準の端末など、横に並べるときはここに出す）
             └── BigButton（共通・既存）… 「こたえる」（accent）→ 判定後は「次へ」／「結果を見る」（primary）
 ```
+
+- 正誤の記号を `QuestionFrame` の `feedback` スロット（中央の枠全体）ではなく箱の絵の所に重ねるのは、テンキーにかからないようにするため（money-calc と同じ）
 
 ### props・emits
 
@@ -83,7 +86,7 @@ GamePlayView（共通・既存）
 |---|---|---|
 | `BoxCountPlay` | `GamePlayProps`（`level: string \| null`、`questionCount: number`） | `GamePlayEmits`（`answer: [correct: boolean]`, `finish: []`） |
 | `BoxStackFigure` | `heights: StackHeights`、`rule: BoxCountLevelRule`（床の広さ・高さ。絵の大きさをレベルでそろえるため）、`hiddenBoxes: readonly BoxPosition[]`、`showHidden: boolean` | なし（表示だけ。さわっても何も起きない） |
-| `BoxCountExplanation` | `layerCounts: readonly number[]`、`hasHidden: boolean` | なし（表示だけ） |
+| `BoxCountExplanation` | `answer: number`、`layerCounts: readonly number[]`、`hasHidden: boolean` | なし（表示だけ） |
 | `NumberAnswerBox` | `value: string`（入れた数字。空文字は未入力）、`unit: string`（「こ」「円」）、`maxDigits: number`（枠の幅を決める） | なし（表示だけ） |
 
 ### 2.1 箱の絵（`BoxStackFigure`）
@@ -100,6 +103,7 @@ GamePlayView（共通・既存）
 ### 2.2 説明（`BoxCountExplanation`）
 
 ```
+  ぜんぶで 7こ（大きく）
   1だんめ  5こ
   2だんめ  2こ
   ┄┄┄（点線の箱の見本）  てんせんの はこが
@@ -108,13 +112,13 @@ GamePlayView（共通・既存）
 
 - 段ごとの数を 1 段 1 行で、下の段（1だんめ）から順に書く（要件 3.4 の例の順）。数の列をそろえる（`tabular-nums`）
 - `hasHidden` のときだけ、点線の見本（小さな SVG の四角）と「てんせんの はこが かくれて いた はこ です」を出す（やさしいは、かくれた箱がないので出さない）
-- 文字は `--font-size-body`。読み上げは文字のまま（見本の SVG は `aria-hidden`）
+- 「ぜんぶで 7こ」は正解の数。△ は少しで消えるので、正解はここに出す（数字は `--font-size-money`。9 章 #4）
+- ほかの文字は `--font-size-body`。読み上げは文字のまま（`role="status"`。見本の SVG は `aria-hidden`）
 
 ### 2.3 こたえ欄を共通部品にする理由（`NumberAnswerBox`）
 
 - お金の計算の `MoneyAnswerBox`（「こたえ ［ 270 ］ 円」）と、このゲームのこたえ欄（「こたえ ［ 7 ］ こ」）は、単位と枠の幅だけがちがう同じ部品。ゲームの中で作り直さず共通部品にする（`.claude/rules/vue.md`「同等の部品をゲーム内で作り直さない」）
-- 見た目はお金の計算の設計書 6.1・6.4 のこたえ欄のとおり（地は `--color-answer-box-bg`、数字は `--font-size-money`・`tabular-nums`）。枠の内側の幅は `calc(var(--answer-box-digit-width) * maxDigits + 余白)`（2 けたなら 2 けた分）
-- お金の計算より先に作る場合も、このゲームで共通部品として作る
+- 見た目はお金の計算の設計書 6.1・6.4 のこたえ欄のとおり（地は `--color-answer-box-bg`、数字は `--font-size-money`・`tabular-nums`）。枠の内側の幅は `maxDigits` けた分 ＋ 0.6ch（お金の計算の 4 けたは、これまでと同じ 4.6ch）
 
 ## 3. 型定義
 
@@ -188,7 +192,7 @@ export interface BoxFaces { readonly front: Polygon; readonly right: Polygon; re
 | `MAX_ATTEMPTS` | `2` | 1 問あたりの回答の回数（要件 3.4） |
 | `MAX_ANSWER_DIGITS` | `2` | こたえ欄に入れられるけた数（答えの最大は 15。要件 3.3） |
 | `ANSWER_UNIT` | `'こ'` | こたえ欄の単位 |
-| `MAX_GENERATE_TRIES` | `300` | 1 問の積み方をランダムに作り直す回数の上限（4.5） |
+| `MAX_GENERATE_TRIES` | `100` | 1 問の積み方をランダムに作り直す回数の上限（4.5） |
 | `LEVEL_RULES` | 下の表 | `Readonly<Record<BoxCountLevelId, BoxCountLevelRule>>` |
 
 | レベル | `floorWidth` × `floorDepth` | `maxHeight` | `minBoxes`〜`maxBoxes` | `hidden` | `minTallest` |
@@ -257,7 +261,7 @@ export interface BoxFaces { readonly front: Polygon; readonly right: Polygon; re
 | `stackKey` | `heights` | `string` | 同じ積み方を見分けるための文字列。箱のある範囲だけを切り出してから作る（床の上で位置をずらしただけの積み方も同じとする。要件 4 章「同じ積み方を 2 回出さない」） |
 | `checkStack` | `heights, rule` | `boolean` | 4.6 の条件をすべて満たすか |
 | `answerSequence` | `level, count, random` | `number[]` | 各問題の箱の数。`minBoxes`〜`maxBoxes` を `shuffle` した並びを、出題数に足りるまでくり返してつなぐ（同じ数ばかりにならないように。要件 4 章） |
-| `growStack` | `rule, target, random` | `StackHeights` | 箱を 1 つずつ足して `target` 個の積み方を作る（4.5）。条件は調べない |
+| `growStack` | `rule, target, random` | `StackHeights` | 箱を 1 つずつ足して `target` 個の積み方を作る（4.5）。奥の列の上の面を隠す所には積まない。ほかの条件は調べない |
 | `findStackByScan` | `rule, target, usedKeys, start` | `StackHeights \| null` | 積み方をきまった順にすべて調べ、`checkStack` を満たし `usedKeys` にない最初のものを返す（4.5） |
 | `generateQuestions` | `level, count, random = Math.random` | `BoxCountQuestion[]` | 4.5 |
 | `isCorrect` | `question, input: number` | `boolean` | `input === question.answer` |
@@ -281,7 +285,7 @@ export interface BoxFaces { readonly front: Polygon; readonly right: Polygon; re
 1. 床のます目を 1 つ `randomInt` で選んで箱を 1 つ置く
 2. 次のどちらかの候補をすべて集め、`pickOne` で 1 つ選んで箱を足す。これを `target` 個になるまでくり返す
    - 箱のあるます目の上下左右のとなりで、床の中の空いたます目（床に置く）
-   - 高さが `maxHeight` 未満の、箱のあるます目（上に積む）
+   - 高さが `maxHeight` 未満の、箱のあるます目（上に積む）。積むと左・奥・左奥の列より高くなる所は、上の面を隠すので選ばない（2026-12-23。条件なしでは、むずかしいの 1 問に約 50ms かかったため。約 1ms になった）
 3. 候補がなくなったら（床がいっぱい・高さもいっぱい）、そこで終わる（`checkStack` の箱の数の条件で落ちる）
 
 `findStackByScan` の調べ方
@@ -332,23 +336,24 @@ retry ─────「こたえる」──▶ 正解 ──▶ correct（通�
 correct / revealed ──「次へ」──▶ 次の問題（最後の問題は「結果を見る」→ finish を通知）
 ```
 
-- money-calc と同じ進行。ちがいは (1) revealed のとき、絵にかくれていた箱を点線で重ね（`showHidden`）、テンキーの代わりに説明（`BoxCountExplanation`）を出す、(2) 答える前は、正誤の表示の場所に指示文の補足を出す（6.1）、(3) 指示文は毎問同じ
+- money-calc と同じ進行。ちがいは、revealed のとき、絵にかくれていた箱を点線で重ね（`showHidden`）、テンキーの代わりに説明（`BoxCountExplanation`）を出すこと。指示文は毎問同じ
+- correct になったら `useAutoNext` で約 2 秒後に自動で次へ進む。revealed では「次へ」を押すまで進まない
 - 「こたえる」を受け付けるのは `answering`・`retry` で、`parseDigits(input)` が null でないときだけ
 - `answer` は 1 問につき 1 回だけ（1 回目の回答のとき）。正答数 ＝ 1 回目で正解した数（要件 5 章）
 - 1 回目で不正解のときは `input` を空に戻す（要件 3.4）
 - 次の問題に進むとき、`attempt = 1`・`phase = 'answering'`・`input = ''` に戻す
-- 答えたあと `useRevealInView().reveal(() => [feedbackElement, answerRowElement], { prefer: retry なら 'top'、それ以外は 'bottom' })`（money-calc と同じ）
+- 答えたあと `useRevealInView().reveal(() => [figureElement, answerRowElement], { prefer: retry なら 'top'、それ以外は 'bottom' })`（money-calc と同じ）
 - 押下表示・連打防止は `BigButton`（`useTapGuard`）に任せる
 
 ### 5.3 ボタンと表示
 
-| 状態 | 箱の絵 | 正誤の場所 | テンキーの場所 | 下の段のボタン |
-|---|---|---|---|---|
-| answering（空） | 積み方だけ | 補足「下に かくれている はこも かぞえます」（ふつう・むずかしい。やさしいは空） | テンキー（「1つ けす」「ぜんぶ けす」は押せない） | 「こたえる」押せない（灰色） |
-| answering（入力あり） | 同上 | 同上 | テンキー（すべて押せる） | 「こたえる」押せる（オレンジ `accent`） |
-| retry | 同上 | 「△ おしい！ もう一度 かぞえてみましょう」 | テンキー（こたえ欄は空） | 空なので「こたえる」は押せない |
-| correct | 同上 | 「○ 正解です！」 | テンキー（すべて押せない） | 「次へ」（青 `primary`。最後は「結果を見る」） |
-| revealed | **かくれていた箱を点線で重ねる** | 「△ おしい！ 正解は「7こ」です」 | **説明**（段ごとの数・点線の見本と文） | 「次へ」／「結果を見る」 |
+| 状態 | 箱の絵 | 重ねる記号 | 絵の下の補足 | テンキーの場所 | 下の段のボタン |
+|---|---|---|---|---|---|
+| answering（空） | 積み方だけ | なし | 出す（やさしいはなし） | テンキー（消すボタンは押せない） | 「こたえる」押せない（灰色） |
+| answering（入力あり） | 同上 | なし | 同上 | テンキー（すべて押せる） | 「こたえる」押せる（オレンジ `accent`） |
+| retry | 同上 | △（少しで消える） | 同上 | テンキー（こたえ欄は空） | 空なので「こたえる」は押せない |
+| correct | 同上 | ○ | 消す（場所は残す） | テンキー（すべて押せない） | 「次へ」（青 `primary`。最後は「結果を見る」）。約 2 秒で自動で進む |
+| revealed | **かくれていた箱を点線で重ねる** | △（少しで消える） | 消す（場所は残す） | **説明**（ぜんぶの数・段ごとの数・点線の見本と文） | 「次へ」／「結果を見る」 |
 
 - revealed でテンキーを説明に入れかえるのは、判定のあとはテンキーを押さないため、その場所に説明を出せば箱の絵を小さくしなくて済むから（6.5）
 - 入れた数字はそのまま残す（赤くしたり「×」を付けたりしない）
@@ -365,9 +370,10 @@ export const boxCountGame: GameDefinition = {
   id: 'box-count',
   title: 'はこを かぞえよう',
   description: 'つみかさなった はこの かずを かぞえます',
+  picture: BoxCountPicture,
   levels: [
     { id: 'easy', label: 'やさしい', description: '3〜6こ\nぜんぶ 見える' },
-    { id: 'normal', label: 'ふつう', description: '5〜10こ\nかくれる はこ あり' },
+    { id: 'normal', label: 'ふつう', description: '5〜10こ\nかくれる はこも' },
     { id: 'hard', label: 'むずかしい', description: '8〜15こ\n3だんまで' },
   ],
   component: () => import('./BoxCountPlay.vue'),
@@ -401,15 +407,14 @@ export const boxCountGame: GameDefinition = {
 └──────────────────────────────────────────────────────┘
 ```
 
-- **中央（`.stage`）**：格子 `grid-template-columns: minmax(0, 1fr) var(--keypad-width)`、`grid-template-areas: 'figure keypad' 'message keypad'`、`grid-template-rows: minmax(var(--box-figure-min-height), 1fr) var(--box-message-height)`、間隔 `--space-m`（行の間は `--space-s`）。`.stage` は中央の枠いっぱいに伸ばす（`flex: 1`・`align-self: stretch`）
-  - **箱の絵（左上 `figure`）**：`.figure-area` に `container-type: size`。絵はその中で縦横比を保って最大に描く（6.3）
-  - **メッセージ（左下 `message`）**：高さ `--box-message-height`（2 行の `AnswerFeedback` が入る高さ）を **いつも取っておく**。答える前は補足（`.note`）、答えたあとは正誤の表示（`.feedback`）を、同じ場所に出す（`v-if` でどちらか一方）。表示が変わっても箱の絵の大きさは変わらない（1 回目の不正解のあと、同じ大きさの絵で数え直せる）
-  - **テンキー（右 `keypad`）**：`NumberKeypad`。revealed のときは同じ場所に `BoxCountExplanation`（上そろえ）
-- **下の段（answer スロットの `.answer-row`）**：money-calc と同じ 2 列（`minmax(0, 1fr) var(--keypad-width)`）。左：こたえ欄（右寄せ）、右：「こたえる」／「次へ」
-- 補足を上の段（指示文）に入れない理由：1024×768 では指示文だけで 2 行になり（6.5）、補足を足して 3〜4 行にすると、中央がテンキー（約 422px）より低くなって収まらない。補足は答える前に読めればよいので、正誤の表示の場所を使う（9 章 #3）
-- 補足の見た目：`AnswerFeedback` と区別するため、枠も記号も付けず、文字だけ（`--font-size-body`・`--color-text`）で、左に「※」を付ける案
+- **中央（`.stage`）**：格子 `minmax(0, 1fr) var(--keypad-width)`、`'figure keypad' 'note keypad'`、行は `minmax(var(--box-figure-min-height), 1fr) auto`。中央の枠いっぱいに伸ばす
+  - **箱の絵（左上 `figure`）**：`.figure-area` に `container-type: size`。絵はその中で縦横比を保って最大に描く（6.3）。正誤の記号もここに重ねる
+  - **補足（左下 `note`）**：正誤が決まったら `visibility: hidden` で消し、場所は残す（箱の絵の大きさが変わらないように）。やさしいでは場所も取らない
+  - **テンキー（右 `keypad`）**：`NumberKeypad`。revealed のときは同じ場所に `BoxCountExplanation`
+- **下の段（answer スロットの `.answer-row`）**：money-calc と同じ 2 列。左：こたえ欄（右寄せ）、右：「こたえる」／「次へ」
+- **ヘッダーで低くなったタブレット（960×517〜1280×689）**：テンキーは共通部品の 4 列 × 3 段になる。並びは同じで、箱の絵の最小の高さと間隔だけ小さくする
 
-### 6.2 縦向き・幅 999px 以下（`STACKED_LAYOUT_QUERY`）
+### 6.2 縦向き・幅 949px 以下（`STACKED_LAYOUT_QUERY`）
 
 ```
 ┌──────────────────────────┐
@@ -425,16 +430,12 @@ export const boxCountGame: GameDefinition = {
 │     [4]  [5]  [6]          │ ← テンキー
 │     [1]  [2]  [3]          │
 │     [0] [1つけす][ぜんぶけす]│
-│ ( △ おしい！ … )            │ ← 正誤の表示（retry）
 ├──────────────────────────┤
 │        [ こたえる ]         │
 └──────────────────────────┘
 ```
 
-- 中央を 1 列にする。答える前・retry：`grid-template-areas: 'figure' 'note' 'answer-box' 'keypad' 'feedback'`（要件 3.1：指示文 → 箱の絵 → こたえ欄 → テンキー）
-  - 正誤の表示をテンキーの下に置くのは、1 回目の不正解のあとにテンキーが下にずれないようにするため（money-calc と同じ）
-  - メッセージの高さは取っておかない（縦は高さに余裕があるので、横向きと同じ取り方をすると全体が長くなるだけのため）
-- correct・revealed（判定のあと）：`grid-template-areas: 'figure' 'answer-box' 'feedback' 'keypad'`（`.stage--decided`）。テンキーはもう押さないので、正誤の表示をテンキー（revealed では説明）の上に上げ、「正解は「7こ」です」→ 段ごとの数 の順に読めるようにする
+- 中央を 1 列にする：`'figure' 'note' 'answer-box' 'keypad'`（要件 3.1：指示文 → 箱の絵 → こたえ欄 → テンキー）。revealed ではテンキーの場所に説明を出す
 - 箱の絵の置き場所：`height: var(--box-figure-stacked-height)`（`clamp(240px, 30svh, 400px)`、`--board-max-height` 以下）、`container-type: size`
 - こたえ欄の置き場所の切りかえは money-calc と同じ（`isStacked` で中央の枠／下の段のどちらか一方に出す）
 - 縦向きのタブレット（800×1280）は、箱の絵（384px）＋テンキーなどで画面より少し高くなり、画面全体を縦にスクロールする（収まらないときだけのスクロール。要件 7 章・`elderly-ui.md`）。箱の絵とテンキーはそれぞれ 1 画面に収まる
@@ -463,34 +464,17 @@ export const boxCountGame: GameDefinition = {
 | `--color-box-hidden-halo` | `var(--color-surface)` | 点線の白いふち |
 | `--box-edge-width` | `3px` | 箱の輪郭の太さ |
 | `--box-hidden-edge-width` | `4px` | 点線の太さ（輪郭より太くして目立たせる） |
+| `--box-floor-line-width`・`--box-hidden-halo-width`・`--box-hidden-dash` | `2px`・`9px`・`12px 8px` | 床の線・点線の白いふちの太さと、点線の長さ・すき間 |
+| `--box-hidden-sample-size` | `44px` | 説明に出す点線の見本の大きさ |
 | `--box-edge-max` | `120px` | 箱の 1 辺の上限（やさしいで箱が大きくなりすぎないように） |
 | `--box-figure-min-height` | `min(240px, var(--board-max-height))` | 箱の絵の置き場所の最小の高さ（置き場所は内容の高さを持たないため。`vue.md`） |
 | `--box-figure-stacked-height` | `min(clamp(240px, 30svh, 400px), var(--board-max-height))` | 縦に並べるときの箱の絵の高さ |
-| `--box-message-height` | `calc(var(--font-size-heading) * 1.2 + var(--font-size-body) * var(--line-height) * 2 + var(--space-xs) * 2 + var(--button-border-width) * 2)` | メッセージの場所の高さ（「おしい！」＋ 2 行の補足文の `AnswerFeedback`。768 で約 152px）。実測で合わせる |
-| `--answer-box-digit-width` | `0.6em` | こたえ欄の 1 けたの幅（`NumberAnswerBox`。`--money-answer-box-width` を共通にしたもの。9 章 #1） |
 
-### 6.5 収まることの根拠
+### 6.5 収まることの確認
 
-**高さ（中央の内側）**：money-calc の設計書 6.5 の値を使う（1024×768 で約 466px、1280×800 で約 490px）。1024 では指示文が 2 行（36.9px × 1.3 × 2 ＝ 約 96px）になり、上の段が約 11.5px 高くなるので **約 454px**
-
-- 指示文の幅：1024 では 952 −（問題番号 約 250）−（やめる 約 172）− 間隔 48 ＝ 約 482px に、「はこは ぜんぶで いくつ ありますか？」（36.9px × 18 文字 ＝ 約 664px）が入らず、空白の所で 2 行になる。1280 では約 720px に入り 1 行
-
-**高さ（右の列）**：テンキー 4 段 約 422px（money-calc 6.5）≦ 454px。revealed の説明（3 段 × 約 43px ＋ 点線の文 2 行 約 86px ＋ 間隔 ＝ 約 260px）も入る
-
-**高さ（左の列）と箱の 1 辺**
-
-| 画面 | 左の列の幅 | 左の列の高さ | メッセージ ＋ 間隔 | 箱の絵の高さ | easy（幅 3.85・高さ 2.85） | normal（4.27・3.27） | hard（5.27・4.27） |
-|---|---|---|---|---|---|---|---|
-| 1024×768 | 約 457px | 約 454px | 約 152 ＋ 16px | **約 286px** | 約 100px | 約 87px | **約 67px** |
-| 1280×800 | 約 644px | 約 490px | 約 155 ＋ 16px | **約 319px** | 約 112px | 約 98px | 約 75px |
-
-- 箱の 1 辺 ＝ min（絵の幅 ÷ 幅の単位, 絵の高さ ÷ 高さの単位, 120px）。むずかしいでも 1 辺 約 67px（盤のマスの下限 48px より大きい）で、上の面（約 67 × 28px の平行四辺形）も見分けられる
-- メッセージの場所（約 152px）に、いちばん高い表示が入る：retry の「△ おしい！ もう一度 かぞえてみましょう」は、左の列 457px で補足文が 2 行（約 146px）。revealed の「正解は「15こ」です」は 1 行。補足「※ 下に かくれている はこも かぞえます」（28.7px × 18 文字 ＝ 約 517px）は 2 行（約 86px）
-- 説明（段ごとの数）を左の列に入れないのは、入れると箱の絵が約 140px（むずかしいで 1 辺 約 33px）まで小さくなり、点線の箱が見分けにくくなるため。テンキーの場所に出す（5.3）
-
-**横幅（下の段）**：こたえ欄（「こたえ」57px ＋ 間 16px ＋ 枠 2 けた 約 65px ＋ 余白 32px ＋ 線 6px ＋ 間 16px ＋「こ」54px ＝ 約 246px）は左の列（457px）に入る
-
-- 実装後、ほかのゲームと同じくヘッドレス Chrome で 1024×768・1280×800 × 5 状態（回答前・1 回目のあと・正解・2 回目も不正解（かくれた箱あり）・やさしいの 2 回目も不正解）× 3 レベルを実測し、はみ出し・スクロールがないことと、箱の 1 辺の大きさを確かめる。縦向き（800×1280）・スマホ（360×740・412×915・740×360）・960×600 で、横にはみ出さないこと・並び順・箱の絵が 1 画面に収まることを確かめる
+- 計算での見積もりはやめ、実装後の実測で確かめる（上の段・余白・テンキーの大きさが 2026-12-22 に変わったため）
+- 箱の 1 辺は、基準の端末のむずかしいでも盤のマスの下限（48px）より大きいこと
+- 実装後、ほかのゲームと同じくヘッドレス Chrome で 960×517・1024×768・1280×689・1280×800 × 5 状態（回答前・1 回目のあと・正解・2 回目も不正解（かくれた箱あり）・やさしいの 2 回目も不正解）× 3 レベルを実測し、はみ出し・スクロールがないことと、箱の 1 辺の大きさを確かめる。縦向き（800×1280）・スマホ（360×740・412×915・740×360）・960×600 で、横にはみ出さないこと・並び順・箱の絵が 1 画面に収まることを確かめる
 
 ## 7. テスト方針
 
@@ -533,18 +517,19 @@ export const boxCountGame: GameDefinition = {
 
 ### 7.4 `BoxCountPlay.test.ts`
 
-`MoneyCalcPlay.test.ts` と同じ方法（`mount` ＋ 偽のタイマーで `BigButton` の押下表示・ロックの時間を進める）。答えは描かれた箱の数ではなく、`generateQuestions` をシード付き乱数で差しかえて（`vi.mock` で `Math.random` を固定）読み取る。
+`MoneyCalcPlay.test.ts` と同じ方法（`mount` ＋ 偽のタイマーで `BigButton` の押下表示・ロックの時間を進める）。答えは `BoxStackFigure` に渡した積み方（`heights`）の合計で求める。
 
 | 確かめること |
 |---|
-| 指示文「はこは ぜんぶで いくつ ありますか？」／ふつう・むずかしいは答える前に補足が出る、やさしいは出ない |
+| 指示文「はこは ぜんぶで いくつ ありますか？」／ふつう・むずかしいは正誤が決まるまで補足が出る、やさしいは出ない |
 | こたえ欄が空のとき「こたえる」は押せない。数字を入れると押せる。3 けた目は入らない |
-| 1 回目で正解：`answer(true)` が 1 回／「○ 正解です！」／テンキーが押せない／補足が消える／「次へ」が出る |
-| 1 回目で不正解：`answer(false)` が 1 回／「もう一度 かぞえてみましょう」／こたえ欄が空に戻る／テンキーは押せる／点線の箱は出ない |
+| 1 回目で正解：`answer(true)` が 1 回／○／テンキーが押せない／補足が消える／「次へ」が出る |
+| 1 回目で不正解：`answer(false)` が 1 回／少しで消える △／こたえ欄が空に戻る／テンキーは押せる／点線の箱は出ない |
 | 1 回目不正解 → 2 回目正解：`answer` は 1 回だけ（false のまま） |
-| 2 回とも不正解：`answer` は 1 回だけ／「正解は「（答え）こ」です」／テンキーの代わりに段ごとの数が出る／かくれた箱があれば点線の箱と「てんせんの はこが…」が出る（やさしいは出ない） |
+| 2 回とも不正解：`answer` は 1 回だけ／少しで消える △／テンキーの代わりに「ぜんぶで （答え）こ」と段ごとの数が出る／かくれた箱があれば点線の箱と「てんせんの はこが…」が出る（やさしいは出ない） |
 | 最後の問題は「結果を見る」になり、押すと `finish` が 1 回。もう一度押しても 1 回のまま |
 | 次の問題に進むと、こたえ欄・正誤の表示・回数・点線の箱・テンキーが元に戻る |
+| 正解したら自動で次へ進み、2 回とも不正解のときは「次へ」を押すまで進まない |
 | `level` が null でも動く（やさしいになる） |
 | こたえ欄の置き場所：`matchMedia` の結果で中央の枠の中／下の段に 1 つだけ出る |
 
@@ -561,23 +546,16 @@ export const boxCountGame: GameDefinition = {
 | 斜投影の奥行き（`DEPTH_RATIO` 0.6）では、上の面が細く（1 辺 67px の箱で高さ約 28px）、上の面の数をつかみにくい | 実装後に画像で見て、0.5〜0.7 の間で調整する（定数 1 つ）。大きくすると絵の高さの単位が増えて箱は小さくなるので、6.5 の箱の 1 辺とあわせて決める |
 | 斜めから見た絵は、高齢の方には立体に見えにくいことがある | 面ごとの明るさと輪郭線・床のます目で立体を伝える。試用で分かりにくければ、床に箱の影を付ける・前の面の色を濃くするなど、色の調整で対応する |
 | 「少しだけ見える箱」の判定（`MIN_VISIBLE_RATIO` 0.3・点 5 × 5）が、人の感じ方と合わない | 定数で調整できるようにする。テストの積み方の画像を見て決め直す。点の数を増やすと正確になるが、問題生成が遅くなる（下の行） |
-| 条件の厳しい積み方（上の面がすべて見える・少しだけ見える箱がない）がなかなか作れず、作り直しが多い | `growStack` の作り直しは 1 問 300 回まで。それでもだめなら `findStackByScan` で必ず見つける。hard の積み方の総数は約 1,678 万だが、箱の数の合わないものは足し算だけで飛ばす。`() => 0` で 15 問作る時間をテストで測り（1 秒以内）、遅ければ `growStack` で「手前の列を奥の列より高くしない」候補だけを選ぶようにして、条件を満たしやすくする |
+| 条件の厳しい積み方（上の面がすべて見える・少しだけ見える箱がない）がなかなか作れず、作り直しが多い | `growStack` は上の面を隠す所に積まない（4.5）。作り直しは 1 問 100 回まで。それでもだめなら `findStackByScan` で必ず見つける。hard の積み方の総数は約 1,678 万だが、箱の数の合わないものは足し算だけで飛ばす。`() => 0` で 15 問作る時間をテストで測る（1 秒以内） |
 | 積み方がいつも似た形（奥が高く手前が低い階段）になりやすい | 上の面がすべて見える条件のため、ある程度は似る。`answerSequence` で数をばらつかせ、`stackKey` で同じ形を出さない。試用で単調なら、左右の向き（左が高い／右が高い）を交互にするなどを検討する |
 | `vector-effect: non-scaling-stroke` のとき、点線の長さ（`stroke-dasharray`）が画面の px にならない場合がある | 実装のときに Chrome で確かめる。合わなければ、点線の長さを `viewBox` の単位で計算して渡す（箱の 1 辺に対する割合） |
-| 補足（「下に かくれている はこも かぞえます」）を正誤の表示の場所に出すため、答えたあとは消える | 1 回目の不正解のあとは「もう一度 かぞえてみましょう」で数え直しをうながす。指示文の場所に置くと基準の端末で収まらない（6.5）。9 章 #3 で確認する |
-| お金の計算の実装が終わる前にこのゲームを実装すると、テンキー・こたえ欄・トークンを二重に作ってしまう | お金の計算を先に実装する（1.1）。先にする場合は、お金の計算の設計書どおりに共通のものを作り、お金の計算の実装ではそれを使う |
 | 縦向きのタブレット（800×1280）で画面全体のスクロールになる | テンキーを小さくしない決まり（確認事項 #12）と箱の絵の大きさを両立させるため。箱の絵・テンキーはそれぞれ 1 画面に収まり、答えたあとは `reveal` で正誤の表示を画面に入れる |
 
 ## 9. 確認事項
 
 | # | 確認したいこと | 回答 |
 |---|---|---|
-| 1 | お金の計算の設計のこたえ欄 `MoneyAnswerBox`（ゲームの中の部品）を、共通部品 `NumberAnswerBox`（単位・けた数を props で変える）にまとめ、両方のゲームで使ってよいか。よければ、お金の計算の設計書（1 章・2 章・6.4 の `--money-answer-box-width`）も直す | |
-| 2 | むずかしいは「3 段の列を 1 つ以上ふくむ」としてよいか（要件は「3 段まで」。ふつうとの差をはっきりさせるため、設計で足した条件） | |
-| 3 | 補足「下に かくれている はこも かぞえます」を、指示文の下ではなく、箱の絵の下（答えたあとに正誤の表示が出る場所）に、答える前だけ出してよいか（基準の端末の高さに収めるため。6.1・6.5） | |
-
-## 変更（2026-12-22・ユーザーの指示）：正誤の表示と「次へ」
-
-答えたら、問題の真ん中に大きな ○（正解）・△（不正解）を重ねて出すだけにし、「正解です！」「おしい！」などの文言は画面に出さない（読み上げだけ）。`AnswerFeedback` は `QuestionFrame` の `feedback` スロットに入れる（props は `correct`・`answer`・`auto-hide`。旧 `correctAnswer`・`detail`・`title` は廃止）。全体のルールは `docs/requirements/00-overview.md` の 4 章「正誤の表示」。
-
-- 実装するときは、この変更に合わせる（正誤の文言は画面に出さず、2 回とも不正解のときは △ の下に正解の数を出す。段ごとの数の出し方は実装の前に確認する）
+| 1 | お金の計算のこたえ欄 `MoneyAnswerBox` を共通部品 `NumberAnswerBox` にまとめ、両方のゲームで使ってよいか | まとめる（2026-12-23） |
+| 2 | むずかしいは「3 段の列を 1 つ以上ふくむ」としてよいか | 必ずふくむ（2026-12-23） |
+| 3 | 補足「下に かくれている はこも かぞえます」の場所 | 箱の絵の下。1 回目の不正解のあとも残し、正誤が決まったら消す（2026-12-23） |
+| 4 | 2 回とも不正解のときの △ と正解の数の見せ方 | △ は少しで消す（点線の箱をじゃましないため）。正解の数はテンキーの場所に「ぜんぶで 7こ」と大きく出し、その下に段ごとの数と点線の説明を出す（2026-12-23） |

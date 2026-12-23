@@ -8,7 +8,7 @@ import { useAutoNext } from '@/composables/useAutoNext'
 import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import ClockFace from './components/ClockFace.vue'
-import { evaluateAttempt, formatTime, generateQuestions, isSameTime } from './logic'
+import { evaluateAttempt, formatTime, generateRun, isSameTime } from './logic'
 import type { ClockTime } from './types'
 
 /**
@@ -23,7 +23,7 @@ type Phase = 'answering' | 'retry' | 'correct' | 'revealed'
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
 
-const questions = generateQuestions(props.questionCount)
+const questions = generateRun(props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
 /** 回答の回数（1 から） */
@@ -84,7 +84,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => decided.value,
+)
 </script>
 
 <template>

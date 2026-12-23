@@ -14,6 +14,7 @@ import {
   equationKey,
   evaluateAttempt,
   generateQuestions,
+  generateRun,
   isCorrect,
   listEquations,
   matchingOperators,
@@ -428,6 +429,18 @@ describe('ゲームの定義', () => {
     for (const level of LEVELS) {
       for (const seed of SEEDS) {
         expect(generateQuestions(level, max, createSeededRandom(seed))).toHaveLength(max)
+      }
+    }
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (const level of ['easy', 'normal', 'hard'] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const questions = generateRun(level, 120, createSeededRandom(seed))
+        expect(questions).toHaveLength(120)
+        questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
       }
     }
   })

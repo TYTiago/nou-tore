@@ -9,5 +9,6 @@ export const clockReadingGame: GameDefinition = {
   picture: ClockReadingPicture,
   // レベルはない（5分きざみの時刻を出す）。レベル選択画面はとばす
   levels: [],
+  shortQuestions: true,
   component: () => import('./ClockReadingPlay.vue'),
 }

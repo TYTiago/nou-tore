@@ -12,5 +12,6 @@ export const oppositeWordGame: GameDefinition = {
     { id: 'normal', label: 'ふつう', description: 'うごきの ことばも でます' },
     { id: 'hard', label: 'むずかしい', description: 'にた ことばが まざります' },
   ],
+  shortQuestions: true,
   component: () => import('./OppositeWordPlay.vue'),
 }

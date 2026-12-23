@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
+import { nextLocation, previousLocation } from '@/games/playFlow'
 import { getQuestionCounts, resolveGame, resolveLevel } from '@/games/playSettings'
 
 const route = useRoute()
@@ -12,18 +13,14 @@ const level = computed(() => (game.value ? resolveLevel(game.value, route.query.
 const counts = computed(() => (game.value ? getQuestionCounts(game.value) : []))
 
 const backTo = computed<RouteLocationRaw>(() =>
-  game.value && game.value.levels.length > 0
-    ? { name: 'level', params: { gameId: game.value.id } }
-    : { name: 'top' },
+  game.value ? previousLocation(game.value, 'count', route.query) : { name: 'top' },
 )
 
 function selectCount(count: number): void {
-  if (!game.value || level.value === undefined) return
-  void router.push({
-    name: 'play',
-    params: { gameId: game.value.id },
-    query: { ...(level.value ? { level: level.value.id } : {}), count: String(count) },
-  })
+  if (!game.value) return
+  // 時間はまだ選んでいないので、URL に残っていても引きつがない
+  const { mode, level: levelId } = route.query
+  void router.push(nextLocation(game.value, { mode, level: levelId, count }))
 }
 </script>
 

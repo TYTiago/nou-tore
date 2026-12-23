@@ -1,23 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
+import { nextLocation, previousLocation } from '@/games/playFlow'
 import { resolveGame } from '@/games/playSettings'
 import type { GameLevel } from '@/types/game'
 
 const route = useRoute()
 const router = useRouter()
 const game = computed(() => resolveGame(route.params.gameId))
+const backTo = computed<RouteLocationRaw>(() =>
+  game.value ? previousLocation(game.value, 'level', route.query) : { name: 'top' },
+)
 
 function selectLevel(level: GameLevel): void {
   if (!game.value) return
-  void router.push({ name: 'count', params: { gameId: game.value.id }, query: { level: level.id } })
+  void router.push(nextLocation(game.value, { mode: route.query.mode, level: level.id }))
 }
 </script>
 
 <template>
-  <PageLayout v-if="game" :title="`${game.title}：レベルをえらぶ`" :back-to="{ name: 'top' }">
+  <PageLayout v-if="game" :title="`${game.title}：レベルをえらぶ`" :back-to="backTo">
     <ul class="level-list">
       <li v-for="level in game.levels" :key="level.id">
         <BigButton block class="level-button" @press="selectLevel(level)">

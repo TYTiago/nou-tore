@@ -32,6 +32,11 @@ export interface GameDefinition {
   readonly questionCounts?: readonly number[]
   /** 結果画面・今日の成果で「〇問中 〇問 正解」の「正解」の代わりに使う言葉。省略時は DEFAULT_SCORE_LABEL */
   readonly scoreLabel?: string
+  /**
+   * 1 回選べば答えられる、1 問が短いゲーム。true のときだけ「何問とけるか」「時間内にとく」でも遊べる
+   * （問題画面は SPRINT_QUESTION_COUNT 問まで作れること）
+   */
+  readonly shortQuestions?: boolean
   /** 問題画面のコンポーネント（遅延読み込み）。props と emits は GamePlayProps / GamePlayEmits に従う */
   readonly component: AsyncComponentLoader
 }

@@ -9,5 +9,6 @@ export const jankenGame: GameDefinition = {
   picture: JankenPicture,
   // レベルはない（指示はいつも 3 種類を混ぜる）。レベル選択画面はとばす
   levels: [],
+  shortQuestions: true,
   component: () => import('./JankenPlay.vue'),
 }

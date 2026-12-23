@@ -15,7 +15,7 @@ import BalancePiece from './components/BalancePiece.vue'
 import {
   DROP_MARGIN_PX,
   createEmptyState,
-  generateQuestions,
+  generateRun,
   isComplete,
   isCorrect,
   placeItem,
@@ -42,7 +42,7 @@ type Touchable =
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
 
-const questions = generateQuestions(toBalanceLevel(props.level), props.questionCount)
+const questions = generateRun(toBalanceLevel(props.level), props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
 const state = ref<BalanceState>(createEmptyState())
@@ -180,7 +180,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => decided.value,
+)
 </script>
 
 <template>

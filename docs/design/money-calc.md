@@ -16,7 +16,7 @@
 | `src/games/money-calc/MoneyCalcPlay.vue` | 新規 | 問題画面（問題の進行・判定・こたえ欄とテンキーの置き場所・「こたえる」／「次へ」） |
 | `src/games/money-calc/MoneyCalcPlay.test.ts` | 新規 | 問題画面の進行と `answer`・`finish` の通知回数のテスト |
 | `src/games/money-calc/components/PriceTag.vue` | 新規 | 品物の値札（名前と値段） |
-| `src/games/money-calc/components/MoneyAnswerBox.vue` | 新規 | こたえ欄（「こたえ ［ 270 ］ 円」） |
+| `src/components/NumberAnswerBox.vue` | 新規（共通部品。2026-12-23 に `MoneyAnswerBox` から置きかえ） | こたえ欄（「こたえ ［ 270 ］ 円」） |
 | `src/components/NumberKeypad.vue` | 新規（共通部品） | テンキー（0〜9・「1つ けす」「ぜんぶ けす」）。2.2 |
 | `src/components/NumberKeypad.test.ts` | 新規 | テンキーの並び・入力・押せない状態のテスト |
 | `src/utils/numberInput.ts` | 新規 | テンキーの入力の純粋関数（数字を足す・1 つ消す・数にする） |
@@ -57,10 +57,10 @@ GamePlayView（共通・既存）
         │   ├── .feedback … 判定後の正誤
         │   │   ├── AnswerFeedback（共通・既存）
         │   │   └── .formula … 2 回目も不正解のときの式（例：120円 ＋ 150円 ＝ 270円）
-        │   ├── MoneyAnswerBox.vue … こたえ欄（縦向き・幅 999px 以下のときだけ、ここに出す）
+        │   ├── NumberAnswerBox.vue … こたえ欄（縦向き・幅 999px 以下のときだけ、ここに出す）
         │   └── NumberKeypad.vue（共通・新規）… 7 8 9／4 5 6／1 2 3／0・1つ けす・ぜんぶ けす
         └── [answer スロット] .answer-row
-            ├── MoneyAnswerBox.vue … こたえ欄（基準の端末など、横に並べるときはここに出す）
+            ├── NumberAnswerBox.vue … こたえ欄（基準の端末など、横に並べるときはここに出す）
             └── BigButton（共通・既存）… 「こたえる」（accent）→ 判定後は「次へ」／「結果を見る」（primary）
 ```
 
@@ -71,14 +71,14 @@ GamePlayView（共通・既存）
 | `MoneyCalcPlay` | `GamePlayProps`（`level: string \| null`、`questionCount: number`） | `GamePlayEmits`（`answer: [correct: boolean]`, `finish: []`） |
 | `NumberKeypad` | `modelValue: string`（入れた数字。空文字は未入力）、`maxDigits: number`、`disabled?: boolean` | `'update:modelValue': [value: string]` |
 | `PriceTag` | `item: ShopItem` | なし（表示だけ） |
-| `MoneyAnswerBox` | `value: string` | なし（表示だけ） |
+| `NumberAnswerBox` | `value: string`、`unit: string`（円）、`maxDigits: number` | なし（表示だけ） |
 
 - `NumberKeypad` は `v-model` で使う（`<NumberKeypad v-model="input" :max-digits="MAX_ANSWER_DIGITS" :disabled="decided" />`）。`defineProps` / `defineEmits` を型引数で書く（`.claude/rules/vue.md`）
 - 「こたえる」は `NumberKeypad` に入れず、ゲーム側に置く（判定の仕方・ボタンの文言・「次へ」への切りかえはゲームごとに違うため）
 
 ### 2.1 値札・こたえ欄をゲームの中の部品にする理由
 
-- `PriceTag`・`MoneyAnswerBox` はこのゲームだけで使う表示なので `src/games/money-calc/components/` に置く
+- `PriceTag` はこのゲームだけで使う表示なので `src/games/money-calc/components/` に置く
 - こたえ欄は、画面の向きによって置き場所（中央の枠の中／下の段）を変える（6.2）。同じ見た目を 2 か所で使うので部品にする
 
 ### 2.2 テンキーを共通部品にする理由
@@ -433,7 +433,6 @@ export const moneyCalcGame: GameDefinition = {
 | `--keypad-gap` | `var(--space-m)` | ボタン同士の間隔（24px。ルールの下限）。`--space-button-gap`（768 で 30.7px）より狭くして 4 段を収める |
 | `--keypad-width` | `calc(var(--keypad-key-width) * 3 + var(--keypad-gap) * 2)` | テンキー全体の幅。下の段の「こたえる」の幅にも使う |
 | `--font-size-money` | `clamp(48px, 7vh, 64px)` | 値札の値段・出したお金・こたえ欄の数字（問題文の基準 48px 以上） |
-| `--money-answer-box-width` | `4.6ch` | こたえ欄の枠の内側の幅（4 けた分。`ch` はこたえ欄の文字の大きさで決まる） |
 | `--color-price-tag-bg` | `var(--color-surface)` | 値札の地 |
 | `--color-price-tag-border` | `var(--color-border)` | 値札の枠（白地とのコントラスト 5.3:1）。押せるものと区別するため、影（`--shadow-card`）は付けない |
 | `--color-answer-box-bg` | `var(--color-slot-bg)` | こたえ欄の地（プリントの解答欄のように、白地と区別する。黒い数字とのコントラスト 15:1 以上） |

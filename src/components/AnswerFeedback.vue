@@ -5,12 +5,14 @@ export const FEEDBACK_AUTO_HIDE_MS = 1500
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { usePlayTiming } from '@/composables/usePlayTiming'
 
 /**
  * 正解／不正解の表示。QuestionFrame の feedback スロットに入れ、問題の真ん中に大きな記号（○・△）を重ねる。
  * 置き場所いっぱいに広がり、記号はその幅と高さの小さいほうに合わせて描く。
  * 「正解です」「おしい」などの文字は画面に出さない（読み上げだけ）。色だけでなく記号の形で正誤を伝える。
  * 正解を見せるときは、記号の下に正解の値だけを出す（answer）。
+ * 記号が見えている間は、タイムアタックの時計を止める。
  * 見た目だけを変えたいとき（ふりがなを付けるなど）は answer と一緒に default スロットにも入れる。読み上げは answer を使う。
  */
 const props = defineProps<{
@@ -21,17 +23,24 @@ const props = defineProps<{
   autoHide?: boolean
 }>()
 
+const timing = usePlayTiming()
 const visible = ref(true)
+let releaseClock: (() => void) | undefined
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 
 onMounted(() => {
+  releaseClock = timing?.hold()
   if (!props.autoHide) return
   hideTimer = setTimeout(() => {
     visible.value = false
+    releaseClock?.()
   }, FEEDBACK_AUTO_HIDE_MS)
 })
 
-onBeforeUnmount(() => clearTimeout(hideTimer))
+onBeforeUnmount(() => {
+  clearTimeout(hideTimer)
+  releaseClock?.()
+})
 
 const spokenText = computed(() => {
   if (props.correct) return '正解です'

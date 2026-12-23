@@ -17,6 +17,7 @@ const RECORD: PlayRecord = {
   answered: 10,
   correct: 8,
   quit: false,
+  timing: { id: 'normal' },
 }
 
 describe('isPlayRecord', () => {
@@ -38,12 +39,35 @@ describe('isPlayRecord', () => {
     expect(isPlayRecord({ ...RECORD, answered: 5, correct: 6 })).toBe(false)
     expect(isPlayRecord({ ...RECORD, questionCount: 5, answered: 6, correct: 0 })).toBe(false)
   })
+
+  it('モードと時間を確かめる。出題数なしは「何問とけるか」だけ受け入れる', () => {
+    const sprint = { id: 'sprint', limitSeconds: 30 }
+    expect(isPlayRecord({ ...RECORD, questionCount: null, timing: sprint })).toBe(true)
+    expect(isPlayRecord({ ...RECORD, questionCount: null })).toBe(false)
+    expect(isPlayRecord({ ...RECORD, timing: { id: 'limit', limitSeconds: 180 } })).toBe(true)
+    expect(isPlayRecord({ ...RECORD, timing: { id: 'measure', elapsedSeconds: null } })).toBe(true)
+    for (const timing of [
+      undefined,
+      { id: 'unknown' },
+      { id: 'limit' },
+      { id: 'limit', limitSeconds: 0 },
+      { id: 'measure' },
+      { id: 'measure', elapsedSeconds: -1 },
+    ]) {
+      expect(isPlayRecord({ ...RECORD, timing })).toBe(false)
+    }
+  })
 })
 
 describe('parseRecords', () => {
   it('配列でなければ空配列を返す', () => {
     expect(parseRecords(null)).toEqual([])
     expect(parseRecords({})).toEqual([])
+  })
+
+  it('モードがなかったころの記録は「ふつう」として読む（更新しても今日の成果を消さない）', () => {
+    const { timing: _timing, ...oldRecord } = RECORD
+    expect(parseRecords([oldRecord])).toEqual([RECORD])
   })
 
   it('正しい記録だけを取り出す', () => {

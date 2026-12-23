@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { GameDefinition } from '@/types/game'
 import { DEFAULT_QUESTION_COUNTS, DEFAULT_SCORE_LABEL, GAMES } from './index'
 import {
+  gamesForMode,
   getQuestionCounts,
   getScoreLabel,
   resolveGame,
   resolveLevel,
+  resolveModeId,
   resolvePlaySettings,
   resolveQuestionCount,
 } from './playSettings'
@@ -32,6 +34,7 @@ const NO_LEVELS: GameDefinition = {
   picture,
   levels: [],
   questionCounts: [3, 6],
+  shortQuestions: true,
   component: loader,
 }
 
@@ -105,22 +108,30 @@ describe('resolveQuestionCount', () => {
 
 describe('resolvePlaySettings', () => {
   it('すべて正しければ設定を返す', () => {
-    expect(resolvePlaySettings('with-levels', 'easy', '5', TEST_GAMES)).toEqual({
+    expect(resolvePlaySettings('with-levels', { level: 'easy', count: '5' }, TEST_GAMES)).toEqual({
       game: WITH_LEVELS,
       level: WITH_LEVELS.levels[0],
       questionCount: 5,
+      mode: { id: 'normal' },
     })
-    expect(resolvePlaySettings('no-levels', undefined, '6', TEST_GAMES)).toEqual({
+    expect(resolvePlaySettings('no-levels', { count: '6' }, TEST_GAMES)).toEqual({
       game: NO_LEVELS,
       level: null,
       questionCount: 6,
+      mode: { id: 'normal' },
     })
   })
 
   it('どれか 1 つでも不正なら undefined', () => {
-    expect(resolvePlaySettings('unknown', 'easy', '5', TEST_GAMES)).toBeUndefined()
-    expect(resolvePlaySettings('with-levels', 'normal', '5', TEST_GAMES)).toBeUndefined()
-    expect(resolvePlaySettings('with-levels', 'easy', '4', TEST_GAMES)).toBeUndefined()
+    expect(
+      resolvePlaySettings('unknown', { level: 'easy', count: '5' }, TEST_GAMES),
+    ).toBeUndefined()
+    expect(
+      resolvePlaySettings('with-levels', { level: 'normal', count: '5' }, TEST_GAMES),
+    ).toBeUndefined()
+    expect(
+      resolvePlaySettings('with-levels', { level: 'easy', count: '4' }, TEST_GAMES),
+    ).toBeUndefined()
   })
 })
 
@@ -139,5 +150,49 @@ describe('getScoreLabel', () => {
 
   it('登録しためいろは「ゴール」', () => {
     expect(getScoreLabel('maze')).toBe('ゴール')
+  })
+})
+
+describe('モードと時間', () => {
+  it('時間制限のあるモードは、要件書で決めた短いゲームだけで使える', () => {
+    const short = [
+      'add-sub',
+      'janken',
+      'calc-sign',
+      'clock-reading',
+      'odd-one-out',
+      'opposite-word',
+      'shiritori',
+      'balance-scale',
+    ]
+    for (const mode of ['sprint', 'limit'] as const) {
+      expect(new Set(gamesForMode(mode).map((game) => game.id))).toEqual(new Set(short))
+    }
+    for (const mode of ['normal', 'measure'] as const) expect(gamesForMode(mode)).toEqual(GAMES)
+  })
+
+  it('指定なしは「ふつう」。知らないモード・使えないモードは undefined', () => {
+    expect(resolveModeId(WITH_LEVELS, undefined)).toBe('normal')
+    expect(resolveModeId(WITH_LEVELS, 'measure')).toBe('measure')
+    expect(resolveModeId(WITH_LEVELS, 'sprint')).toBeUndefined()
+    expect(resolveModeId(NO_LEVELS, 'sprint')).toBe('sprint')
+    expect(resolveModeId(NO_LEVELS, 'unknown')).toBeUndefined()
+  })
+
+  it('何問とけるかは出題数なし、時間内にとくは出題数と時間の両方が必要', () => {
+    expect(resolvePlaySettings('no-levels', { mode: 'sprint', time: '30' }, TEST_GAMES)).toEqual({
+      game: NO_LEVELS,
+      level: null,
+      questionCount: null,
+      mode: { id: 'sprint', limitSeconds: 30 },
+    })
+    const limit = { mode: 'limit', count: '3', time: '180' }
+    expect(resolvePlaySettings('no-levels', limit, TEST_GAMES)).toMatchObject({
+      questionCount: 3,
+      mode: { id: 'limit', limitSeconds: 180 },
+    })
+    for (const wrong of [{ time: '30' }, { time: undefined }, { count: undefined }]) {
+      expect(resolvePlaySettings('no-levels', { ...limit, ...wrong }, TEST_GAMES)).toBeUndefined()
+    }
   })
 })

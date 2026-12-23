@@ -1,3 +1,4 @@
+import { createQuestionRun } from '@/utils/questionRun'
 import { pickOne, shuffle, type RandomFn } from '@/utils/random'
 import type { Point, Rect } from '@/utils/pointer'
 import { BALANCE_ITEMS } from './data'
@@ -116,6 +117,20 @@ export function generateQuestions(
     const side = pickTraySide(heavySides, random)
     heavySides.push(side)
     return { heavier, lighter, tray: side === 'left' ? [heavier, lighter] : [lighter, heavier] }
+  })
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(
+  level: BalanceLevelId,
+  count: number,
+  random: RandomFn = Math.random,
+): BalanceQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(level, size, random),
+    keyOf: ({ heavier, lighter }) => `${heavier.id}:${lighter.id}`,
+    unique: true,
   })
 }
 

@@ -74,6 +74,7 @@ function goBack(): void {
 .actions {
   display: flex;
   flex-shrink: 0;
+  gap: var(--space-m);
 }
 
 .content {
@@ -99,8 +100,11 @@ function goBack(): void {
     grid-area: title;
   }
 
+  /* 右端の操作が 2 つ以上で 1 行に入らないときは折り返す */
   .actions {
     grid-area: actions;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 
@@ -112,6 +116,7 @@ function goBack(): void {
   }
 
   .actions {
+    flex-shrink: 1;
     margin-left: auto;
   }
 

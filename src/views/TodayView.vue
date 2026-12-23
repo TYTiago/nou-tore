@@ -3,15 +3,19 @@ import { ref } from 'vue'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { usePlayModeStore } from '@/stores/playMode'
 import { useTodayResultsStore } from '@/stores/todayResults'
 import { getScoreLabel } from '@/games/playSettings'
+import { formatTiming } from '@/utils/playTime'
 
 const store = useTodayResultsStore()
+const playMode = usePlayModeStore()
 const resetDialogOpen = ref(false)
 const justReset = ref(false)
 
 function confirmReset(): void {
   store.reset()
+  playMode.reset()
   resetDialogOpen.value = false
   justReset.value = true
 }
@@ -43,6 +47,7 @@ function confirmReset(): void {
           <span class="record-game">
             {{ record.gameTitle }}
             <span v-if="record.levelLabel" class="record-level">（{{ record.levelLabel }}）</span>
+            <span class="record-time">{{ formatTiming(record.timing) }}</span>
           </span>
           <span class="record-score"
             >{{ record.answered }}問中 {{ record.correct }}問
@@ -110,7 +115,8 @@ function confirmReset(): void {
   font-weight: var(--font-weight-bold);
 }
 
-.record-level {
+.record-level,
+.record-time {
   font-weight: normal;
 }
 

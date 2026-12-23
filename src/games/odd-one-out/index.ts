@@ -12,5 +12,6 @@ export const oddOneOutGame: GameDefinition = {
     { id: 'normal', label: 'ふつう', description: 'すこし にている なかま' },
     { id: 'hard', label: 'むずかしい', description: 'きせつや ばしょで わける' },
   ],
+  shortQuestions: true,
   component: () => import('./OddOneOutPlay.vue'),
 }

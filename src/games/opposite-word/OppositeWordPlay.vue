@@ -8,7 +8,7 @@ import { useAutoNext } from '@/composables/useAutoNext'
 import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import FuriganaWord from './components/FuriganaWord.vue'
-import { evaluateAttempt, generateQuestions, toOppositeWordLevel } from './logic'
+import { evaluateAttempt, generateRun, toOppositeWordLevel } from './logic'
 import type { WordEntry } from './types'
 
 /**
@@ -22,7 +22,7 @@ type Phase = 'answering' | 'retry' | 'correct' | 'revealed'
 const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
 
-const questions = generateQuestions(toOppositeWordLevel(props.level), props.questionCount)
+const questions = generateRun(toOppositeWordLevel(props.level), props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
 /** 回答の回数（1 から） */
@@ -83,7 +83,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => decided.value,
+)
 </script>
 
 <template>

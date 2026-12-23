@@ -1,6 +1,6 @@
 import type { SpotLevelId } from './types'
 
-/** 出題数の選択肢（各レベル 6 組しかなく、1 問に時間がかかるため、共通の 5・10・15 問より少なくする） */
+/** 出題数の選択肢（各レベル 24 組で、1 問に時間がかかるため、共通の 5・10・15 問より少なくする） */
 export const QUESTION_COUNTS: readonly number[] = [1, 3, 5]
 
 /** レベルごとのちがいの数の範囲（問題データの検査に使う） */
@@ -18,8 +18,8 @@ export const DIFFERENCE_COUNT_RANGE: Readonly<
 export const HIT_PADDING = { x: 0.02, y: 0.025 } as const
 /**
  * 当たりの範囲の最小の大きさ。
- * 絵がいちばん小さく出る縦向きのタブレット（約 309×264px）・スマホの縦向き（幅 約 314px）でも、
- * 約 49×48px（盤の中のマスの下限 48px 前後）になる
+ * 絵がいちばん小さく出るスマホ（幅 約 300px・高さ 約 280px）でも、
+ * 約 48×50px（盤の中のマスの下限 48px 前後）になる
  */
 export const MIN_HIT_WIDTH = 0.16
 export const MIN_HIT_HEIGHT = 0.18

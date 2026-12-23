@@ -1,28 +1,36 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import PageLayout from '@/components/PageLayout.vue'
 import BigButton from '@/components/BigButton.vue'
-import { GAMES } from '@/games'
+import ModePicker from '@/components/ModePicker.vue'
+import { nextLocation } from '@/games/playFlow'
+import { gamesForMode } from '@/games/playSettings'
+import { usePlayModeStore } from '@/stores/playMode'
 import type { GameDefinition } from '@/types/game'
 
 const router = useRouter()
+const playMode = usePlayModeStore()
+/** 選んだモードで使えるゲームだけを出す */
+const games = computed(() => gamesForMode(playMode.mode))
 
 function selectGame(game: GameDefinition): void {
-  void router.push({ name: 'level', params: { gameId: game.id } })
+  void router.push(nextLocation(game, { mode: playMode.mode }))
 }
 </script>
 
 <template>
   <PageLayout title="のうトレ">
     <template #actions>
+      <ModePicker :model-value="playMode.mode" @update:model-value="playMode.setMode" />
       <BigButton variant="secondary" class="today" @press="router.push({ name: 'today' })">
         今日の成果
       </BigButton>
     </template>
 
-    <p v-if="GAMES.length === 0" class="empty">まだ脳トレがありません</p>
+    <p v-if="games.length === 0" class="empty">まだ脳トレがありません</p>
     <ul v-else class="game-list">
-      <li v-for="game in GAMES" :key="game.id">
+      <li v-for="game in games" :key="game.id">
         <BigButton block class="game-button" @press="selectGame(game)">
           <!-- 絵は飾り。ボタンの名前はタイトルだけを読み上げる -->
           <span class="game-picture" aria-hidden="true">

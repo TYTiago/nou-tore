@@ -6,7 +6,7 @@ import BigButton from '@/components/BigButton.vue'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useAutoNext } from '@/composables/useAutoNext'
-import { STACKED_LAYOUT_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
+import { NARROW_SCREEN_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useNextLabel } from '@/composables/useQuestionProgress'
 import { useRevealInView } from '@/composables/useRevealInView'
 import SpotPictures from './components/SpotPictures.vue'
@@ -46,10 +46,10 @@ const answerRowElement = useTemplateRef<HTMLElement>('answerRowElement')
 const { reveal } = useRevealInView()
 
 /**
- * 横向きのタブレットでは、ボタンを上の段（「やめる」の左）に置き、下の段の高さを絵に使う。
- * 縦向き・幅 949px 以下では上の段に入らないので、下の段に置く
+ * ボタンを上の段（「やめる」の左）に置き、下の段の高さを絵に使う。
+ * せまい画面（スマホの縦向き）では上の段に入らないので、下の段に置く
  */
-const isStacked = useMediaQuery(STACKED_LAYOUT_QUERY)
+const isNarrow = useMediaQuery(NARROW_SCREEN_QUERY)
 
 const isLast = computed(() => index.value >= questions.length - 1)
 const nextLabel = useNextLabel(isLast)
@@ -96,7 +96,11 @@ function next(): void {
 }
 
 // クリアしたら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'cleared', next)
+useAutoNext(
+  () => phase.value === 'cleared',
+  next,
+  () => phase.value === 'cleared' || phase.value === 'revealed',
+)
 </script>
 
 <template>
@@ -106,16 +110,20 @@ useAutoNext(() => phase.value === 'cleared', next)
     :total="questions.length"
     :instruction="FRAME_INSTRUCTION"
     spaced
+    wide
   >
-    <!-- 見つけるたびに読み上げる -->
-    <p class="count" aria-live="polite">
-      <span class="count-item">
-        {{ COUNT_LABEL }} <strong class="count-number">{{ formatDifferenceCount(total) }}</strong>
-      </span>
-      <span class="count-item">
-        {{ FOUND_LABEL }} <strong class="count-number">{{ foundIds.length }}</strong> / {{ total }}
-      </span>
-    </p>
+    <!-- 絵の高さを取るため、上の段の指示文の下に置く。見つけるたびに読み上げる -->
+    <template #note>
+      <p class="count" aria-live="polite">
+        <span class="count-item">
+          {{ COUNT_LABEL }} <strong class="count-number">{{ formatDifferenceCount(total) }}</strong>
+        </span>
+        <span class="count-item">
+          {{ FOUND_LABEL }} <strong class="count-number">{{ foundIds.length }}</strong> /
+          {{ total }}
+        </span>
+      </p>
+    </template>
 
     <!-- 問題ごとに作り直す -->
     <SpotPictures
@@ -135,7 +143,7 @@ useAutoNext(() => phase.value === 'cleared', next)
       </div>
     </template>
 
-    <template v-if="!isStacked" #actions>
+    <template v-if="!isNarrow" #actions>
       <div ref="answerRowElement" class="header-actions">
         <BigButton
           v-if="phase === 'searching'"
@@ -174,9 +182,8 @@ useAutoNext(() => phase.value === 'cleared', next)
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: center;
-  column-gap: var(--space-xl);
-  font-size: var(--font-size-body);
+  column-gap: var(--space-s);
+  font-size: var(--font-size-frame-header);
   line-height: 1.2;
 }
 

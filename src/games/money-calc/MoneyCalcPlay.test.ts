@@ -3,8 +3,8 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import BigButton from '@/components/BigButton.vue'
+import NumberAnswerBox from '@/components/NumberAnswerBox.vue'
 import MoneyCalcPlay from './MoneyCalcPlay.vue'
-import MoneyAnswerBox from './components/MoneyAnswerBox.vue'
 import MoneyBreakdown from './components/MoneyBreakdown.vue'
 import PriceTag from './components/PriceTag.vue'
 import { breakDownYen, formatPieces, LEVEL_RULES, toMoneyCalcLevel } from './logic'
@@ -41,7 +41,7 @@ const isDisabled = (button: { attributes: (name: string) => string | undefined }
   button.attributes('disabled') !== undefined
 
 /** 表示中のこたえ欄の数字 */
-const shownInput = (wrapper: Wrapper) => wrapper.get('.money-answer-box .box').text()
+const shownInput = (wrapper: Wrapper) => wrapper.get('.number-answer-box .box').text()
 
 /**
  * 表示中の正誤の記号（○：correct／選び直しの△：retry／正解を見せる△：revealed／なし：''）。
@@ -296,18 +296,18 @@ describe('MoneyCalcPlay', () => {
 
   it('横に並べる画面では、こたえ欄を下の段に 1 つだけ出す', () => {
     const wrapper = mountPlay(1)
-    const boxes = wrapper.findAllComponents(MoneyAnswerBox)
+    const boxes = wrapper.findAllComponents(NumberAnswerBox)
     expect(boxes).toHaveLength(1)
-    expect(wrapper.get('.answer-row').findComponent(MoneyAnswerBox).exists()).toBe(true)
+    expect(wrapper.get('.answer-row').findComponent(NumberAnswerBox).exists()).toBe(true)
   })
 
   it('縦向き・幅 949px 以下では、こたえ欄をテンキーの上（中央の枠の中）に 1 つだけ出す', () => {
     stubMatchMedia(true)
     const wrapper = mountPlay(1)
-    const boxes = wrapper.findAllComponents(MoneyAnswerBox)
+    const boxes = wrapper.findAllComponents(NumberAnswerBox)
     expect(boxes).toHaveLength(1)
-    expect(wrapper.get('.stage').findComponent(MoneyAnswerBox).exists()).toBe(true)
-    expect(wrapper.get('.answer-row').findComponent(MoneyAnswerBox).exists()).toBe(false)
+    expect(wrapper.get('.stage').findComponent(NumberAnswerBox).exists()).toBe(true)
+    expect(wrapper.get('.answer-row').findComponent(NumberAnswerBox).exists()).toBe(false)
   })
 
   it('画面の向きが変わってこたえ欄の置き場所が変わっても、入れた数字は消えない', async () => {
@@ -316,7 +316,7 @@ describe('MoneyCalcPlay', () => {
     await typeAmount(wrapper, 27)
     rotate(true)
     await wrapper.vm.$nextTick()
-    expect(wrapper.get('.stage').findComponent(MoneyAnswerBox).exists()).toBe(true)
+    expect(wrapper.get('.stage').findComponent(NumberAnswerBox).exists()).toBe(true)
     expect(shownInput(wrapper)).toBe('27')
   })
 })
