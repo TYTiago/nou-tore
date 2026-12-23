@@ -1,4 +1,5 @@
 import type { AttemptOutcome } from '@/types/game'
+import { createQuestionRun } from '@/utils/questionRun'
 import { pickOne, sample, shuffle, type RandomFn } from '@/utils/random'
 import { OPPOSITE_WORD_LEVELS } from './data'
 import type { FuriganaParts, OppositeWordLevelId, OppositeWordQuestion, WordEntry } from './types'
@@ -57,6 +58,20 @@ export function generateQuestions(
     const choices = shuffle(distractors, random)
     choices.splice(position, 0, answer)
     return { prompt, answer, choices }
+  })
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(
+  level: OppositeWordLevelId,
+  count: number,
+  random: RandomFn = Math.random,
+): OppositeWordQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(level, size, random),
+    keyOf: ({ prompt, answer }) => [prompt.text, answer.text].sort().join(':'),
+    unique: true,
   })
 }
 

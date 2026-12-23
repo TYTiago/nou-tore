@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import BigButton from './BigButton.vue'
+import TimeBar from './TimeBar.vue'
 import { useGameSession } from '@/composables/useGameSession'
+import { usePlayTiming } from '@/composables/usePlayTiming'
 import { useQuestionProgress } from '@/composables/useQuestionProgress'
 
 /**
@@ -10,6 +12,8 @@ import { useQuestionProgress } from '@/composables/useQuestionProgress'
  * 上：問題番号と指示文（右端に「やめる」）→ 中央：問題（default スロット）→ 下：回答（answer スロット）
  * 正誤の表示（AnswerFeedback）は feedback スロットに入れる。中央の枠の真ん中に重ねて出す。
  * 指示文の下に短い補足（見つけた数など）を出すときは note スロットに入れる。
+ * 「おまかせ」の中では、「やめる」の左に「とばす」を出す。
+ * 時間制限のあるモードでは、上の段と問題の間に残り時間の帯（TimeBar）を重ねて出す。
  * 縦向き・幅 949px 以下では上の段を 2 行（問題番号とやめる／指示文）にする（横 1 行に入らないため）。
  */
 const props = defineProps<{
@@ -31,8 +35,18 @@ const props = defineProps<{
 
 const session = useGameSession()
 const progress = useQuestionProgress()
+const timing = usePlayTiming()
+const showsTotal = timing?.showsTotal ?? true
+const timeRatio = computed(() => timing?.remainingRatio.value ?? null)
 /** 画面に出す問題番号（「おまかせ」の中では、おまかせ全体の番号） */
 const shown = computed(() => progress?.value ?? { current: props.current, total: props.total })
+
+// 問題が画面に出ている間だけ、タイムアタックの時計を進める
+let detachFrame: (() => void) | undefined
+onMounted(() => {
+  detachFrame = timing?.attachFrame()
+})
+onBeforeUnmount(() => detachFrame?.())
 
 // 次の問題に進んだら、いちばん上から表示する（なめらかなスクロールにしない）
 watch(
@@ -46,10 +60,11 @@ watch(
     class="question-frame"
     :class="{ 'question-frame--no-answer': !$slots.answer, 'question-frame--wide': wide }"
   >
-    <header class="header">
+    <header class="header" :class="{ 'header--skip': progress?.skip }">
       <p class="number">
-        <span class="sr-only">全部で{{ shown.total }}問のうち</span>{{ shown.current }}問目
-        <span class="total" aria-hidden="true">／ {{ shown.total }}問</span>
+        <span v-if="showsTotal" class="sr-only">全部で{{ shown.total }}問のうち</span
+        >{{ shown.current }}問目
+        <span v-if="showsTotal" class="total" aria-hidden="true">／ {{ shown.total }}問</span>
       </p>
       <div class="instruction-area" :class="{ 'instruction-area--note': $slots.note }">
         <h1
@@ -68,9 +83,23 @@ watch(
       <div v-if="$slots.actions" class="actions">
         <slot name="actions" />
       </div>
-      <BigButton v-if="session" variant="secondary" class="quit" @press="session.requestQuit()">
+      <BigButton
+        v-if="progress?.skip"
+        variant="secondary"
+        class="header-button skip"
+        @press="progress.skip()"
+      >
+        とばす
+      </BigButton>
+      <BigButton
+        v-if="session"
+        variant="secondary"
+        class="header-button quit"
+        @press="session.requestQuit()"
+      >
         やめる
       </BigButton>
+      <TimeBar v-if="timeRatio !== null" class="time-bar" :ratio="timeRatio" />
     </header>
 
     <main class="question">
@@ -118,9 +147,19 @@ watch(
 }
 
 .header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-m);
+}
+
+/* 上の段と問題の枠の間のすき間に重ねる（行を増やさず、問題の大きさを変えない） */
+.time-bar {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--time-bar-offset));
+  right: 0;
+  left: 0;
 }
 
 .number {
@@ -178,19 +217,20 @@ watch(
   flex-shrink: 0;
 }
 
-.quit {
+.header-button {
   flex-shrink: 0;
 }
 
 /* BigButton の大きさを上書きする（CSS の読み込み順によらず効くよう、詳細度を上げる）。
    見た目を小さくした分、当たり判定は広げておく */
-.header > .quit {
+.header > .header-button {
   --hit-area-extra: var(--space-xs);
 
   min-width: auto;
   min-height: var(--frame-header-height);
   padding: 0 var(--space-m);
   font-size: var(--font-size-frame-header);
+  white-space: nowrap;
 }
 
 .question {
@@ -237,10 +277,10 @@ watch(
 @media (orientation: portrait), (max-width: 949px) {
   .header {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     grid-template-areas:
-      'number actions quit'
-      'instruction instruction instruction';
+      'number actions skip quit'
+      'instruction instruction instruction instruction';
     row-gap: var(--space-s);
   }
 
@@ -261,8 +301,21 @@ watch(
     row-gap: var(--space-xs);
   }
 
+  .skip {
+    grid-area: skip;
+  }
+
   .quit {
     grid-area: quit;
+  }
+
+  /* 「とばす」も並ぶときは、問題番号との間を詰める（ボタン同士の間隔 24px は保つ） */
+  .header--skip {
+    column-gap: 0;
+  }
+
+  .header--skip > .skip {
+    margin-inline: var(--space-m);
   }
 }
 
@@ -275,6 +328,19 @@ watch(
 
   .total {
     display: block;
+  }
+
+  /* 「とばす」も並ぶときは、余白を詰めて幅 360px に入れる */
+  .header--skip > .number {
+    padding-inline: var(--space-xs);
+  }
+
+  .header--skip > .header-button {
+    padding-inline: var(--space-xs);
+  }
+
+  .header--skip > .skip {
+    margin-inline-start: var(--space-xs);
   }
 }
 

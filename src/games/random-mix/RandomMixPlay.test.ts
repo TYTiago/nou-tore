@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, ref } from 'vue'
 import { provideQuestionProgress } from '@/composables/useQuestionProgress'
+import BigButton from '@/components/BigButton.vue'
 import QuestionFrame from '@/components/QuestionFrame.vue'
 import { GAMES } from '@/games'
 import type { GameDefinition } from '@/types/game'
@@ -53,6 +54,31 @@ describe('RandomMixPlay', () => {
     expect(wrapper.emitted('finish')).toHaveLength(1)
     // 2 問目からは、いちばん上から表示する
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+    wrapper.unmount()
+  }, 30_000)
+})
+
+describe('とばす', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('押すと答えずに次の問題へ進み、最後の問題では finish を出す', async () => {
+    const wrapper = mount(RandomMixPlay, { props: { level: 'easy', questionCount: 2 } })
+    for (const number of ['1問目', '2問目']) {
+      const frame = await waitForFrame(wrapper)
+      expect(numberText(wrapper)).toContain(number)
+      const skip = frame.findAllComponents(BigButton).find((b) => b.classes('skip'))
+      if (!skip) throw new Error('「とばす」がありません')
+      skip.vm.$emit('press')
+      await flushPromises()
+    }
+    expect(wrapper.emitted('answer')).toBeUndefined()
+    expect(wrapper.emitted('finish')).toHaveLength(1)
     wrapper.unmount()
   }, 30_000)
 })

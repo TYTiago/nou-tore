@@ -6,6 +6,7 @@ import {
   MEMBER_COUNT,
   evaluateAttempt,
   generateQuestions,
+  generateRun,
   hasAnotherAnswer,
   isCorrect,
   listMemberSets,
@@ -188,5 +189,17 @@ describe('正誤判定', () => {
     expect(evaluateAttempt(question, 'りんご', 1)).toEqual({ kind: 'retry' })
     expect(evaluateAttempt(question, 'えんぴつ', 2)).toEqual({ kind: 'correct', firstTry: false })
     expect(evaluateAttempt(question, 'みかん', 2)).toEqual({ kind: 'reveal' })
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (const level of ['easy', 'normal', 'hard'] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const questions = generateRun(level, 120, createSeededRandom(seed))
+        expect(questions).toHaveLength(120)
+        questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
+      }
+    }
   })
 })

@@ -1,3 +1,4 @@
+import { createQuestionRun } from '@/utils/questionRun'
 import { pickOne, sample, shuffle, type RandomFn } from '@/utils/random'
 import type { AttemptOutcome } from '@/types/game'
 import { LEVEL_PAIRS, WORD_GROUPS } from './data'
@@ -92,6 +93,20 @@ export function generateQuestions(
     const choices = shuffle(members, random).map(({ text }) => text)
     choices.splice(position, 0, odd.text)
     return { ...pattern, choices, answer: odd.text }
+  })
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(
+  level: OddOneOutLevelId,
+  count: number,
+  random: RandomFn = Math.random,
+): OddOneOutQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(level, size, random),
+    keyOf: ({ memberGroup, oddGroup }) => `${memberGroup}:${oddGroup}`,
+    unique: true,
   })
 }
 

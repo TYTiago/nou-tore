@@ -1,3 +1,4 @@
+import { createQuestionRun } from '@/utils/questionRun'
 import { pickOne, shuffle, type RandomFn } from '@/utils/random'
 import type { AttemptOutcome } from '@/types/game'
 import type { ClockReadingQuestion, ClockTime } from './types'
@@ -180,6 +181,16 @@ export function generateQuestions(
   return shuffle(times, random)
     .slice(0, count)
     .map((time) => ({ time, choices: createChoices(time, random) }))
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(count: number, random: RandomFn = Math.random): ClockReadingQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(size, random),
+    keyOf: ({ time }) => `${time.hour}:${time.minute}`,
+    unique: true,
+  })
 }
 
 export function isCorrect(question: ClockReadingQuestion, choice: ClockTime): boolean {

@@ -10,6 +10,7 @@ import {
   evaluateAttempt,
   formatTime,
   generateQuestions,
+  generateRun,
   hourHandAngle,
   isClockTime,
   isCorrect,
@@ -412,6 +413,16 @@ describe('ゲームの定義', () => {
     const max = Math.max(...getQuestionCounts(clockReadingGame))
     for (const seed of SEEDS) {
       expect(generateQuestions(max, createSeededRandom(seed))).toHaveLength(max)
+    }
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const questions = generateRun(120, createSeededRandom(seed))
+      expect(questions).toHaveLength(120)
+      questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
     }
   })
 })

@@ -10,7 +10,7 @@ import { useRevealInView } from '@/composables/useRevealInView'
 import JankenHandIcon from './components/JankenHandIcon.vue'
 import JankenHandPanel from './components/JankenHandPanel.vue'
 import { FRAME_INSTRUCTION, HANDS, HAND_LABELS, INSTRUCTION_PARTS } from './constants'
-import { evaluateAttempt, generateQuestions } from './logic'
+import { evaluateAttempt, generateRun } from './logic'
 import type { Hand } from './types'
 
 /**
@@ -25,7 +25,7 @@ const props = defineProps<GamePlayProps>()
 const emit = defineEmits<GamePlayEmits>()
 
 // レベルはない（props.level はいつも null）
-const questions = generateQuestions(props.questionCount)
+const questions = generateRun(props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
 /** 回答の回数（1 から） */
@@ -99,7 +99,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => decided.value,
+)
 </script>
 
 <template>

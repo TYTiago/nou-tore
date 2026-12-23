@@ -6,15 +6,15 @@ import QuestionFrame from '@/components/QuestionFrame.vue'
 import JankenPlay from './JankenPlay.vue'
 import JankenHandPanel from './components/JankenHandPanel.vue'
 import { FRAME_INSTRUCTION, GOALS, HANDS } from './constants'
-import { answerFor, generateQuestions, instructionText } from './logic'
+import { answerFor, generateRun, instructionText } from './logic'
 import type { Hand, JankenGoal, JankenQuestion } from './types'
 
-// 問題を固定したいテストのために、generateQuestions だけ差し替えられるようにする（ふだんは本物を使う）
+// 問題を固定したいテストのために、generateRun だけ差し替えられるようにする（ふだんは本物を使う）
 vi.mock('./logic', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./logic')>()
   return {
     ...actual,
-    generateQuestions: vi.fn<typeof actual.generateQuestions>(actual.generateQuestions),
+    generateRun: vi.fn<typeof actual.generateRun>(actual.generateRun),
   }
 })
 
@@ -101,7 +101,7 @@ describe('JankenPlay', () => {
       goal,
       answer: answerFor('rock', goal),
     }))
-    vi.mocked(generateQuestions).mockReturnValueOnce(fixed)
+    vi.mocked(generateRun).mockReturnValueOnce(fixed)
     const wrapper = mountPlay(3)
     const expected = { win: 'かって', lose: 'まけて', draw: 'あいこ' }
     for (const question of fixed) {

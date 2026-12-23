@@ -12,5 +12,6 @@ export const balanceScaleGame: GameDefinition = {
     { id: 'normal', label: 'ふつう', description: 'おもさが かなり ちがう' },
     { id: 'hard', label: 'むずかしい', description: 'おもさが すこし ちかい' },
   ],
+  shortQuestions: true,
   component: () => import('./BalanceScalePlay.vue'),
 }

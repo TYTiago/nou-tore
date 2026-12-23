@@ -125,7 +125,11 @@ function next(): void {
 }
 
 // 枠がうまったら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'cleared', next)
+useAutoNext(
+  () => phase.value === 'cleared',
+  next,
+  () => phase.value === 'cleared' || phase.value === 'revealed',
+)
 </script>
 
 <template>

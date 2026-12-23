@@ -8,5 +8,6 @@ export const shiritoriGame: GameDefinition = {
   description: 'しりとりの まん中の 文字を えらびます',
   picture: ShiritoriPicture,
   levels: [],
+  shortQuestions: true,
   component: () => import('./ShiritoriPlay.vue'),
 }

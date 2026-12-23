@@ -14,7 +14,7 @@ import {
   OPERATOR_SYMBOLS,
   attemptLimit,
   evaluateAttempt,
-  generateQuestions,
+  generateRun,
   toCalcSignLevel,
 } from './logic'
 import type { Operator } from './types'
@@ -35,7 +35,7 @@ const level = toCalcSignLevel(props.level)
 const choices = LEVEL_OPERATORS[level]
 /** 1 問あたりの回答の回数（やさしいは 1、ほかは 2） */
 const limit = attemptLimit(level)
-const questions = generateQuestions(level, props.questionCount)
+const questions = generateRun(level, props.questionCount)
 const index = ref(0)
 const current = computed(() => questions[index.value])
 /** 回答の回数（1 から） */
@@ -96,7 +96,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => decided.value,
+)
 </script>
 
 <template>

@@ -1,3 +1,4 @@
+import { createQuestionRun } from '@/utils/questionRun'
 import { sample, type RandomFn } from '@/utils/random'
 import type { AttemptOutcome } from '@/types/game'
 import { PLAIN_LETTERS, PUZZLES, VOICED_LETTERS } from './data'
@@ -57,6 +58,16 @@ export function generateQuestions(
     answer: getAnswer(puzzle),
     letters: createLetters(puzzle, random),
   }))
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない */
+export function generateRun(count: number, random: RandomFn = Math.random): ShiritoriQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(size, random),
+    keyOf: ({ previous, word, next }) => `${previous}:${word}:${next}`,
+    unique: true,
+  })
 }
 
 export function isCorrect(question: ShiritoriQuestion, letter: string): boolean {

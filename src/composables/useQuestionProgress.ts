@@ -5,6 +5,8 @@ export interface QuestionProgress {
   /** 何問目か（1 から） */
   readonly current: number
   readonly total: number
+  /** 今の問題をとばして次へ進む。あるときだけ、問題の枠に「とばす」を出す */
+  readonly skip?: () => void
 }
 
 const QUESTION_PROGRESS_KEY: InjectionKey<Readonly<Ref<QuestionProgress>>> =

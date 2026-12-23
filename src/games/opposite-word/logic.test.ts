@@ -7,6 +7,7 @@ import {
   MAX_SAME_POSITION_IN_A_ROW,
   evaluateAttempt,
   generateQuestions,
+  generateRun,
   isCorrect,
   splitFurigana,
   toOppositeWordLevel,
@@ -141,5 +142,17 @@ describe('isCorrect・evaluateAttempt', () => {
   it('不正解は、1 回目なら選び直し、2 回目なら正解を見せる', () => {
     expect(evaluateAttempt(question, wrong, 1)).toEqual({ kind: 'retry' })
     expect(evaluateAttempt(question, wrong, 2)).toEqual({ kind: 'reveal' })
+  })
+})
+
+describe('generateRun', () => {
+  it('どのレベルでも「何問とけるか」の 120 問を作れ、同じ問題が続かない', () => {
+    for (const level of ['easy', 'normal', 'hard'] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const questions = generateRun(level, 120, createSeededRandom(seed))
+        expect(questions).toHaveLength(120)
+        questions.forEach((question, i) => expect(question).not.toEqual(questions[i - 1]))
+      }
+    }
   })
 })

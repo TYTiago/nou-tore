@@ -1,18 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { POST_PRESS_LOCK_MS, PRESS_FEEDBACK_MS } from '@/composables/useTapGuard'
 import { GAMES } from '@/games'
+import { gamesForMode } from '@/games/playSettings'
+import { usePlayModeStore } from '@/stores/playMode'
 import TopView from './TopView.vue'
 
 const { push } = vi.hoisted(() => ({ push: vi.fn<(to: unknown) => void>() }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
 
 const mountTop = () => mount(TopView)
-const gameButtons = (wrapper: ReturnType<typeof mountTop>) =>
-  wrapper.findAll('.game-list button')
+const gameButtons = (wrapper: ReturnType<typeof mountTop>) => wrapper.findAll('.game-list button')
 
 describe('TopView', () => {
   beforeEach(() => {
+    window.sessionStorage.clear()
+    setActivePinia(createPinia())
     vi.useFakeTimers()
     push.mockClear()
   })
@@ -52,5 +56,28 @@ describe('TopView', () => {
     await button.trigger('click')
     await vi.advanceTimersByTimeAsync(PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS)
     expect(push).toHaveBeenCalledWith({ name: 'level', params: { gameId: first.id } })
+  })
+
+  it('モードを選ぶと、使えるゲームだけを出し、そのモードで次の画面へ進む', async () => {
+    const wrapper = mountTop()
+    const press = async (button: ReturnType<typeof wrapper.findAll>[number] | undefined) => {
+      if (!button) throw new Error('ボタンがありません')
+      await button.trigger('click')
+      await vi.advanceTimersByTimeAsync(PRESS_FEEDBACK_MS + POST_PRESS_LOCK_MS)
+    }
+    await press(wrapper.find('.mode-picker .trigger'))
+    await press(wrapper.findAll('.mode-picker .panel button')[1])
+
+    expect(usePlayModeStore().mode).toBe('sprint')
+    const games = gamesForMode('sprint')
+    expect(wrapper.findAll('.game-title').map((title) => title.text())).toEqual(
+      games.map((game) => game.title),
+    )
+    await press(gameButtons(wrapper)[0])
+    expect(push).toHaveBeenCalledWith({
+      name: 'level',
+      params: { gameId: games[0]?.id },
+      query: { mode: 'sprint' },
+    })
   })
 })

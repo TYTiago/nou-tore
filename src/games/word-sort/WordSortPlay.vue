@@ -134,7 +134,11 @@ function next(): void {
 }
 
 // 正解したら、「次へ」を押さなくても少し待って次へ進む
-useAutoNext(() => phase.value === 'correct', next)
+useAutoNext(
+  () => phase.value === 'correct',
+  next,
+  () => phase.value === 'correct' || phase.value === 'revealed',
+)
 </script>
 
 <template>

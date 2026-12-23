@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { LIMIT_SECONDS, SPRINT_SECONDS, type PlayTiming } from '@/types/playMode'
 import type { PlayRecord } from '@/types/result'
 import { readSessionJson, removeSessionItem, writeSessionJson } from '@/utils/storage'
 
@@ -14,6 +15,35 @@ function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === 'string'
 }
 
+function isOneOf(options: readonly number[], value: unknown): boolean {
+  return options.some((option) => option === value)
+}
+
+function isPlayTiming(value: unknown): value is PlayTiming {
+  if (typeof value !== 'object' || value === null || !('id' in value)) return false
+  switch (value.id) {
+    case 'normal':
+      return true
+    case 'sprint':
+      return 'limitSeconds' in value && isOneOf(SPRINT_SECONDS, value.limitSeconds)
+    case 'limit':
+      return 'limitSeconds' in value && isOneOf(LIMIT_SECONDS, value.limitSeconds)
+    case 'measure':
+      return (
+        'elapsedSeconds' in value &&
+        (value.elapsedSeconds === null || isNonNegativeInteger(value.elapsedSeconds))
+      )
+    default:
+      return false
+  }
+}
+
+/** 出題数を決めない（null）のは「何問とけるか」だけ。決めたときは、解いた数がそれをこえない */
+function isValidQuestionCount(count: unknown, answered: number, timing: PlayTiming): boolean {
+  if (timing.id === 'sprint') return count === null
+  return isNonNegativeInteger(count) && answered <= count
+}
+
 /** sessionStorage から読んだ値が PlayRecord として正しいか確かめる */
 export function isPlayRecord(value: unknown): value is PlayRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -24,18 +54,27 @@ export function isPlayRecord(value: unknown): value is PlayRecord {
     typeof v.gameTitle === 'string' &&
     isStringOrNull(v.levelId) &&
     isStringOrNull(v.levelLabel) &&
-    isNonNegativeInteger(v.questionCount) &&
     isNonNegativeInteger(v.answered) &&
     isNonNegativeInteger(v.correct) &&
     typeof v.quit === 'boolean' &&
-    v.answered <= v.questionCount &&
-    v.correct <= v.answered
+    v.correct <= v.answered &&
+    isPlayTiming(v.timing) &&
+    isValidQuestionCount(v.questionCount, v.answered, v.timing)
   )
+}
+
+/**
+ * タイムアタックができる前の記録（timing がない）を「ふつう」として読む。
+ * 更新のお知らせで「今日の成果は消えません」と伝えているため、前の版の記録も残す。
+ */
+function addMissingTiming(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || 'timing' in value) return value
+  return { ...value, timing: { id: 'normal' } }
 }
 
 /** 保存されていた値から、正しい形式の記録だけを取り出す */
 export function parseRecords(value: unknown): PlayRecord[] {
-  return Array.isArray(value) ? value.filter(isPlayRecord) : []
+  return Array.isArray(value) ? value.map(addMissingTiming).filter(isPlayRecord) : []
 }
 
 /** 今日の成果（このタブを閉じるまでの成績） */

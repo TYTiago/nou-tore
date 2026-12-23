@@ -405,6 +405,16 @@
   --color-shape-5: #dccbee;
   --color-shape-6: #c9e4df;
 
+  /* ---- タイムアタック（docs/design/time-attack.md） ---- */
+  /* 残り時間の帯。上の段と問題の枠の間に重ねる。offset は「やめる」のボタンの影の分 */
+  --time-bar-height: 12px;
+  --time-bar-offset: 4px;
+  --color-time-bar: var(--color-primary); /* 帯の地とのコントラスト 5.5:1 */
+  --color-time-bar-track: var(--color-slot-bg);
+  --duration-time-bar: 250ms; /* 時計の更新の間隔（usePlayClock の CLOCK_TICK_MS）と同じ */
+  /* モードのプルダウンの「●」と「▼」 */
+  --mode-mark-size: 20px;
+
   /* ---- トップ画面のゲームの絵（docs/design/game-picture.md） ---- */
   --game-picture-ratio: 16 / 9;
   --game-picture-radius: 8px;
@@ -576,6 +586,8 @@
     --sort-content-size: 36px;
     /* 絵あわせ：カード 3 段と間隔 24px が、高さ 517px の画面に収まる高さ */
     --picture-match-card-min-height: 80px;
+    /* 上の段と問題の間が狭い分、残り時間の帯を細くする */
+    --time-bar-height: 8px;
     /* 図形パズル：下の段のボタンと一緒に、高さ 517px の画面に収まる高さ */
     --shape-board-min-height: 240px;
   }

@@ -17,6 +17,7 @@
 | `src/games/index.ts` | 変更 | 一覧の先頭に登録する |
 | `src/composables/useQuestionProgress.ts`・`useQuestionProgress.test.ts` | 新規 | 全体の問題番号の受け渡しと、「次へ」の文言 |
 | `src/components/QuestionFrame.vue` | 変更 | 全体の問題番号があれば、それを出す |
+| `src/views/GamePlayView.vue` | 変更 | 1 問も答えずに終わったら、記録せずトップへ戻る |
 | `src/games/*/*Play.vue`（16 個） | 変更 | 「次へ」の文言を `useNextLabel` で決める（1 行の置きかえ） |
 | `docs/requirements/00-overview.md`・`docs/design/game-picture.md`・`.claude/skills/add-game/SKILL.md` | 変更 | おまかせの追加と、ゲーム側の約束を書く |
 
@@ -25,7 +26,7 @@
 おまかせも、ほかと同じ「ゲーム」として登録する。レベル選択・出題数選択・やめる・記録・結果は、共通画面をそのまま使う。
 
 ```
-GamePlayView（共通。変更なし）
+GamePlayView（共通）
 └── RandomMixPlay
     └── 各ゲームの問題画面（level と question-count="1" を渡す。1 問ごとに作り直す）
         └── QuestionFrame（全体の問題番号を出す）
@@ -56,6 +57,7 @@ export interface MixEntry {
 export interface QuestionProgress {
   readonly current: number // 1 から
   readonly total: number
+  readonly skip?: () => void // あるときだけ QuestionFrame に「とばす」を出す
 }
 ```
 

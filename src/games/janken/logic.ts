@@ -1,4 +1,5 @@
 import type { AttemptOutcome } from '@/types/game'
+import { createQuestionRun } from '@/utils/questionRun'
 import { shuffle, type RandomFn } from '@/utils/random'
 import { BEATS, GOALS, HANDS, INSTRUCTION_PARTS, MAX_ATTEMPTS } from './constants'
 import type { Hand, JankenGoal, JankenQuestion, JankenResult } from './types'
@@ -113,6 +114,16 @@ export function generateQuestions(count: number, random: RandomFn = Math.random)
   const questions = searchSequence(count, true, random) ?? searchSequence(count, false, random)
   if (!questions) throw new RangeError(`generateQuestions: 問題を作れません（${count}問）`)
   return questions
+}
+
+/** 「何問とけるか」のように 15 問より多くても作れるようにしたもの。同じ問題は続けて出さない（9 通りしかないので、15 問までと同じく、くり返しはする） */
+export function generateRun(count: number, random: RandomFn = Math.random): JankenQuestion[] {
+  return createQuestionRun({
+    count,
+    createBatch: (size) => generateQuestions(size, random),
+    keyOf: ({ opponent, goal }) => `${opponent}:${goal}`,
+    unique: false,
+  })
 }
 
 export function isCorrect(question: JankenQuestion, hand: Hand): boolean {
