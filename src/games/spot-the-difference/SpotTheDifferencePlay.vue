@@ -106,7 +106,6 @@ useAutoNext(
 <template>
   <QuestionFrame
     v-if="current"
-    :class="{ 'compact-header': !isNarrow }"
     :current="index + 1"
     :total="questions.length"
     :instruction="FRAME_INSTRUCTION"
@@ -180,14 +179,6 @@ useAutoNext(
 </template>
 
 <style scoped>
-/* 絵を大きく見せるため、上の段を約半分の高さにする（せまい画面では変えない） */
-.compact-header {
-  --frame-header-height: var(--frame-header-height-compact);
-  --font-size-frame-header: var(--font-size-frame-header-compact);
-  --frame-number-padding-y: 0px;
-  --frame-header-padding-x: var(--space-s);
-}
-
 .count {
   display: flex;
   flex-wrap: wrap;
