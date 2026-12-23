@@ -14,6 +14,7 @@ import { provideGameSession } from '@/composables/useGameSession'
 import { usePlayClock } from '@/composables/usePlayClock'
 import { providePlayTiming } from '@/composables/usePlayTiming'
 import { useTapGuard } from '@/composables/useTapGuard'
+import { useWakeLock } from '@/composables/useWakeLock'
 import type { PlaySettings } from '@/games/playSettings'
 import { useTodayResultsStore } from '@/stores/todayResults'
 import type { PlayTiming } from '@/types/playMode'
@@ -30,6 +31,8 @@ const emit = defineEmits<{ restart: [] }>()
 const router = useRouter()
 const store = useTodayResultsStore()
 const { locked, lockFor } = useTapGuard()
+// ゆっくり考えている間に、画面が消えないようにする
+useWakeLock()
 
 // この画面にいる間は変わらないので、最初に一度だけ取り出す
 const { game, level, questionCount, mode } = props.settings
