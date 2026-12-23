@@ -31,6 +31,8 @@ const props = defineProps<{
   reserveInstruction?: string
   /** 絵などを画面の幅いっぱいに見せたいとき true。問題の白い枠をなくし、まわりの余白を最小限にする */
   wide?: boolean
+  /** 指示文を画面に出さず、読み上げだけにする（見れば遊び方がわかり、問題を大きく見せたいとき） */
+  hideInstruction?: boolean
 }>()
 
 const session = useGameSession()
@@ -69,7 +71,11 @@ watch(
       <div class="instruction-area" :class="{ 'instruction-area--note': $slots.note }">
         <h1
           class="instruction"
-          :class="{ 'instruction--spaced': spaced, 'instruction--reserved': reserveInstruction }"
+          :class="{
+            'instruction--spaced': spaced,
+            'instruction--reserved': reserveInstruction,
+            'sr-only': hideInstruction,
+          }"
         >
           <template v-if="reserveInstruction">
             <span class="instruction-text">{{ instruction }}</span>
@@ -164,7 +170,7 @@ watch(
 
 .number {
   flex-shrink: 0;
-  padding: var(--space-xs) var(--space-m);
+  padding: var(--frame-number-padding-y) var(--frame-header-padding-x);
   border-radius: var(--button-radius);
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -183,7 +189,7 @@ watch(
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: var(--space-m);
+  column-gap: var(--frame-header-padding-x);
 }
 
 .instruction {
@@ -228,7 +234,7 @@ watch(
 
   min-width: auto;
   min-height: var(--frame-header-height);
-  padding: 0 var(--space-m);
+  padding: 0 var(--frame-header-padding-x);
   font-size: var(--font-size-frame-header);
   white-space: nowrap;
 }
