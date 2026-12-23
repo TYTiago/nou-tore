@@ -390,6 +390,6 @@ export const spotTheDifferenceGame: GameDefinition = {
 
 ## 上の段を半分の高さにする変更（2026-12-23。ユーザー決定）
 
-- せまい画面（`NARROW_SCREEN_QUERY`）以外で、上の段を高さ 32〜38px（`--frame-header-height-compact`）・文字 20〜24px（`--font-size-frame-header-compact`）にする。ボタンの当たり判定は上下左右に 8px 広げたまま（約 48px 以上）
+- せまい画面（`NARROW_SCREEN_QUERY`）以外で、上の段を高さ 32〜38px（`--frame-header-height`）・文字 20〜24px（`--font-size-frame-header`）にする（そのあと全ゲーム共通の大きさにした。`responsive-layout.md`）。ボタンの当たり判定は上下左右に 8px 広げたまま（約 48px 以上）
 - 指示文「ちがう ところを タッチしよう」は画面に出さない（`QuestionFrame` の `hideInstruction`。読み上げ用には残す）
 - 横向きのタブレットでは、絵は横幅いっぱいになっているので大きさは変わらない。縦向きとスマホの横向きでは、空いた高さの分だけ絵が大きくなる

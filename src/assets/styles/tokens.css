@@ -75,14 +75,11 @@
   --button-min-height: clamp(80px, 11svh, 100px);
   --button-min-width: 200px;
   /* 問題画面の上の段（問題番号・指示文・「やめる」）。問題を広く見せるため、ほかの文字・ボタンの下限
-     （28px・80px）より小さくする（2026-12-22 ユーザー決定）。指示文 2 行がボタンの高さに収まる大きさ */
-  --frame-header-height: clamp(60px, 5.8vw, 72px);
-  --font-size-frame-header: clamp(24px, 2.4vw, 30px);
-  --frame-number-padding-y: var(--space-xs);
-  --frame-header-padding-x: var(--space-m);
-  /* まちがいさがしだけの、約半分の高さの上の段（2026-12-23 ユーザー決定） */
-  --frame-header-height-compact: clamp(32px, 3vw, 38px);
-  --font-size-frame-header-compact: clamp(20px, 2vw, 24px);
+     （28px・80px）より小さくする（2026-12-23 ユーザー決定。全ゲーム共通） */
+  --frame-header-height: clamp(32px, 3vw, 38px);
+  --font-size-frame-header: clamp(20px, 2vw, 24px);
+  --frame-number-padding-y: 0px;
+  --frame-header-padding-x: var(--space-s);
   /* 縦に並べたボタンの最大の幅（せまい画面・縦向き） */
   --stacked-button-max-width: 480px;
   --button-padding-x: var(--space-l);
@@ -501,6 +498,11 @@
 /* せまい画面（スマホの縦向き）。文字・ボタンの高さの下限は変えず、余白と並びだけを詰める */
 @media (max-width: 599px) {
   :root {
+    /* 上の段：スマホは押しやすさと読みやすさのため、大きいままにする */
+    --frame-header-height: 60px;
+    --font-size-frame-header: 24px;
+    --frame-number-padding-y: var(--space-xs);
+    --frame-header-padding-x: var(--space-m);
     --space-page-x: 12px;
     --question-padding: var(--space-xs);
     --button-padding-x: var(--space-m);
